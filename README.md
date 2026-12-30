@@ -152,7 +152,7 @@ Started, no result yet, so no number is claimed for any of them:
 | map library | [Leaflet](https://leafletjs.com/) 1.9.4 in `web/vendor/leaflet/` | BSD 2-Clause |
 | this code and text | | Apache License 2.0 (`LICENSE`) |
 
-This repository holds no raw data. It does hold three small pieces of Caltrans data: `model/stations.csv` (station
+This repository holds no raw data beyond small feed samples used by the tests (`tests/fixtures/`). It does hold three small pieces of Caltrans data: `model/stations.csv` (station
 table), the feed samples in `tests/fixtures/`, and the model files in `model/`. The models trained on XTraffic are
 not included. The terms are a reading of the published pages on 2026-12-30, not legal advice.
 
@@ -173,5 +173,5 @@ which commands to run for each study.
 | `research/camera-blind-check` | blind check of camera stills (text and numbers only) |
 | `research/techniques-survey` | notes on methods and open data |
 
-Tests of the product: `python -m unittest discover -s tests` (19 tests; on 2026-12-30, Windows, Python 3.11: 18
+Tests of the product (use `unittest`; `pytest` is not supported because it also collects the research scripts): `python -m unittest discover -s tests` (19 tests; on 2026-12-30, Windows, Python 3.11: 18
 pass, 1 is skipped because it needs the research data).
