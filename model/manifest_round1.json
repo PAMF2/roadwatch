@@ -1,0 +1,134 @@
+{
+ "name": "model_noD_040712",
+ "description": "Gradient boosting (scikit-learn HistGradientBoostingClassifier, 200 trees) on speed, flow, occupancy, the station's usual profile and three neighbours up- and downstream. No lane inputs, no station identity, no coordinates.",
+ "file": "model_noD_040712.pkl",
+ "sha256": "83f66d9f5ec92c7361e7879ea502dc30b9a852f10cd5daf36451456fbb904df5",
+ "format": "pickle of a dict: model (fitted classifier), inputs (names used), all_inputs (names in column order)",
+ "requires": {
+  "python": "3.11",
+  "scikit-learn": "1.9.1",
+  "numpy": "2.4.6"
+ },
+ "stations": {
+  "file": "stations.csv",
+  "sha256": "cea41f9a02b0fa1b966d568abe93864331e401b60ce468d785e459b47647c170",
+  "note": "10,081 mainline stations of districts 3-12 from the PeMS station table of 2026-12-30. dn1..up3 = row numbers of the next stations down- and upstream that measured on at least half of 1-21 Nov 2026 (-1 = none or more than 5 miles per hop)."
+ },
+ "training": {
+  "fit_period": "2026-11-01 to 2026-11-21",
+  "threshold_period": "2026-11-22 to 2026-11-30",
+  "districts": [
+   4,
+   7,
+   12
+  ],
+  "rows": 371658,
+  "positive_rows": 21659,
+  "labels": "California Crash Reporting System (CCRS) 2026: collisions within 800 m of a station on the same route",
+  "frozen_utc": "2026-12-30 19:58"
+ },
+ "sealed_test": {
+  "period": "2026-12-01 to 2026-12-14",
+  "opened_utc": "2026-12-30T19:58:37Z",
+  "districts": [
+   4,
+   7,
+   12
+  ],
+  "collisions_in_range": 1142,
+  "collisions_near_a_station": 2478,
+  "share_with_any_visible_sign_at_nearest_station": 0.623,
+  "definition": "found = an alarm on a station within 800 m, same route, from 5 minutes before to 30 minutes after the recorded time; false alarm = no recorded collision within 3 km and 90 minutes; rate per measuring station per day",
+  "levels": {
+   "day": {
+    "found": 453,
+    "found_share": 0.397,
+    "interval": [
+     0.366,
+     0.427
+    ],
+    "false_alarms_per_station_day": 1.177,
+    "allowed": 1.0,
+    "alarms": 37844,
+    "alarms_matching_a_collision": 596,
+    "median_delay_min": 10,
+    "no_skill_share": 0.135
+   },
+   "week": {
+    "found": 328,
+    "found_share": 0.287,
+    "interval": [
+     0.259,
+     0.316
+    ],
+    "false_alarms_per_station_day": 0.23,
+    "allowed": 0.143,
+    "alarms": 8721,
+    "alarms_matching_a_collision": 454,
+    "median_delay_min": 11,
+    "no_skill_share": 0.03
+   },
+   "month": {
+    "found": 186,
+    "found_share": 0.163,
+    "interval": [
+     0.134,
+     0.191
+    ],
+    "false_alarms_per_station_day": 0.044,
+    "allowed": 0.033,
+    "alarms": 2013,
+    "alarms_matching_a_collision": 253,
+    "median_delay_min": 15,
+    "no_skill_share": 0.005
+   }
+  },
+  "comparators": {
+   "2017 model, thresholds set again": {
+    "day": 0.343,
+    "week": 0.185,
+    "month": 0.117
+   },
+   "classic rule (speed under usual)": {
+    "day": 0.303,
+    "week": 0.193,
+    "month": 0.086
+   }
+  }
+ },
+ "tiers": [
+  {
+   "name": "confirmed",
+   "label": "Confirmed",
+   "min_score": 1.6043572213204376,
+   "persist": 2,
+   "confirm": {
+    "neighbour_score": -1.0378750541501551,
+    "neighbour_steps": 3,
+    "speed_ratio_max": 0.8
+   },
+   "note": "Provisional rule set for this model, chosen by hand on 2026-12-30 and not tuned or tested on any data: the monthly threshold on two steps in a row, a first neighbour over the daily threshold in the last 15 minutes, speed at least 20% under usual. Its precision is not known until measured live."
+  },
+  {
+   "name": "month",
+   "label": "Monthly level",
+   "min_score": 1.6043572213204376,
+   "persist": 1,
+   "allowed_false_alarms_per_station_day": 0.033
+  },
+  {
+   "name": "week",
+   "label": "Weekly level",
+   "min_score": 0.29321110278302387,
+   "persist": 1,
+   "allowed_false_alarms_per_station_day": 0.143
+  },
+  {
+   "name": "day",
+   "label": "Daily level",
+   "min_score": -1.0378750541501551,
+   "persist": 1,
+   "allowed_false_alarms_per_station_day": 1.0
+  }
+ ]
+}

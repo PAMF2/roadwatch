@@ -1,0 +1,198 @@
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document>
+<name>CHP Incidents</name>
+<Style id="chp">
+  <LabelStyle><scale>0</scale></LabelStyle>
+  <IconStyle><Icon>
+    <href>https://quickmap.dot.ca.gov/img/chp-32x32.png</href>
+    <hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+  </Icon></IconStyle>
+</Style>
+<Style id="emergency">
+  <IconStyle><Icon>
+    <href>https://quickmap.dot.ca.gov/img/emergency.png</href>
+    <hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+  </Icon></IconStyle>
+</Style>
+<Style id="full-closure">
+  <IconStyle><Icon>
+    <href>https://quickmap.dot.ca.gov/img/full-closure-32x32.png</href>
+    <hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+  </Icon></IconStyle>
+</Style>
+<Placemark>
+  <name> </name>
+  <description><![CDATA[<link rel="stylesheet" type="text/css" href="https://quickmap.dot.ca.gov/css/gm-infowindow.css?v=9" />
+<div class="infowindow-content">
+    <div class="iw-header">
+        <div class="iw-header-left">
+            <img class="iw-icon" src="https://quickmap.dot.ca.gov/img/chp-32x32.png" />
+            CHP Incident 261230CH0076
+        </div>
+    </div>
+
+    <div class="iw-body">
+        <h2 class="iw-title">1125-Traffic Hazard</h2>
+        
+        <p class="iw-text">Dec 30 2026 12:23PM <br> San Jose Rd / Lurline Ave</p>
+        <p class="iw-text"></p>
+        
+        <p class="iw-attribution">
+            Information courtesy of <strong>CHP</strong>
+        </p>
+    </div>
+
+    <div class="iw-footer">
+        <span class="iw-timestamp">Last updated: <strong>12/30/2026</strong> 12:24pm</span>
+    </div>
+</div>]]></description>
+  <styleUrl>#chp</styleUrl>
+  <Point><coordinates>-122.116072,39.217919,0</coordinates></Point>
+</Placemark>
+<Placemark>
+  <name> </name>
+  <description><![CDATA[<link rel="stylesheet" type="text/css" href="https://quickmap.dot.ca.gov/css/gm-infowindow.css?v=9" />
+<div class="infowindow-content">
+    <div class="iw-header">
+        <div class="iw-header-left">
+            <img class="iw-icon" src="https://quickmap.dot.ca.gov/img/chp-32x32.png" />
+            CHP Incident 261230CH0074
+        </div>
+    </div>
+
+    <div class="iw-body">
+        <h2 class="iw-title">1183-Trfc Collision-Unkn Inj</h2>
+        
+        <p class="iw-text">Dec 30 2026 12:19PM <br> 2664 W Biggs Gridley Rd</p>
+        <p class="iw-text"></p>
+        
+        <p class="iw-attribution">
+            Information courtesy of <strong>CHP</strong>
+        </p>
+    </div>
+
+    <div class="iw-footer">
+        <span class="iw-timestamp">Last updated: <strong>12/30/2026</strong> 12:24pm</span>
+    </div>
+</div>]]></description>
+  <styleUrl>#chp</styleUrl>
+  <Point><coordinates>-121.716146,39.398859,0</coordinates></Point>
+</Placemark>
+<Placemark>
+  <name> </name>
+  <description><![CDATA[<link rel="stylesheet" type="text/css" href="https://quickmap.dot.ca.gov/css/gm-infowindow.css?v=9" />
+<div class="infowindow-content">
+    <div class="iw-header">
+        <div class="iw-header-left">
+            <img class="iw-icon" src="https://quickmap.dot.ca.gov/img/chp-32x32.png" />
+            CHP Incident 261230CH0069
+        </div>
+    </div>
+
+    <div class="iw-body">
+        <h2 class="iw-title">1125A-Animal Hazard</h2>
+        
+        <p class="iw-text">Dec 30 2026 12:01PM <br> Sr99 N / Queens Ave Ofr</p>
+        <p class="iw-text"></p>
+        
+        <p class="iw-attribution">
+            Information courtesy of <strong>CHP</strong>
+        </p>
+    </div>
+
+    <div class="iw-footer">
+        <span class="iw-timestamp">Last updated: <strong>12/30/2026</strong> 12:24pm</span>
+    </div>
+</div>]]></description>
+  <styleUrl>#chp</styleUrl>
+  <Point><coordinates>-121.635236,39.148358,0</coordinates></Point>
+</Placemark>
+<Placemark>
+  <name> </name>
+  <description><![CDATA[<link rel="stylesheet" type="text/css" href="https://quickmap.dot.ca.gov/css/gm-infowindow.css?v=9" />
+<div class="infowindow-content">
+    <div class="iw-header">
+        <div class="iw-header-left">
+            <img class="iw-icon" src="https://quickmap.dot.ca.gov/img/chp-32x32.png" />
+            CHP Incident 261230ST0201
+        </div>
+    </div>
+
+    <div class="iw-body">
+        <h2 class="iw-title">FLOOD-Roadway Flooding</h2>
+        
+        <p class="iw-text">Dec 30 2026 12:22PM <br> Sr26 / Sr49</p>
+        <p class="iw-text"></p>
+        
+        <p class="iw-attribution">
+            Information courtesy of <strong>CHP</strong>
+        </p>
+    </div>
+
+    <div class="iw-footer">
+        <span class="iw-timestamp">Last updated: <strong>12/30/2026</strong> 12:24pm</span>
+    </div>
+</div>]]></description>
+  <styleUrl>#chp</styleUrl>
+  <Point><coordinates>-120.704669,38.297792,0</coordinates></Point>
+</Placemark>
+<Placemark>
+  <name> </name>
+  <description><![CDATA[<link rel="stylesheet" type="text/css" href="https://quickmap.dot.ca.gov/css/gm-infowindow.css?v=9" />
+<div class="infowindow-content">
+    <div class="iw-header">
+        <div class="iw-header-left">
+            <img class="iw-icon" src="https://quickmap.dot.ca.gov/img/chp-32x32.png" />
+            CHP Incident 261230ST0183
+        </div>
+    </div>
+
+    <div class="iw-body">
+        <h2 class="iw-title">1182-Trfc Collision-No Inj</h2>
+        
+        <p class="iw-text">Dec 30 2026 11:19AM <br> Sr99 S / Mariposa Rd Ofr</p>
+        <p class="iw-text"></p>
+        
+        <p class="iw-attribution">
+            Information courtesy of <strong>CHP</strong>
+        </p>
+    </div>
+
+    <div class="iw-footer">
+        <span class="iw-timestamp">Last updated: <strong>12/30/2026</strong> 12:24pm</span>
+    </div>
+</div>]]></description>
+  <styleUrl>#chp</styleUrl>
+  <Point><coordinates>-121.23484,37.939645,0</coordinates></Point>
+</Placemark>
+<Placemark>
+  <name> </name>
+  <description><![CDATA[<link rel="stylesheet" type="text/css" href="https://quickmap.dot.ca.gov/css/gm-infowindow.css?v=9" />
+<div class="infowindow-content">
+    <div class="iw-header">
+        <div class="iw-header-left">
+            <img class="iw-icon" src="https://quickmap.dot.ca.gov/img/chp-32x32.png" />
+            CHP Incident 261230SU0047
+        </div>
+    </div>
+
+    <div class="iw-body">
+        <h2 class="iw-title">1183-Trfc Collision-Unkn Inj</h2>
+        
+        <p class="iw-text">Dec 30 2026 10:35AM <br> 41508 - 41544 Sr36</p>
+        <p class="iw-text"></p>
+        
+        <p class="iw-attribution">
+            Information courtesy of <strong>CHP</strong>
+        </p>
+    </div>
+
+    <div class="iw-footer">
+        <span class="iw-timestamp">Last updated: <strong>12/30/2026</strong> 12:24pm</span>
+    </div>
+</div>]]></description>
+  <styleUrl>#chp</styleUrl>
+  <Point><coordinates>-121.491323,40.356031,0</coordinates></Point>
+</Placemark>
+</Document>
+</kml>

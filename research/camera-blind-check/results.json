@@ -1,0 +1,1754 @@
+{
+ "computed": "2026-12-30 13:27",
+ "log_last_seen": "2026-12-30 13:26",
+ "judgments_sha256": "610351645630f4f61cddb5d027b063a5720d584b379f4fd7790a25b4e7430090",
+ "A all": {
+  "events": 187,
+  "collision": 27,
+  "other incident": 19,
+  "nothing": 141,
+  "no camera": {
+   "precision collision": {
+    "k": 27,
+    "n": 187,
+    "share": 0.144,
+    "ci95": [
+     0.101,
+     0.202
+    ]
+   },
+   "precision any incident": {
+    "k": 46,
+    "n": 187,
+    "share": 0.246,
+    "ci95": [
+     0.19,
+     0.312
+    ]
+   }
+  },
+  "incident visible": {
+   "kept": 1,
+   "precision collision": {
+    "k": 1,
+    "n": 1,
+    "share": 1.0,
+    "ci95": [
+     0.207,
+     1
+    ]
+   },
+   "precision any incident": {
+    "k": 1,
+    "n": 1,
+    "share": 1.0,
+    "ci95": [
+     0.207,
+     1
+    ]
+   },
+   "collisions kept": {
+    "k": 1,
+    "n": 27,
+    "share": 0.037,
+    "ci95": [
+     0.007,
+     0.183
+    ]
+   },
+   "incidents kept": {
+    "k": 1,
+    "n": 46,
+    "share": 0.022,
+    "ci95": [
+     0.004,
+     0.113
+    ]
+   }
+  },
+  "incident visible or congestion": {
+   "kept": 33,
+   "precision collision": {
+    "k": 6,
+    "n": 33,
+    "share": 0.182,
+    "ci95": [
+     0.086,
+     0.344
+    ]
+   },
+   "precision any incident": {
+    "k": 10,
+    "n": 33,
+    "share": 0.303,
+    "ci95": [
+     0.174,
+     0.473
+    ]
+   },
+   "collisions kept": {
+    "k": 6,
+    "n": 27,
+    "share": 0.222,
+    "ci95": [
+     0.106,
+     0.408
+    ]
+   },
+   "incidents kept": {
+    "k": 10,
+    "n": 46,
+    "share": 0.217,
+    "ci95": [
+     0.123,
+     0.356
+    ]
+   }
+  },
+  "EXPLORATORY (not in plan): incident, or congestion that is new against the reference": {
+   "kept": 20,
+   "precision collision": {
+    "k": 4,
+    "n": 20,
+    "share": 0.2,
+    "ci95": [
+     0.081,
+     0.416
+    ]
+   },
+   "precision any incident": {
+    "k": 5,
+    "n": 20,
+    "share": 0.25,
+    "ci95": [
+     0.112,
+     0.469
+    ]
+   },
+   "collisions kept": {
+    "k": 4,
+    "n": 27,
+    "share": 0.148,
+    "ci95": [
+     0.059,
+     0.325
+    ]
+   },
+   "incidents kept": {
+    "k": 5,
+    "n": 46,
+    "share": 0.109,
+    "ci95": [
+     0.047,
+     0.23
+    ]
+   }
+  },
+  "calls": {
+   "congestion": 32,
+   "normal": 149,
+   "cannot": 5,
+   "incident": 1
+  },
+  "calls by label": {
+   "collision": {
+    "normal": 20,
+    "congestion": 5,
+    "cannot": 1,
+    "incident": 1
+   },
+   "other incident": {
+    "normal": 15,
+    "congestion": 4
+   },
+   "nothing": {
+    "congestion": 23,
+    "normal": 114,
+    "cannot": 4
+   }
+  },
+  "cannot tell": {
+   "k": 5,
+   "n": 187,
+   "share": 0.027,
+   "ci95": [
+    0.011,
+    0.061
+   ]
+  }
+ },
+ "A settled (alarm at least 60 min before the log's last reading)": {
+  "events": 162,
+  "collision": 24,
+  "other incident": 13,
+  "nothing": 125,
+  "no camera": {
+   "precision collision": {
+    "k": 24,
+    "n": 162,
+    "share": 0.148,
+    "ci95": [
+     0.102,
+     0.211
+    ]
+   },
+   "precision any incident": {
+    "k": 37,
+    "n": 162,
+    "share": 0.228,
+    "ci95": [
+     0.17,
+     0.299
+    ]
+   }
+  },
+  "incident visible": {
+   "kept": 0,
+   "precision collision": {
+    "k": 0,
+    "n": 0,
+    "share": null,
+    "ci95": null
+   },
+   "precision any incident": {
+    "k": 0,
+    "n": 0,
+    "share": null,
+    "ci95": null
+   },
+   "collisions kept": {
+    "k": 0,
+    "n": 24,
+    "share": 0.0,
+    "ci95": [
+     0,
+     0.138
+    ]
+   },
+   "incidents kept": {
+    "k": 0,
+    "n": 37,
+    "share": 0.0,
+    "ci95": [
+     0,
+     0.094
+    ]
+   }
+  },
+  "incident visible or congestion": {
+   "kept": 27,
+   "precision collision": {
+    "k": 4,
+    "n": 27,
+    "share": 0.148,
+    "ci95": [
+     0.059,
+     0.325
+    ]
+   },
+   "precision any incident": {
+    "k": 7,
+    "n": 27,
+    "share": 0.259,
+    "ci95": [
+     0.132,
+     0.447
+    ]
+   },
+   "collisions kept": {
+    "k": 4,
+    "n": 24,
+    "share": 0.167,
+    "ci95": [
+     0.067,
+     0.359
+    ]
+   },
+   "incidents kept": {
+    "k": 7,
+    "n": 37,
+    "share": 0.189,
+    "ci95": [
+     0.095,
+     0.342
+    ]
+   }
+  },
+  "EXPLORATORY (not in plan): incident, or congestion that is new against the reference": {
+   "kept": 18,
+   "precision collision": {
+    "k": 3,
+    "n": 18,
+    "share": 0.167,
+    "ci95": [
+     0.058,
+     0.392
+    ]
+   },
+   "precision any incident": {
+    "k": 4,
+    "n": 18,
+    "share": 0.222,
+    "ci95": [
+     0.09,
+     0.452
+    ]
+   },
+   "collisions kept": {
+    "k": 3,
+    "n": 24,
+    "share": 0.125,
+    "ci95": [
+     0.043,
+     0.31
+    ]
+   },
+   "incidents kept": {
+    "k": 4,
+    "n": 37,
+    "share": 0.108,
+    "ci95": [
+     0.043,
+     0.247
+    ]
+   }
+  },
+  "calls": {
+   "congestion": 27,
+   "normal": 130,
+   "cannot": 5
+  },
+  "calls by label": {
+   "collision": {
+    "normal": 19,
+    "cannot": 1,
+    "congestion": 4
+   },
+   "other incident": {
+    "normal": 10,
+    "congestion": 3
+   },
+   "nothing": {
+    "congestion": 20,
+    "normal": 101,
+    "cannot": 4
+   }
+  },
+  "cannot tell": {
+   "k": 5,
+   "n": 162,
+   "share": 0.031,
+   "ci95": [
+    0.013,
+    0.07
+   ]
+  }
+ },
+ "A all, label without the route test": {
+  "events": 187,
+  "collision": 39,
+  "other incident": 28,
+  "nothing": 120,
+  "no camera": {
+   "precision collision": {
+    "k": 39,
+    "n": 187,
+    "share": 0.209,
+    "ci95": [
+     0.156,
+     0.272
+    ]
+   },
+   "precision any incident": {
+    "k": 67,
+    "n": 187,
+    "share": 0.358,
+    "ci95": [
+     0.293,
+     0.429
+    ]
+   }
+  },
+  "incident visible": {
+   "kept": 1,
+   "precision collision": {
+    "k": 1,
+    "n": 1,
+    "share": 1.0,
+    "ci95": [
+     0.207,
+     1
+    ]
+   },
+   "precision any incident": {
+    "k": 1,
+    "n": 1,
+    "share": 1.0,
+    "ci95": [
+     0.207,
+     1
+    ]
+   },
+   "collisions kept": {
+    "k": 1,
+    "n": 39,
+    "share": 0.026,
+    "ci95": [
+     0.005,
+     0.132
+    ]
+   },
+   "incidents kept": {
+    "k": 1,
+    "n": 67,
+    "share": 0.015,
+    "ci95": [
+     0.003,
+     0.08
+    ]
+   }
+  },
+  "incident visible or congestion": {
+   "kept": 33,
+   "precision collision": {
+    "k": 7,
+    "n": 33,
+    "share": 0.212,
+    "ci95": [
+     0.107,
+     0.378
+    ]
+   },
+   "precision any incident": {
+    "k": 14,
+    "n": 33,
+    "share": 0.424,
+    "ci95": [
+     0.272,
+     0.592
+    ]
+   },
+   "collisions kept": {
+    "k": 7,
+    "n": 39,
+    "share": 0.179,
+    "ci95": [
+     0.09,
+     0.327
+    ]
+   },
+   "incidents kept": {
+    "k": 14,
+    "n": 67,
+    "share": 0.209,
+    "ci95": [
+     0.129,
+     0.321
+    ]
+   }
+  },
+  "EXPLORATORY (not in plan): incident, or congestion that is new against the reference": {
+   "kept": 20,
+   "precision collision": {
+    "k": 5,
+    "n": 20,
+    "share": 0.25,
+    "ci95": [
+     0.112,
+     0.469
+    ]
+   },
+   "precision any incident": {
+    "k": 9,
+    "n": 20,
+    "share": 0.45,
+    "ci95": [
+     0.258,
+     0.658
+    ]
+   },
+   "collisions kept": {
+    "k": 5,
+    "n": 39,
+    "share": 0.128,
+    "ci95": [
+     0.056,
+     0.267
+    ]
+   },
+   "incidents kept": {
+    "k": 9,
+    "n": 67,
+    "share": 0.134,
+    "ci95": [
+     0.072,
+     0.236
+    ]
+   }
+  },
+  "calls": {
+   "congestion": 32,
+   "normal": 149,
+   "cannot": 5,
+   "incident": 1
+  },
+  "calls by label": {
+   "collision": {
+    "normal": 31,
+    "congestion": 6,
+    "cannot": 1,
+    "incident": 1
+   },
+   "other incident": {
+    "normal": 21,
+    "congestion": 7
+   },
+   "nothing": {
+    "congestion": 19,
+    "normal": 97,
+    "cannot": 4
+   }
+  },
+  "cannot tell": {
+   "k": 5,
+   "n": 187,
+   "share": 0.027,
+   "ci95": [
+    0.011,
+    0.061
+   ]
+  }
+ },
+ "A by level": {
+  "confirmed": {
+   "events": 4,
+   "collision": 1,
+   "other incident": 1,
+   "nothing": 2,
+   "no camera": {
+    "precision collision": {
+     "k": 1,
+     "n": 4,
+     "share": 0.25,
+     "ci95": [
+      0.046,
+      0.699
+     ]
+    },
+    "precision any incident": {
+     "k": 2,
+     "n": 4,
+     "share": 0.5,
+     "ci95": [
+      0.15,
+      0.85
+     ]
+    }
+   },
+   "incident visible": {
+    "kept": 0,
+    "precision collision": {
+     "k": 0,
+     "n": 0,
+     "share": null,
+     "ci95": null
+    },
+    "precision any incident": {
+     "k": 0,
+     "n": 0,
+     "share": null,
+     "ci95": null
+    },
+    "collisions kept": {
+     "k": 0,
+     "n": 1,
+     "share": 0.0,
+     "ci95": [
+      0,
+      0.793
+     ]
+    },
+    "incidents kept": {
+     "k": 0,
+     "n": 2,
+     "share": 0.0,
+     "ci95": [
+      0,
+      0.658
+     ]
+    }
+   },
+   "incident visible or congestion": {
+    "kept": 3,
+    "precision collision": {
+     "k": 1,
+     "n": 3,
+     "share": 0.333,
+     "ci95": [
+      0.061,
+      0.792
+     ]
+    },
+    "precision any incident": {
+     "k": 2,
+     "n": 3,
+     "share": 0.667,
+     "ci95": [
+      0.208,
+      0.939
+     ]
+    },
+    "collisions kept": {
+     "k": 1,
+     "n": 1,
+     "share": 1.0,
+     "ci95": [
+      0.207,
+      1
+     ]
+    },
+    "incidents kept": {
+     "k": 2,
+     "n": 2,
+     "share": 1.0,
+     "ci95": [
+      0.342,
+      1
+     ]
+    }
+   },
+   "EXPLORATORY (not in plan): incident, or congestion that is new against the reference": {
+    "kept": 3,
+    "precision collision": {
+     "k": 1,
+     "n": 3,
+     "share": 0.333,
+     "ci95": [
+      0.061,
+      0.792
+     ]
+    },
+    "precision any incident": {
+     "k": 2,
+     "n": 3,
+     "share": 0.667,
+     "ci95": [
+      0.208,
+      0.939
+     ]
+    },
+    "collisions kept": {
+     "k": 1,
+     "n": 1,
+     "share": 1.0,
+     "ci95": [
+      0.207,
+      1
+     ]
+    },
+    "incidents kept": {
+     "k": 2,
+     "n": 2,
+     "share": 1.0,
+     "ci95": [
+      0.342,
+      1
+     ]
+    }
+   },
+   "calls": {
+    "congestion": 3,
+    "normal": 1
+   },
+   "calls by label": {
+    "collision": {
+     "congestion": 1
+    },
+    "other incident": {
+     "congestion": 1
+    },
+    "nothing": {
+     "congestion": 1,
+     "normal": 1
+    }
+   },
+   "cannot tell": {
+    "k": 0,
+    "n": 4,
+    "share": 0.0,
+    "ci95": [
+     0,
+     0.49
+    ]
+   }
+  },
+  "month": {
+   "events": 18,
+   "collision": 7,
+   "other incident": 0,
+   "nothing": 11,
+   "no camera": {
+    "precision collision": {
+     "k": 7,
+     "n": 18,
+     "share": 0.389,
+     "ci95": [
+      0.203,
+      0.614
+     ]
+    },
+    "precision any incident": {
+     "k": 7,
+     "n": 18,
+     "share": 0.389,
+     "ci95": [
+      0.203,
+      0.614
+     ]
+    }
+   },
+   "incident visible": {
+    "kept": 0,
+    "precision collision": {
+     "k": 0,
+     "n": 0,
+     "share": null,
+     "ci95": null
+    },
+    "precision any incident": {
+     "k": 0,
+     "n": 0,
+     "share": null,
+     "ci95": null
+    },
+    "collisions kept": {
+     "k": 0,
+     "n": 7,
+     "share": 0.0,
+     "ci95": [
+      0,
+      0.354
+     ]
+    },
+    "incidents kept": {
+     "k": 0,
+     "n": 7,
+     "share": 0.0,
+     "ci95": [
+      0,
+      0.354
+     ]
+    }
+   },
+   "incident visible or congestion": {
+    "kept": 5,
+    "precision collision": {
+     "k": 2,
+     "n": 5,
+     "share": 0.4,
+     "ci95": [
+      0.118,
+      0.769
+     ]
+    },
+    "precision any incident": {
+     "k": 2,
+     "n": 5,
+     "share": 0.4,
+     "ci95": [
+      0.118,
+      0.769
+     ]
+    },
+    "collisions kept": {
+     "k": 2,
+     "n": 7,
+     "share": 0.286,
+     "ci95": [
+      0.082,
+      0.641
+     ]
+    },
+    "incidents kept": {
+     "k": 2,
+     "n": 7,
+     "share": 0.286,
+     "ci95": [
+      0.082,
+      0.641
+     ]
+    }
+   },
+   "EXPLORATORY (not in plan): incident, or congestion that is new against the reference": {
+    "kept": 4,
+    "precision collision": {
+     "k": 1,
+     "n": 4,
+     "share": 0.25,
+     "ci95": [
+      0.046,
+      0.699
+     ]
+    },
+    "precision any incident": {
+     "k": 1,
+     "n": 4,
+     "share": 0.25,
+     "ci95": [
+      0.046,
+      0.699
+     ]
+    },
+    "collisions kept": {
+     "k": 1,
+     "n": 7,
+     "share": 0.143,
+     "ci95": [
+      0.026,
+      0.513
+     ]
+    },
+    "incidents kept": {
+     "k": 1,
+     "n": 7,
+     "share": 0.143,
+     "ci95": [
+      0.026,
+      0.513
+     ]
+    }
+   },
+   "calls": {
+    "normal": 13,
+    "congestion": 5
+   },
+   "calls by label": {
+    "collision": {
+     "normal": 5,
+     "congestion": 2
+    },
+    "other incident": {},
+    "nothing": {
+     "normal": 8,
+     "congestion": 3
+    }
+   },
+   "cannot tell": {
+    "k": 0,
+    "n": 18,
+    "share": 0.0,
+    "ci95": [
+     0,
+     0.176
+    ]
+   }
+  },
+  "week": {
+   "events": 30,
+   "collision": 7,
+   "other incident": 3,
+   "nothing": 20,
+   "no camera": {
+    "precision collision": {
+     "k": 7,
+     "n": 30,
+     "share": 0.233,
+     "ci95": [
+      0.118,
+      0.409
+     ]
+    },
+    "precision any incident": {
+     "k": 10,
+     "n": 30,
+     "share": 0.333,
+     "ci95": [
+      0.192,
+      0.512
+     ]
+    }
+   },
+   "incident visible": {
+    "kept": 1,
+    "precision collision": {
+     "k": 1,
+     "n": 1,
+     "share": 1.0,
+     "ci95": [
+      0.207,
+      1
+     ]
+    },
+    "precision any incident": {
+     "k": 1,
+     "n": 1,
+     "share": 1.0,
+     "ci95": [
+      0.207,
+      1
+     ]
+    },
+    "collisions kept": {
+     "k": 1,
+     "n": 7,
+     "share": 0.143,
+     "ci95": [
+      0.026,
+      0.513
+     ]
+    },
+    "incidents kept": {
+     "k": 1,
+     "n": 10,
+     "share": 0.1,
+     "ci95": [
+      0.018,
+      0.404
+     ]
+    }
+   },
+   "incident visible or congestion": {
+    "kept": 4,
+    "precision collision": {
+     "k": 2,
+     "n": 4,
+     "share": 0.5,
+     "ci95": [
+      0.15,
+      0.85
+     ]
+    },
+    "precision any incident": {
+     "k": 2,
+     "n": 4,
+     "share": 0.5,
+     "ci95": [
+      0.15,
+      0.85
+     ]
+    },
+    "collisions kept": {
+     "k": 2,
+     "n": 7,
+     "share": 0.286,
+     "ci95": [
+      0.082,
+      0.641
+     ]
+    },
+    "incidents kept": {
+     "k": 2,
+     "n": 10,
+     "share": 0.2,
+     "ci95": [
+      0.057,
+      0.51
+     ]
+    }
+   },
+   "EXPLORATORY (not in plan): incident, or congestion that is new against the reference": {
+    "kept": 3,
+    "precision collision": {
+     "k": 2,
+     "n": 3,
+     "share": 0.667,
+     "ci95": [
+      0.208,
+      0.939
+     ]
+    },
+    "precision any incident": {
+     "k": 2,
+     "n": 3,
+     "share": 0.667,
+     "ci95": [
+      0.208,
+      0.939
+     ]
+    },
+    "collisions kept": {
+     "k": 2,
+     "n": 7,
+     "share": 0.286,
+     "ci95": [
+      0.082,
+      0.641
+     ]
+    },
+    "incidents kept": {
+     "k": 2,
+     "n": 10,
+     "share": 0.2,
+     "ci95": [
+      0.057,
+      0.51
+     ]
+    }
+   },
+   "calls": {
+    "congestion": 3,
+    "normal": 26,
+    "incident": 1
+   },
+   "calls by label": {
+    "collision": {
+     "normal": 5,
+     "congestion": 1,
+     "incident": 1
+    },
+    "other incident": {
+     "normal": 3
+    },
+    "nothing": {
+     "congestion": 2,
+     "normal": 18
+    }
+   },
+   "cannot tell": {
+    "k": 0,
+    "n": 30,
+    "share": 0.0,
+    "ci95": [
+     0,
+     0.114
+    ]
+   }
+  },
+  "day": {
+   "events": 135,
+   "collision": 12,
+   "other incident": 15,
+   "nothing": 108,
+   "no camera": {
+    "precision collision": {
+     "k": 12,
+     "n": 135,
+     "share": 0.089,
+     "ci95": [
+      0.052,
+      0.149
+     ]
+    },
+    "precision any incident": {
+     "k": 27,
+     "n": 135,
+     "share": 0.2,
+     "ci95": [
+      0.141,
+      0.275
+     ]
+    }
+   },
+   "incident visible": {
+    "kept": 0,
+    "precision collision": {
+     "k": 0,
+     "n": 0,
+     "share": null,
+     "ci95": null
+    },
+    "precision any incident": {
+     "k": 0,
+     "n": 0,
+     "share": null,
+     "ci95": null
+    },
+    "collisions kept": {
+     "k": 0,
+     "n": 12,
+     "share": 0.0,
+     "ci95": [
+      0,
+      0.243
+     ]
+    },
+    "incidents kept": {
+     "k": 0,
+     "n": 27,
+     "share": 0.0,
+     "ci95": [
+      0.0,
+      0.125
+     ]
+    }
+   },
+   "incident visible or congestion": {
+    "kept": 21,
+    "precision collision": {
+     "k": 1,
+     "n": 21,
+     "share": 0.048,
+     "ci95": [
+      0.008,
+      0.227
+     ]
+    },
+    "precision any incident": {
+     "k": 4,
+     "n": 21,
+     "share": 0.19,
+     "ci95": [
+      0.077,
+      0.4
+     ]
+    },
+    "collisions kept": {
+     "k": 1,
+     "n": 12,
+     "share": 0.083,
+     "ci95": [
+      0.015,
+      0.354
+     ]
+    },
+    "incidents kept": {
+     "k": 4,
+     "n": 27,
+     "share": 0.148,
+     "ci95": [
+      0.059,
+      0.325
+     ]
+    }
+   },
+   "EXPLORATORY (not in plan): incident, or congestion that is new against the reference": {
+    "kept": 10,
+    "precision collision": {
+     "k": 0,
+     "n": 10,
+     "share": 0.0,
+     "ci95": [
+      0,
+      0.278
+     ]
+    },
+    "precision any incident": {
+     "k": 0,
+     "n": 10,
+     "share": 0.0,
+     "ci95": [
+      0,
+      0.278
+     ]
+    },
+    "collisions kept": {
+     "k": 0,
+     "n": 12,
+     "share": 0.0,
+     "ci95": [
+      0,
+      0.243
+     ]
+    },
+    "incidents kept": {
+     "k": 0,
+     "n": 27,
+     "share": 0.0,
+     "ci95": [
+      0.0,
+      0.125
+     ]
+    }
+   },
+   "calls": {
+    "normal": 109,
+    "cannot": 5,
+    "congestion": 21
+   },
+   "calls by label": {
+    "collision": {
+     "normal": 10,
+     "congestion": 1,
+     "cannot": 1
+    },
+    "other incident": {
+     "normal": 12,
+     "congestion": 3
+    },
+    "nothing": {
+     "normal": 87,
+     "cannot": 4,
+     "congestion": 17
+    }
+   },
+   "cannot tell": {
+    "k": 5,
+    "n": 135,
+    "share": 0.037,
+    "ci95": [
+     0.016,
+     0.084
+    ]
+   }
+  }
+ },
+ "A month or stricter": {
+  "events": 22,
+  "collision": 8,
+  "other incident": 1,
+  "nothing": 13,
+  "no camera": {
+   "precision collision": {
+    "k": 8,
+    "n": 22,
+    "share": 0.364,
+    "ci95": [
+     0.197,
+     0.57
+    ]
+   },
+   "precision any incident": {
+    "k": 9,
+    "n": 22,
+    "share": 0.409,
+    "ci95": [
+     0.233,
+     0.613
+    ]
+   }
+  },
+  "incident visible": {
+   "kept": 0,
+   "precision collision": {
+    "k": 0,
+    "n": 0,
+    "share": null,
+    "ci95": null
+   },
+   "precision any incident": {
+    "k": 0,
+    "n": 0,
+    "share": null,
+    "ci95": null
+   },
+   "collisions kept": {
+    "k": 0,
+    "n": 8,
+    "share": 0.0,
+    "ci95": [
+     0,
+     0.324
+    ]
+   },
+   "incidents kept": {
+    "k": 0,
+    "n": 9,
+    "share": 0.0,
+    "ci95": [
+     0,
+     0.299
+    ]
+   }
+  },
+  "incident visible or congestion": {
+   "kept": 8,
+   "precision collision": {
+    "k": 3,
+    "n": 8,
+    "share": 0.375,
+    "ci95": [
+     0.137,
+     0.694
+    ]
+   },
+   "precision any incident": {
+    "k": 4,
+    "n": 8,
+    "share": 0.5,
+    "ci95": [
+     0.215,
+     0.785
+    ]
+   },
+   "collisions kept": {
+    "k": 3,
+    "n": 8,
+    "share": 0.375,
+    "ci95": [
+     0.137,
+     0.694
+    ]
+   },
+   "incidents kept": {
+    "k": 4,
+    "n": 9,
+    "share": 0.444,
+    "ci95": [
+     0.189,
+     0.733
+    ]
+   }
+  },
+  "EXPLORATORY (not in plan): incident, or congestion that is new against the reference": {
+   "kept": 7,
+   "precision collision": {
+    "k": 2,
+    "n": 7,
+    "share": 0.286,
+    "ci95": [
+     0.082,
+     0.641
+    ]
+   },
+   "precision any incident": {
+    "k": 3,
+    "n": 7,
+    "share": 0.429,
+    "ci95": [
+     0.158,
+     0.75
+    ]
+   },
+   "collisions kept": {
+    "k": 2,
+    "n": 8,
+    "share": 0.25,
+    "ci95": [
+     0.071,
+     0.591
+    ]
+   },
+   "incidents kept": {
+    "k": 3,
+    "n": 9,
+    "share": 0.333,
+    "ci95": [
+     0.121,
+     0.646
+    ]
+   }
+  },
+  "calls": {
+   "normal": 14,
+   "congestion": 8
+  },
+  "calls by label": {
+   "collision": {
+    "normal": 5,
+    "congestion": 3
+   },
+   "other incident": {
+    "congestion": 1
+   },
+   "nothing": {
+    "normal": 9,
+    "congestion": 4
+   }
+  },
+  "cannot tell": {
+   "k": 0,
+   "n": 22,
+   "share": 0.0,
+   "ci95": [
+    0.0,
+    0.149
+   ]
+  }
+ },
+ "A product alarms only": {
+  "events": 145,
+  "collision": 23,
+  "other incident": 17,
+  "nothing": 105,
+  "no camera": {
+   "precision collision": {
+    "k": 23,
+    "n": 145,
+    "share": 0.159,
+    "ci95": [
+     0.108,
+     0.227
+    ]
+   },
+   "precision any incident": {
+    "k": 40,
+    "n": 145,
+    "share": 0.276,
+    "ci95": [
+     0.21,
+     0.354
+    ]
+   }
+  },
+  "incident visible": {
+   "kept": 1,
+   "precision collision": {
+    "k": 1,
+    "n": 1,
+    "share": 1.0,
+    "ci95": [
+     0.207,
+     1
+    ]
+   },
+   "precision any incident": {
+    "k": 1,
+    "n": 1,
+    "share": 1.0,
+    "ci95": [
+     0.207,
+     1
+    ]
+   },
+   "collisions kept": {
+    "k": 1,
+    "n": 23,
+    "share": 0.043,
+    "ci95": [
+     0.008,
+     0.21
+    ]
+   },
+   "incidents kept": {
+    "k": 1,
+    "n": 40,
+    "share": 0.025,
+    "ci95": [
+     0.004,
+     0.129
+    ]
+   }
+  },
+  "incident visible or congestion": {
+   "kept": 21,
+   "precision collision": {
+    "k": 5,
+    "n": 21,
+    "share": 0.238,
+    "ci95": [
+     0.106,
+     0.451
+    ]
+   },
+   "precision any incident": {
+    "k": 8,
+    "n": 21,
+    "share": 0.381,
+    "ci95": [
+     0.208,
+     0.591
+    ]
+   },
+   "collisions kept": {
+    "k": 5,
+    "n": 23,
+    "share": 0.217,
+    "ci95": [
+     0.097,
+     0.419
+    ]
+   },
+   "incidents kept": {
+    "k": 8,
+    "n": 40,
+    "share": 0.2,
+    "ci95": [
+     0.105,
+     0.348
+    ]
+   }
+  },
+  "EXPLORATORY (not in plan): incident, or congestion that is new against the reference": {
+   "kept": 13,
+   "precision collision": {
+    "k": 3,
+    "n": 13,
+    "share": 0.231,
+    "ci95": [
+     0.082,
+     0.503
+    ]
+   },
+   "precision any incident": {
+    "k": 4,
+    "n": 13,
+    "share": 0.308,
+    "ci95": [
+     0.127,
+     0.576
+    ]
+   },
+   "collisions kept": {
+    "k": 3,
+    "n": 23,
+    "share": 0.13,
+    "ci95": [
+     0.045,
+     0.321
+    ]
+   },
+   "incidents kept": {
+    "k": 4,
+    "n": 40,
+    "share": 0.1,
+    "ci95": [
+     0.04,
+     0.231
+    ]
+   }
+  },
+  "calls": {
+   "congestion": 20,
+   "normal": 119,
+   "cannot": 5,
+   "incident": 1
+  },
+  "calls by label": {
+   "collision": {
+    "normal": 17,
+    "congestion": 4,
+    "cannot": 1,
+    "incident": 1
+   },
+   "other incident": {
+    "normal": 14,
+    "congestion": 3
+   },
+   "nothing": {
+    "congestion": 13,
+    "normal": 88,
+    "cannot": 4
+   }
+  },
+  "cannot tell": {
+   "k": 5,
+   "n": 145,
+   "share": 0.034,
+   "ci95": [
+    0.015,
+    0.078
+   ]
+  }
+ },
+ "A by light": {
+  "day": 187,
+  "night": 0
+ },
+ "A cameras": {
+  "distinct": 110,
+  "events on a camera judged cannot tell": 5,
+  "distinct cameras judged cannot tell": 2
+ },
+ "A incident distance to camera km, labelled events": [
+  0.06,
+  0.24,
+  0.24,
+  0.48,
+  0.49,
+  0.53,
+  0.7,
+  0.71,
+  0.74,
+  0.79,
+  0.88,
+  0.92,
+  0.92,
+  1.01,
+  1.09,
+  1.09,
+  1.1,
+  1.12,
+  1.2,
+  1.2,
+  1.23,
+  1.28,
+  1.59,
+  1.68,
+  1.68,
+  1.68,
+  1.71,
+  1.89,
+  1.91,
+  1.97,
+  2.0,
+  2.03,
+  2.05,
+  2.05,
+  2.06,
+  2.19,
+  2.25,
+  2.26,
+  2.36,
+  2.52,
+  2.66,
+  2.84,
+  2.88,
+  3.4,
+  3.5,
+  3.62
+ ],
+ "B": {
+  "day data2_collision": {
+   "n": 20,
+   "calls": {
+    "normal": 15,
+    "congestion": 4,
+    "incident": 1
+   },
+   "incident": {
+    "k": 1,
+    "n": 20,
+    "share": 0.05,
+    "ci95": [
+     0.009,
+     0.236
+    ]
+   },
+   "incident or congestion": {
+    "k": 5,
+    "n": 20,
+    "share": 0.25,
+    "ci95": [
+     0.112,
+     0.469
+    ]
+   },
+   "cannot tell": {
+    "k": 0,
+    "n": 20,
+    "share": 0.0,
+    "ci95": [
+     0,
+     0.161
+    ]
+   }
+  },
+  "day data2_calm_twin": {
+   "n": 20,
+   "calls": {
+    "normal": 18,
+    "congestion": 2
+   },
+   "incident": {
+    "k": 0,
+    "n": 20,
+    "share": 0.0,
+    "ci95": [
+     0,
+     0.161
+    ]
+   },
+   "incident or congestion": {
+    "k": 2,
+    "n": 20,
+    "share": 0.1,
+    "ci95": [
+     0.028,
+     0.301
+    ]
+   },
+   "cannot tell": {
+    "k": 0,
+    "n": 20,
+    "share": 0.0,
+    "ci95": [
+     0,
+     0.161
+    ]
+   }
+  },
+  "night data2_collision": {
+   "n": 20,
+   "calls": {
+    "incident": 2,
+    "cannot": 7,
+    "normal": 10,
+    "congestion": 1
+   },
+   "incident": {
+    "k": 2,
+    "n": 20,
+    "share": 0.1,
+    "ci95": [
+     0.028,
+     0.301
+    ]
+   },
+   "incident or congestion": {
+    "k": 3,
+    "n": 20,
+    "share": 0.15,
+    "ci95": [
+     0.052,
+     0.36
+    ]
+   },
+   "cannot tell": {
+    "k": 7,
+    "n": 20,
+    "share": 0.35,
+    "ci95": [
+     0.181,
+     0.567
+    ]
+   }
+  },
+  "night data2_calm_twin": {
+   "n": 20,
+   "calls": {
+    "normal": 10,
+    "cannot": 7,
+    "congestion": 3
+   },
+   "incident": {
+    "k": 0,
+    "n": 20,
+    "share": 0.0,
+    "ci95": [
+     0,
+     0.161
+    ]
+   },
+   "incident or congestion": {
+    "k": 3,
+    "n": 20,
+    "share": 0.15,
+    "ci95": [
+     0.052,
+     0.36
+    ]
+   },
+   "cannot tell": {
+    "k": 7,
+    "n": 20,
+    "share": 0.35,
+    "ci95": [
+     0.181,
+     0.567
+    ]
+   }
+  }
+ },
+ "repeats": {
+  "pairs": 30,
+  "same final call": {
+   "k": 30,
+   "n": 30,
+   "share": 1.0,
+   "ci95": [
+    0.886,
+    1
+   ]
+  },
+  "kappa": 1.0,
+  "calls first": {
+   "normal": 21,
+   "incident": 1,
+   "cannot": 4,
+   "congestion": 4
+  },
+  "calls second": {
+   "normal": 21,
+   "incident": 1,
+   "cannot": 4,
+   "congestion": 4
+  },
+  "same on every question": 30,
+  "differing": [],
+  "by group": {
+   "alarm": 19,
+   "data2_collision": 7,
+   "data2_calm_twin": 4
+  }
+ }
+}

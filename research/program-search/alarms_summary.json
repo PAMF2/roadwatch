@@ -1,0 +1,22 @@
+{
+ "model": "c_013",
+ "live_steps": 50,
+ "first": "2026-12-30 08:45:00",
+ "last": "2026-12-30 12:50:00",
+ "stations": 2291,
+ "measuring_station_steps": 25249,
+ "scored_station_steps": 13814,
+ "new_alarms": {
+  "day": 206,
+  "week": 33,
+  "month": 16
+ },
+ "usual_profile_days": {
+  "2026-12-30": [
+   "2026-12-23",
+   "2026-12-16",
+   "2026-12-09"
+  ]
+ },
+ "lane_inputs": "missing in the live file (NaN)"
+}

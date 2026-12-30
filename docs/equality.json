@@ -1,0 +1,23 @@
+{
+ "what": "tests/research_equality.py, run 2026-12-30 13:10 Pacific: the research scorer (score_live.py) and roadwatch on the same live files",
+ "model": "model_r2_noD_030405060708101112",
+ "live_files": 446,
+ "profile_days": {
+  "20261230": [
+   "2026-12-23",
+   "2026-12-16",
+   "2026-12-09"
+  ]
+ },
+ "largest_profile_difference": 0.0,
+ "profile_cells_missing_in_one": 0,
+ "scores_compared": 166326,
+ "scored_by_one_only": 0,
+ "largest_score_difference": 0.0,
+ "alarms_research": 2333,
+ "alarms_roadwatch": 2333,
+ "alarms_in_both": 2333,
+ "confirmed_research": 3,
+ "confirmed_roadwatch": 3,
+ "confirmed_in_both": 3
+}

@@ -1,0 +1,535 @@
+{
+ "span": {
+  "first_interval": "2026-12-30 09:40:00",
+  "last_interval": "2026-12-30 10:40:00",
+  "hours": 1.0,
+  "stations_mainline": 10081,
+  "stations_scored_now": 10080,
+  "stations_measuring_now": 3833,
+  "feed_seen_until": "2026-12-30 10:52:17.518979788",
+  "collisions_logged_in_span": 32,
+  "no_place_line": 2,
+  "no_route_in_place": 4
+ },
+ "model": "PFff",
+ "levels": {
+  "day": {
+   "n": 9,
+   "alarms": 202,
+   "station_days": 199.36805555555554,
+   "alarms_per_station_day": 1.0132014350900416,
+   "settled_alarms": 0,
+   "false_settled": 0,
+   "clear_station_days_settled": 0.0,
+   "fa_rate": NaN,
+   "unsettled_alarms": 202,
+   "false_provisional": 96,
+   "fa_rate_provisional": 0.6895278948549766,
+   "match": {
+    "collision": 0,
+    "hazard": 0,
+    "weather or flooding": 0,
+    "closure or works": 0,
+    "fire": 0,
+    "other": 0,
+    "none": 0
+   },
+   "detecting_alarms": 2,
+   "detected": 2,
+   "share": 0.2222222222222222,
+   "share_ci": [
+    0.0,
+    0.5555555555555556
+   ],
+   "detected_wide": 2,
+   "share_wide": 0.2222222222222222,
+   "share_wide_ci": [
+    0.0,
+    0.5555555555555556
+   ],
+   "noskill_uniform": 0.15123456790123457,
+   "noskill_shift_n": 0,
+   "noskill_shift": NaN,
+   "share_on_same": NaN,
+   "noskill_days_n": 0,
+   "noskill_days": NaN,
+   "delay": {
+    "n": 2,
+    "quartiles": [
+     13.25,
+     14.5,
+     15.75
+    ],
+    "share_before_log": 0.0,
+    "hist": {
+     "-15": 0,
+     "-10": 0,
+     "-5": 0,
+     "0": 0,
+     "5": 0,
+     "10": 0,
+     "15": 0,
+     "20": 0,
+     "25": 0,
+     "30": 0
+    }
+   },
+   "splits": {
+    "rush hour": {
+     "n": 4,
+     "share": null,
+     "ci": null
+    },
+    "other hours": {
+     "n": 5,
+     "share": null,
+     "ci": null
+    },
+    "day": {
+     "n": 9,
+     "share": null,
+     "ci": null
+    },
+    "night": {
+     "n": 0,
+     "share": null,
+     "ci": null
+    }
+   },
+   "verdict": "not known yet",
+   "hours_needed": 2.5277777777777777
+  },
+  "week": {
+   "n": 9,
+   "alarms": 35,
+   "station_days": 199.36805555555554,
+   "alarms_per_station_day": 0.17555470409975968,
+   "settled_alarms": 0,
+   "false_settled": 0,
+   "clear_station_days_settled": 0.0,
+   "fa_rate": NaN,
+   "unsettled_alarms": 35,
+   "false_provisional": 13,
+   "fa_rate_provisional": 0.09337356909494475,
+   "match": {
+    "collision": 0,
+    "hazard": 0,
+    "weather or flooding": 0,
+    "closure or works": 0,
+    "fire": 0,
+    "other": 0,
+    "none": 0
+   },
+   "detecting_alarms": 1,
+   "detected": 1,
+   "share": 0.1111111111111111,
+   "share_ci": [
+    0.0,
+    0.3333333333333333
+   ],
+   "detected_wide": 1,
+   "share_wide": 0.1111111111111111,
+   "share_wide_ci": [
+    0.0,
+    0.3333333333333333
+   ],
+   "noskill_uniform": 0.06481481481481483,
+   "noskill_shift_n": 0,
+   "noskill_shift": NaN,
+   "share_on_same": NaN,
+   "noskill_days_n": 0,
+   "noskill_days": NaN,
+   "delay": {
+    "n": 1,
+    "quartiles": [
+     17.0,
+     17.0,
+     17.0
+    ],
+    "share_before_log": 0.0,
+    "hist": {
+     "-15": 0,
+     "-10": 0,
+     "-5": 0,
+     "0": 0,
+     "5": 0,
+     "10": 0,
+     "15": 0,
+     "20": 0,
+     "25": 0,
+     "30": 0
+    }
+   },
+   "splits": {
+    "rush hour": {
+     "n": 4,
+     "share": null,
+     "ci": null
+    },
+    "other hours": {
+     "n": 5,
+     "share": null,
+     "ci": null
+    },
+    "day": {
+     "n": 9,
+     "share": null,
+     "ci": null
+    },
+    "night": {
+     "n": 0,
+     "share": null,
+     "ci": null
+    }
+   },
+   "verdict": "not known yet",
+   "hours_needed": 2.5277777777777777
+  },
+  "month": {
+   "n": 9,
+   "alarms": 17,
+   "station_days": 199.36805555555554,
+   "alarms_per_station_day": 0.08526942770559755,
+   "settled_alarms": 0,
+   "false_settled": 0,
+   "clear_station_days_settled": 0.0,
+   "fa_rate": NaN,
+   "unsettled_alarms": 17,
+   "false_provisional": 5,
+   "fa_rate_provisional": 0.03591291119036336,
+   "match": {
+    "collision": 0,
+    "hazard": 0,
+    "weather or flooding": 0,
+    "closure or works": 0,
+    "fire": 0,
+    "other": 0,
+    "none": 0
+   },
+   "detecting_alarms": 0,
+   "detected": 0,
+   "share": 0.0,
+   "share_ci": [
+    0.0,
+    0.0
+   ],
+   "detected_wide": 0,
+   "share_wide": 0.0,
+   "share_wide_ci": [
+    0.0,
+    0.0
+   ],
+   "noskill_uniform": 0.0,
+   "noskill_shift_n": 0,
+   "noskill_shift": NaN,
+   "share_on_same": NaN,
+   "noskill_days_n": 0,
+   "noskill_days": NaN,
+   "delay": {
+    "n": 0,
+    "quartiles": null,
+    "share_before_log": NaN,
+    "hist": {
+     "-15": 0,
+     "-10": 0,
+     "-5": 0,
+     "0": 0,
+     "5": 0,
+     "10": 0,
+     "15": 0,
+     "20": 0,
+     "25": 0,
+     "30": 0
+    }
+   },
+   "splits": {
+    "rush hour": {
+     "n": 4,
+     "share": null,
+     "ci": null
+    },
+    "other hours": {
+     "n": 5,
+     "share": null,
+     "ci": null
+    },
+    "day": {
+     "n": 9,
+     "share": null,
+     "ci": null
+    },
+    "night": {
+     "n": 0,
+     "share": null,
+     "ci": null
+    }
+   },
+   "verdict": "not known yet",
+   "hours_needed": 2.5277777777777777
+  }
+ },
+ "levels_with_imputed": {
+  "day": {
+   "n": 14,
+   "alarms": 357,
+   "station_days": 400.40277777777777,
+   "alarms_per_station_day": 0.8916022061119012,
+   "settled_alarms": 0,
+   "false_settled": 0,
+   "clear_station_days_settled": 0.0,
+   "fa_rate": NaN,
+   "unsettled_alarms": 357,
+   "false_provisional": 165,
+   "fa_rate_provisional": 0.6059601382282807,
+   "match": {
+    "collision": 0,
+    "hazard": 0,
+    "weather or flooding": 0,
+    "closure or works": 0,
+    "fire": 0,
+    "other": 0,
+    "none": 0
+   },
+   "detecting_alarms": 3,
+   "detected": 2,
+   "share": 0.14285714285714285,
+   "share_ci": [
+    0.0,
+    0.35714285714285715
+   ],
+   "detected_wide": 3,
+   "share_wide": 0.21428571428571427,
+   "share_wide_ci": [
+    0.0,
+    0.42857142857142855
+   ],
+   "noskill_uniform": 0.16805555555555557,
+   "noskill_shift_n": 0,
+   "noskill_shift": NaN,
+   "share_on_same": NaN,
+   "noskill_days_n": 0,
+   "noskill_days": NaN,
+   "delay": {
+    "n": 3,
+    "quartiles": [
+     -1.0,
+     12.0,
+     14.5
+    ],
+    "share_before_log": 0.3333333333333333,
+    "hist": {
+     "-15": 0,
+     "-10": 0,
+     "-5": 0,
+     "0": 0,
+     "5": 0,
+     "10": 0,
+     "15": 0,
+     "20": 0,
+     "25": 0,
+     "30": 0
+    }
+   },
+   "splits": {
+    "rush hour": {
+     "n": 4,
+     "share": null,
+     "ci": null
+    },
+    "other hours": {
+     "n": 10,
+     "share": null,
+     "ci": null
+    },
+    "day": {
+     "n": 14,
+     "share": null,
+     "ci": null
+    },
+    "night": {
+     "n": 0,
+     "share": null,
+     "ci": null
+    }
+   },
+   "verdict": "not known yet",
+   "hours_needed": 1.5357142857142858
+  },
+  "week": {
+   "n": 14,
+   "alarms": 65,
+   "station_days": 400.40277777777777,
+   "alarms_per_station_day": 0.16233653612681676,
+   "settled_alarms": 0,
+   "false_settled": 0,
+   "clear_station_days_settled": 0.0,
+   "fa_rate": NaN,
+   "unsettled_alarms": 65,
+   "false_provisional": 23,
+   "fa_rate_provisional": 0.08446717078333608,
+   "match": {
+    "collision": 0,
+    "hazard": 0,
+    "weather or flooding": 0,
+    "closure or works": 0,
+    "fire": 0,
+    "other": 0,
+    "none": 0
+   },
+   "detecting_alarms": 2,
+   "detected": 1,
+   "share": 0.07142857142857142,
+   "share_ci": [
+    0.0,
+    0.21428571428571427
+   ],
+   "detected_wide": 1,
+   "share_wide": 0.07142857142857142,
+   "share_wide_ci": [
+    0.0,
+    0.21428571428571427
+   ],
+   "noskill_uniform": 0.05902777777777778,
+   "noskill_shift_n": 0,
+   "noskill_shift": NaN,
+   "share_on_same": NaN,
+   "noskill_days_n": 0,
+   "noskill_days": NaN,
+   "delay": {
+    "n": 1,
+    "quartiles": [
+     12.0,
+     12.0,
+     12.0
+    ],
+    "share_before_log": 0.0,
+    "hist": {
+     "-15": 0,
+     "-10": 0,
+     "-5": 0,
+     "0": 0,
+     "5": 0,
+     "10": 0,
+     "15": 0,
+     "20": 0,
+     "25": 0,
+     "30": 0
+    }
+   },
+   "splits": {
+    "rush hour": {
+     "n": 4,
+     "share": null,
+     "ci": null
+    },
+    "other hours": {
+     "n": 10,
+     "share": null,
+     "ci": null
+    },
+    "day": {
+     "n": 14,
+     "share": null,
+     "ci": null
+    },
+    "night": {
+     "n": 0,
+     "share": null,
+     "ci": null
+    }
+   },
+   "verdict": "not known yet",
+   "hours_needed": 1.5357142857142858
+  },
+  "month": {
+   "n": 14,
+   "alarms": 27,
+   "station_days": 400.40277777777777,
+   "alarms_per_station_day": 0.06743209962190849,
+   "settled_alarms": 0,
+   "false_settled": 0,
+   "clear_station_days_settled": 0.0,
+   "fa_rate": NaN,
+   "unsettled_alarms": 27,
+   "false_provisional": 8,
+   "fa_rate_provisional": 0.029379885489856032,
+   "match": {
+    "collision": 0,
+    "hazard": 0,
+    "weather or flooding": 0,
+    "closure or works": 0,
+    "fire": 0,
+    "other": 0,
+    "none": 0
+   },
+   "detecting_alarms": 1,
+   "detected": 1,
+   "share": 0.07142857142857142,
+   "share_ci": [
+    0.0,
+    0.21428571428571427
+   ],
+   "detected_wide": 1,
+   "share_wide": 0.07142857142857142,
+   "share_wide_ci": [
+    0.0,
+    0.21428571428571427
+   ],
+   "noskill_uniform": 0.04166666666666667,
+   "noskill_shift_n": 0,
+   "noskill_shift": NaN,
+   "share_on_same": NaN,
+   "noskill_days_n": 0,
+   "noskill_days": NaN,
+   "delay": {
+    "n": 1,
+    "quartiles": [
+     12.0,
+     12.0,
+     12.0
+    ],
+    "share_before_log": 0.0,
+    "hist": {
+     "-15": 0,
+     "-10": 0,
+     "-5": 0,
+     "0": 0,
+     "5": 0,
+     "10": 0,
+     "15": 0,
+     "20": 0,
+     "25": 0,
+     "30": 0
+    }
+   },
+   "splits": {
+    "rush hour": {
+     "n": 4,
+     "share": null,
+     "ci": null
+    },
+    "other hours": {
+     "n": 10,
+     "share": null,
+     "ci": null
+    },
+    "day": {
+     "n": 14,
+     "share": null,
+     "ci": null
+    },
+    "night": {
+     "n": 0,
+     "share": null,
+     "ci": null
+    }
+   },
+   "verdict": "not known yet",
+   "hours_needed": 1.5357142857142858
+  }
+ },
+ "publication_lag_min": {
+  "n": 17,
+  "median": 11.126906061166666
+ }
+}

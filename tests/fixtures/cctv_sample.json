@@ -1,0 +1,144 @@
+{
+ "data": [
+  {
+   "cctv": {
+    "index": "36",
+    "location": {
+     "district": "4",
+     "locationName": "TV304 -- I-80 : US-101",
+     "nearbyPlace": "San Francisco",
+     "longitude": "-122.40554",
+     "latitude": "37.77025",
+     "elevation": "13",
+     "direction": "East",
+     "county": "San Francisco",
+     "route": "I-80",
+     "routeSuffix": "",
+     "postmilePrefix": "L",
+     "postmile": "4.09",
+     "alignment": "",
+     "milepost": "0.3"
+    },
+    "inService": "true",
+    "imageData": {
+     "static": {
+      "currentImageUpdateFrequency": "5",
+      "currentImageURL": "https://cwwp2.dot.ca.gov/data/d4/cctv/image/tv304i80us101/tv304i80us101.jpg"
+     }
+    }
+   }
+  },
+  {
+   "cctv": {
+    "index": "37",
+    "location": {
+     "district": "4",
+     "locationName": "TV316 -- I-80 : 6th Street",
+     "nearbyPlace": "San Francisco",
+     "longitude": "-122.40347",
+     "latitude": "37.77696",
+     "elevation": "16",
+     "direction": "East",
+     "county": "San Francisco",
+     "route": "I-80",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "4.66",
+     "alignment": "",
+     "milepost": "1.17"
+    },
+    "inService": "true",
+    "imageData": {
+     "static": {
+      "currentImageUpdateFrequency": "5",
+      "currentImageURL": "https://cwwp2.dot.ca.gov/data/d4/cctv/image/tv316i806thstreet/tv316i806thstreet.jpg"
+     }
+    }
+   }
+  },
+  {
+   "cctv": {
+    "index": "812",
+    "location": {
+     "district": "4",
+     "locationName": "TVD22 -- I-80 : AT LOWER DECK BRYANT ST OR",
+     "nearbyPlace": "San Francisco",
+     "longitude": "-122.39346",
+     "latitude": "37.78428",
+     "elevation": "75",
+     "direction": "East",
+     "county": "San Francisco",
+     "route": "I-80",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "5.92",
+     "alignment": "",
+     "milepost": "0.000"
+    },
+    "inService": "true",
+    "imageData": {
+     "static": {
+      "currentImageUpdateFrequency": "5",
+      "currentImageURL": "https://cwwp2.dot.ca.gov/data/d4/cctv/image/tvd22i80atlowerdeckbryantstor/tvd22i80atlowerdeckbryantstor.jpg"
+     }
+    }
+   }
+  },
+  {
+   "cctv": {
+    "index": "49",
+    "location": {
+     "district": "4",
+     "locationName": "TVD01 -- I-80 : Fremont",
+     "nearbyPlace": "San Francisco",
+     "longitude": "-122.39244",
+     "latitude": "37.78537",
+     "elevation": "111",
+     "direction": "West",
+     "county": "San Francisco",
+     "route": "I-80",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "5.56",
+     "alignment": "L",
+     "milepost": "2.02"
+    },
+    "inService": "true",
+    "imageData": {
+     "static": {
+      "currentImageUpdateFrequency": "5",
+      "currentImageURL": "https://cwwp2.dot.ca.gov/data/d4/cctv/image/tvd01i80fremont/tvd01i80fremont.jpg"
+     }
+    }
+   }
+  },
+  {
+   "cctv": {
+    "index": "143",
+    "location": {
+     "district": "4",
+     "locationName": "TV965 -- I-80 : SR-29",
+     "nearbyPlace": "Vallejo",
+     "longitude": "-122.232165",
+     "latitude": "38.076304",
+     "elevation": "91",
+     "direction": "West",
+     "county": "Solano",
+     "route": "I-80",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "1.14",
+     "alignment": "",
+     "milepost": "28.63"
+    },
+    "inService": "false",
+    "imageData": {
+     "static": {
+      "currentImageUpdateFrequency": "5",
+      "currentImageURL": "https://cwwp2.dot.ca.gov/data/d4/cctv/image/tv965i80sr29/tv965i80sr29.jpg"
+     }
+    }
+   }
+  }
+ ]
+}

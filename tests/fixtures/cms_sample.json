@@ -1,0 +1,234 @@
+{
+ "data": [
+  {
+   "cms": {
+    "index": "726751",
+    "recordTimestamp": {
+     "recordDate": "2026-12-30",
+     "recordTime": "13:57:35"
+    },
+    "location": {
+     "district": "7",
+     "locationName": "OSBORNE ST",
+     "nearbyPlace": "Pacoima",
+     "longitude": "-118.421399",
+     "latitude": "34.244266",
+     "elevation": "928",
+     "direction": "North",
+     "county": "Los Angeles",
+     "route": "I-5",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "37.35",
+     "alignment": "",
+     "milepost": "153.98"
+    },
+    "inService": "true",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "Not Reported",
+      "messageTime": "Not Reported"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "Not Reported",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "INCIDENT",
+      "phase1Line2": "W118 TOPANGA CYN",
+      "phase1Line3": "3 LT LANES BLKD"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "726684",
+    "recordTimestamp": {
+     "recordDate": "2026-12-30",
+     "recordTime": "13:57:35"
+    },
+    "location": {
+     "district": "7",
+     "locationName": "S/O EL SEGUNDO BLVD",
+     "nearbyPlace": "Hawthorne",
+     "longitude": "-118.370131",
+     "latitude": "33.909795",
+     "elevation": "98",
+     "direction": "North",
+     "county": "Los Angeles",
+     "route": "I-405",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "19.77",
+     "alignment": "",
+     "milepost": "43.54"
+    },
+    "inService": "true",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "Not Reported",
+      "messageTime": "Not Reported"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "Not Reported",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "DON'T DUI",
+      "phase1Line2": "4 DUI DEATHS",
+      "phase1Line3": "EVERY DAY IN CA"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "726686",
+    "recordTimestamp": {
+     "recordDate": "2026-12-30",
+     "recordTime": "13:57:35"
+    },
+    "location": {
+     "district": "7",
+     "locationName": "W/O CENTINELA  AVE",
+     "nearbyPlace": "Santa Monica",
+     "longitude": "-118.460887",
+     "latitude": "34.026491",
+     "elevation": "164",
+     "direction": "East",
+     "county": "Los Angeles",
+     "route": "I-10",
+     "routeSuffix": "",
+     "postmilePrefix": "R",
+     "postmile": "3.83",
+     "alignment": "",
+     "milepost": "1.66"
+    },
+    "inService": "true",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "Not Reported",
+      "messageTime": "Not Reported"
+     },
+     "display": "Blank",
+     "displayTime": "Not Reported",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "",
+      "phase1Line2": "",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "726726",
+    "recordTimestamp": {
+     "recordDate": "2026-12-30",
+     "recordTime": "13:57:35"
+    },
+    "location": {
+     "district": "7",
+     "locationName": "STADIUM WAY",
+     "nearbyPlace": "Los Angeles",
+     "longitude": "-118.242066",
+     "latitude": "34.094085",
+     "elevation": "357",
+     "direction": "North",
+     "county": "Los Angeles",
+     "route": "I-5",
+     "routeSuffix": "",
+     "postmilePrefix": "",
+     "postmile": "21.79",
+     "alignment": "",
+     "milepost": "138.41"
+    },
+    "inService": "true",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "Not Reported",
+      "messageTime": "Not Reported"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "Not Reported",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "MINUTES TO",
+      "phase1Line2": "RTE 134..... 12",
+      "phase1Line3": "RTE 118..... 35"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "726687",
+    "recordTimestamp": {
+     "recordDate": "2026-12-30",
+     "recordTime": "13:57:35"
+    },
+    "location": {
+     "district": "7",
+     "locationName": "CENTRAL AVE",
+     "nearbyPlace": "Carson",
+     "longitude": "-118.252005",
+     "latitude": "33.873865",
+     "elevation": "114",
+     "direction": "West",
+     "county": "Los Angeles",
+     "route": "SR-91",
+     "routeSuffix": "",
+     "postmilePrefix": "R",
+     "postmile": "8.24",
+     "alignment": "",
+     "milepost": "2.24"
+    },
+    "inService": "true",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "Not Reported",
+      "messageTime": "Not Reported"
+     },
+     "display": "2 Pages (Extended)",
+     "displayTime": "Not Reported",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "HARRY BRIDGES",
+      "phase1Line2": "BLVD FLOODED",
+      "phase1Line3": ""
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "PORT TRUCKS",
+      "phase2Line2": "USE PCH",
+      "phase2Line3": "AUTOS ALT ROUTES"
+     }
+    }
+   }
+  }
+ ]
+}

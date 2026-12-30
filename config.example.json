@@ -1,0 +1,13 @@
+{
+ "alerts": {
+  "enabled": false,
+  "format": "generic",
+  "url": "",
+  "telegram_bot_token": "",
+  "telegram_chat_id": "",
+  "page_url": "http://localhost:8787",
+  "tiers": ["fused"],
+  "min_severity": "queue",
+  "max_per_hour": 12
+ }
+}

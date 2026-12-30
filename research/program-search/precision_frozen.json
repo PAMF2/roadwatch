@@ -1,0 +1,47 @@
+{
+ "model": "c_013",
+ "written_utc": "2026-12-30 21:15:08",
+ "chance_precision_val": 0.0435,
+ "targets": {
+  "0.9": {
+   "reached": false,
+   "best_validation_precision_with_20_events": 0.7142857142857143
+  },
+  "0.8": {
+   "reached": false,
+   "best_validation_precision_with_20_events": 0.7142857142857143
+  },
+  "0.7": {
+   "reached": true,
+   "rule": "2 consecutive steps",
+   "k": 2,
+   "min_stations": 1,
+   "th": 2.7389735249635727,
+   "validation": {
+    "events": 21,
+    "true_events": 15,
+    "precision": 0.7142857142857143,
+    "events_per_day": 2.3333333333333335,
+    "share_found": 0.05668016194331984,
+    "collisions_matched_any_road": 16,
+    "alarms": 24
+   }
+  },
+  "0.5": {
+   "reached": true,
+   "rule": "2 consecutive steps",
+   "k": 2,
+   "min_stations": 1,
+   "th": 1.9108863559083915,
+   "validation": {
+    "events": 49,
+    "true_events": 25,
+    "precision": 0.5102040816326531,
+    "events_per_day": 5.444444444444445,
+    "share_found": 0.0931174089068826,
+    "collisions_matched_any_road": 27,
+    "alarms": 63
+   }
+  }
+ }
+}

@@ -1,0 +1,386 @@
+{
+ "_note": "Copy of the run output with every queue10 entry removed: that tier is void (pairing bug in xt_gpu.py).",
+ "frozen_at_utc": "2026-12-30 21:53:42",
+ "smoke": false,
+ "headline": "stack",
+ "levels": {
+  "booster": {
+   "day": {
+    "th": 0.4404296875,
+    "k": 1,
+    "val_fa": 0.7033362018207346,
+    "val_strict": 0.9945923522971106,
+    "val_share": 0.32702363522275674
+   },
+   "week": {
+    "th": 1.580078125,
+    "k": 1,
+    "val_fa": 0.13971107976958005,
+    "val_strict": 0.24818692910028278,
+    "val_share": 0.2389667433591299
+   },
+   "month": {
+    "th": 2.470703125,
+    "k": 1,
+    "val_fa": 0.029734410367844008,
+    "val_strict": 0.06414525090407396,
+    "val_share": 0.14808617444049363
+   }
+  },
+  "network": {
+   "day": {
+    "th": -0.92919921875,
+    "k": 1,
+    "val_fa": 0.8677824766667684,
+    "val_strict": 1.0924512677681288,
+    "val_share": 0.31719305584605734
+   },
+   "week": {
+    "th": -0.3427734375,
+    "k": 1,
+    "val_fa": 0.11982342476329712,
+    "val_strict": 0.1881381435503122,
+    "val_share": 0.2094750052290316
+   },
+   "month": {
+    "th": -0.164794921875,
+    "k": 2,
+    "val_fa": 0.03239782725245603,
+    "val_strict": 0.0607748656366859,
+    "val_share": 0.1424388203304748
+   }
+  },
+  "stack": {
+   "day": {
+    "th": 1.9150390625,
+    "k": 1,
+    "val_fa": 0.5975882375865944,
+    "val_strict": 0.8710508067318035,
+    "val_share": 0.3350763438611169
+   },
+   "week": {
+    "th": 2.634765625,
+    "k": 1,
+    "val_fa": 0.14125816702601757,
+    "val_strict": 0.2497175844182232,
+    "val_share": 0.2507843547375026
+   },
+   "month": {
+    "th": 3.353515625,
+    "k": 1,
+    "val_fa": 0.029746544385541557,
+    "val_strict": 0.06450829094743162,
+    "val_share": 0.1568709475005229
+   }
+  }
+ },
+ "stack": {
+  "w_network": 0.25,
+  "z_booster": [
+   -2.190044641494751,
+   1.3380662202835083
+  ],
+  "z_network": [
+   -1.6155290603637695,
+   0.38556939363479614
+  ]
+ },
+ "network_round": 1,
+ "tiers": {
+  "booster": {
+   "any_90": {
+    "th": 4.993257591231668,
+    "k": 2,
+    "reached": false,
+    "val_events": 160,
+    "val_prec": 0.81875
+   },
+   "any_80": {
+    "th": 5.18002691406582,
+    "k": 1,
+    "reached": true,
+    "val_events": 218,
+    "val_prec": 0.8119266055045872
+   },
+   "any_70": {
+    "th": 3.892578125,
+    "k": 2,
+    "reached": true,
+    "val_events": 821,
+    "val_prec": 0.7003654080389768
+   },
+   "any_50": {
+    "th": 2.80078125,
+    "k": 1,
+    "reached": true,
+    "val_events": 4607,
+    "val_prec": 0.5083568482743651
+   },
+   "collision_90": {
+    "th": 4.993257591231668,
+    "k": 2,
+    "reached": false,
+    "val_events": 160,
+    "val_prec": 0.74375
+   },
+   "collision_80": {
+    "th": 4.993257591231668,
+    "k": 2,
+    "reached": false,
+    "val_events": 160,
+    "val_prec": 0.74375
+   },
+   "collision_70": {
+    "th": 4.765625,
+    "k": 2,
+    "reached": true,
+    "val_events": 248,
+    "val_prec": 0.7137096774193549
+   },
+   "collision_50": {
+    "th": 3.52734375,
+    "k": 2,
+    "reached": true,
+    "val_events": 1244,
+    "val_prec": 0.5281350482315113
+   },
+   "strict_90": {
+    "th": 4.993257591231668,
+    "k": 2,
+    "reached": false,
+    "val_events": 160,
+    "val_prec": 0.40625
+   },
+   "strict_80": {
+    "th": 4.993257591231668,
+    "k": 2,
+    "reached": false,
+    "val_events": 160,
+    "val_prec": 0.40625
+   },
+   "strict_70": {
+    "th": 4.993257591231668,
+    "k": 2,
+    "reached": false,
+    "val_events": 160,
+    "val_prec": 0.40625
+   },
+   "strict_50": {
+    "th": 4.993257591231668,
+    "k": 2,
+    "reached": false,
+    "val_events": 160,
+    "val_prec": 0.40625
+   }
+  },
+  "network": {
+   "any_90": {
+    "th": 1.08122439453291,
+    "k": 2,
+    "reached": false,
+    "val_events": 135,
+    "val_prec": 0.7111111111111111
+   },
+   "any_80": {
+    "th": 1.08122439453291,
+    "k": 2,
+    "reached": false,
+    "val_events": 135,
+    "val_prec": 0.7111111111111111
+   },
+   "any_70": {
+    "th": 1.08122439453291,
+    "k": 2,
+    "reached": true,
+    "val_events": 135,
+    "val_prec": 0.7111111111111111
+   },
+   "any_50": {
+    "th": 0.17602898650693533,
+    "k": 2,
+    "reached": true,
+    "val_events": 2786,
+    "val_prec": 0.5021536252692032
+   },
+   "collision_90": {
+    "th": 1.08122439453291,
+    "k": 2,
+    "reached": false,
+    "val_events": 135,
+    "val_prec": 0.5851851851851851
+   },
+   "collision_80": {
+    "th": 1.08122439453291,
+    "k": 2,
+    "reached": false,
+    "val_events": 135,
+    "val_prec": 0.5851851851851851
+   },
+   "collision_70": {
+    "th": 1.08122439453291,
+    "k": 2,
+    "reached": false,
+    "val_events": 135,
+    "val_prec": 0.5851851851851851
+   },
+   "collision_50": {
+    "th": 0.31396484375,
+    "k": 3,
+    "reached": true,
+    "val_events": 808,
+    "val_prec": 0.5148514851485149
+   },
+   "strict_90": {
+    "th": 1.08122439453291,
+    "k": 2,
+    "reached": false,
+    "val_events": 135,
+    "val_prec": 0.2518518518518518
+   },
+   "strict_80": {
+    "th": 1.08122439453291,
+    "k": 2,
+    "reached": false,
+    "val_events": 135,
+    "val_prec": 0.2518518518518518
+   },
+   "strict_70": {
+    "th": 1.08122439453291,
+    "k": 2,
+    "reached": false,
+    "val_events": 135,
+    "val_prec": 0.2518518518518518
+   },
+   "strict_50": {
+    "th": 1.08122439453291,
+    "k": 2,
+    "reached": false,
+    "val_events": 135,
+    "val_prec": 0.2518518518518518
+   }
+  },
+  "stack": {
+   "any_90": {
+    "th": 5.3046875,
+    "k": 3,
+    "reached": false,
+    "val_events": 139,
+    "val_prec": 0.841726618705036
+   },
+   "any_80": {
+    "th": 5.490839018246334,
+    "k": 2,
+    "reached": true,
+    "val_events": 209,
+    "val_prec": 0.8038277511961722
+   },
+   "any_70": {
+    "th": 4.5546875,
+    "k": 2,
+    "reached": true,
+    "val_events": 954,
+    "val_prec": 0.7033542976939203
+   },
+   "any_50": {
+    "th": 3.626953125,
+    "k": 1,
+    "reached": true,
+    "val_events": 4691,
+    "val_prec": 0.5096994244297591
+   },
+   "collision_90": {
+    "th": 5.3046875,
+    "k": 3,
+    "reached": false,
+    "val_events": 139,
+    "val_prec": 0.7410071942446043
+   },
+   "collision_80": {
+    "th": 5.3046875,
+    "k": 3,
+    "reached": false,
+    "val_events": 139,
+    "val_prec": 0.7410071942446043
+   },
+   "collision_70": {
+    "th": 5.490839018246334,
+    "k": 2,
+    "reached": true,
+    "val_events": 209,
+    "val_prec": 0.7081339712918661
+   },
+   "collision_50": {
+    "th": 4.25,
+    "k": 2,
+    "reached": true,
+    "val_events": 1375,
+    "val_prec": 0.528
+   },
+   "strict_90": {
+    "th": 5.6796875,
+    "k": 2,
+    "reached": false,
+    "val_events": 108,
+    "val_prec": 0.37962962962962965
+   },
+   "strict_80": {
+    "th": 5.6796875,
+    "k": 2,
+    "reached": false,
+    "val_events": 108,
+    "val_prec": 0.37962962962962965
+   },
+   "strict_70": {
+    "th": 5.6796875,
+    "k": 2,
+    "reached": false,
+    "val_events": 108,
+    "val_prec": 0.37962962962962965
+   },
+   "strict_50": {
+    "th": 5.6796875,
+    "k": 2,
+    "reached": false,
+    "val_events": 108,
+    "val_prec": 0.37962962962962965
+   }
+  }
+ },
+ "val_weekly_share": {
+  "booster": 0.2389667433591299,
+  "network": 0.2094750052290316,
+  "stack": 0.2507843547375026
+ },
+ "prep": {
+  "sensors": 8601,
+  "measuring_half_of_train": 6889,
+  "train": {
+   "collisions_in_range": 13327,
+   "sensor_days": 273927.2048611111
+  },
+  "val": {
+   "collisions_logged": 16030,
+   "collisions_in_range": 9562,
+   "sensor_days": 203834.2638888889,
+   "clear_sensor_days": 164825.86805555556
+  }
+ },
+ "sources": {
+  "incidents_y2024.csv": {
+   "bytes": 64241283,
+   "sha256": "3d7dc7a080a3b15273b383c38a657a6b68ddc77a18ac57be9928dd5eeb90ba6b"
+  },
+  "sensor_meta_feature.csv": {
+   "bytes": 3805662,
+   "sha256": "a1935d74fc61ada5c0b1d9b3f0161dd4dbcdfc0891c591017d2c1f218a7774bd"
+  },
+  "node_order.npy": {
+   "bytes": 135904,
+   "sha256": "b69aae88cacbca49e0f0e4355009127f0ef3961fe7f689d2cee80d7172d486b7"
+  }
+ },
+ "sha256": {
+  "booster.json": "82b355f0d72152c70877a19f2a3a18c72b7dec8ddc16d0fabf13f694c1fdd81f",
+  "corridor_net.pt": "08f147962dbcc75e6493b05c2c304f2d72f0333e5cab0ea9268c28f148202c34"
+ }
+}

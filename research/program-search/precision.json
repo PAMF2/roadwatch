@@ -1,0 +1,75 @@
+{
+ "model": "c_013",
+ "chance_precision_test": 0.046,
+ "chance_precision_val": 0.0435,
+ "collisions_in_range": 705,
+ "days": 14,
+ "targets": {
+  "0.9": {
+   "reached": false,
+   "best_validation_precision_with_20_events": 0.7142857142857143
+  },
+  "0.8": {
+   "reached": false,
+   "best_validation_precision_with_20_events": 0.7142857142857143
+  },
+  "0.7": {
+   "reached": true,
+   "rule": "2 consecutive steps",
+   "k": 2,
+   "min_stations": 1,
+   "th": 2.7389735249635727,
+   "validation": {
+    "events": 21,
+    "true_events": 15,
+    "precision": 0.7142857142857143,
+    "events_per_day": 2.3333333333333335,
+    "share_found": 0.05668016194331984,
+    "collisions_matched_any_road": 16,
+    "alarms": 24
+   },
+   "test": {
+    "events": 61,
+    "true_events": 47,
+    "precision": 0.7704918032786885,
+    "events_per_day": 4.357142857142857,
+    "share_found": 0.07234042553191489,
+    "collisions_matched_any_road": 57,
+    "alarms": 70,
+    "precision_ci_by_day": [
+     0.676923076923077,
+     0.875
+    ]
+   }
+  },
+  "0.5": {
+   "reached": true,
+   "rule": "2 consecutive steps",
+   "k": 2,
+   "min_stations": 1,
+   "th": 1.9108863559083915,
+   "validation": {
+    "events": 49,
+    "true_events": 25,
+    "precision": 0.5102040816326531,
+    "events_per_day": 5.444444444444445,
+    "share_found": 0.0931174089068826,
+    "collisions_matched_any_road": 27,
+    "alarms": 63
+   },
+   "test": {
+    "events": 152,
+    "true_events": 93,
+    "precision": 0.6118421052631579,
+    "events_per_day": 10.857142857142858,
+    "share_found": 0.1276595744680851,
+    "collisions_matched_any_road": 109,
+    "alarms": 191,
+    "precision_ci_by_day": [
+     0.556249075443787,
+     0.6666666666666666
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,479 @@
+{
+ "data": [
+  {
+   "lcs": {
+    "index": "T17VA-0001-2026-12-30-00:01:00",
+    "recordTimestamp": {
+     "recordDate": "2026-12-30",
+     "recordTime": "13:48:02",
+     "recordEpoch": "1798667282"
+    },
+    "location": {
+     "travelFlowDirection": "South",
+     "begin": {
+      "beginDistrict": "4",
+      "beginLocationName": "Route 9 (SARATOGA RD)",
+      "beginFreeFormDescription": "",
+      "beginNearbyPlace": "Los Gatos",
+      "beginLongitude": "-121.975109",
+      "beginLatitude": "37.226631",
+      "beginElevation": "334",
+      "beginDirection": "",
+      "beginCounty": "Santa Clara",
+      "beginRoute": "SR-17",
+      "beginRouteSuffix": "",
+      "beginPostmilePrefix": "",
+      "beginPostmile": "7.073",
+      "beginAlignment": "",
+      "beginMilepost": "19.626"
+     },
+     "end": {
+      "endDistrict": "4",
+      "endLocationName": "Scrz/Scl County Line",
+      "endFreeFormDescription": "",
+      "endNearbyPlace": "Los Gatos",
+      "endLongitude": "-121.984794",
+      "endLatitude": "37.144075",
+      "endElevation": "1863",
+      "endDirection": "",
+      "endCounty": "Santa Clara",
+      "endRoute": "SR-17",
+      "endRouteSuffix": "",
+      "endPostmilePrefix": "",
+      "endPostmile": "0.000",
+      "endAlignment": "",
+      "endMilepost": "12.553"
+     }
+    },
+    "closure": {
+     "closureID": "T17VA",
+     "logNumber": "1",
+     "closureTimestamp": {
+      "closureRequestDate": "2026-12-30",
+      "closureRequestTime": "00:10:51",
+      "closureRequestEpoch": "1798618251",
+      "closureStartDate": "2026-12-30",
+      "closureStartTime": "00:01:00",
+      "closureStartEpoch": "1798617660",
+      "closureEndDate": "2999-12-31",
+      "closureEndTime": "23:59:00",
+      "closureEndEpoch": "32503708740",
+      "isClosureEndIndefinite": "true"
+     },
+     "facility": "Mainline",
+     "typeOfClosure": "Full",
+     "typeOfWork": "Flooding",
+     "durationOfClosure": "Long Term",
+     "estimatedDelay": "Not Reported",
+     "lanesClosed": "All",
+     "totalExistingLanes": "1",
+     "isCHINReportable": "true",
+     "code1097": {
+      "isCode1097": "true",
+      "code1097Timestamp": {
+       "code1097Date": "2026-12-30",
+       "code1097Time": "00:11:31",
+       "code1097Epoch": "1798618291"
+      }
+     },
+     "code1098": {
+      "isCode1098": "false",
+      "code1098Timestamp": {
+       "code1098Date": "",
+       "code1098Time": "",
+       "code1098Epoch": ""
+      }
+     },
+     "code1022": {
+      "isCode1022": "false",
+      "code1022Timestamp": {
+       "code1022Date": "",
+       "code1022Time": "",
+       "code1022Epoch": ""
+      }
+     }
+    }
+   }
+  },
+  {
+   "lcs": {
+    "index": "T17VA-0002-2026-12-30-00:01:00",
+    "recordTimestamp": {
+     "recordDate": "2026-12-30",
+     "recordTime": "13:48:02",
+     "recordEpoch": "1798667282"
+    },
+    "location": {
+     "travelFlowDirection": "North",
+     "begin": {
+      "beginDistrict": "4",
+      "beginLocationName": "Scrz/Scl County Line",
+      "beginFreeFormDescription": "",
+      "beginNearbyPlace": "Los Gatos",
+      "beginLongitude": "-121.984698",
+      "beginLatitude": "37.144072",
+      "beginElevation": "1863",
+      "beginDirection": "",
+      "beginCounty": "Santa Clara",
+      "beginRoute": "SR-17",
+      "beginRouteSuffix": "",
+      "beginPostmilePrefix": "",
+      "beginPostmile": "0.000",
+      "beginAlignment": "",
+      "beginMilepost": "12.553"
+     },
+     "end": {
+      "endDistrict": "4",
+      "endLocationName": "Route 9 (SARATOGA RD)",
+      "endFreeFormDescription": "",
+      "endNearbyPlace": "Los Gatos",
+      "endLongitude": "-121.974969",
+      "endLatitude": "37.226583",
+      "endElevation": "334",
+      "endDirection": "",
+      "endCounty": "Santa Clara",
+      "endRoute": "SR-17",
+      "endRouteSuffix": "",
+      "endPostmilePrefix": "",
+      "endPostmile": "7.073",
+      "endAlignment": "",
+      "endMilepost": "19.626"
+     }
+    },
+    "closure": {
+     "closureID": "T17VA",
+     "logNumber": "2",
+     "closureTimestamp": {
+      "closureRequestDate": "2026-12-30",
+      "closureRequestTime": "00:11:05",
+      "closureRequestEpoch": "1798618265",
+      "closureStartDate": "2026-12-30",
+      "closureStartTime": "00:01:00",
+      "closureStartEpoch": "1798617660",
+      "closureEndDate": "2026-12-30",
+      "closureEndTime": "05:01:00",
+      "closureEndEpoch": "1798635660",
+      "isClosureEndIndefinite": "false"
+     },
+     "facility": "Mainline",
+     "typeOfClosure": "Full",
+     "typeOfWork": "Flooding",
+     "durationOfClosure": "Standard",
+     "estimatedDelay": "Not Reported",
+     "lanesClosed": "All",
+     "totalExistingLanes": "1",
+     "isCHINReportable": "true",
+     "code1097": {
+      "isCode1097": "true",
+      "code1097Timestamp": {
+       "code1097Date": "2026-12-30",
+       "code1097Time": "00:11:30",
+       "code1097Epoch": "1798618290"
+      }
+     },
+     "code1098": {
+      "isCode1098": "true",
+      "code1098Timestamp": {
+       "code1098Date": "2026-12-30",
+       "code1098Time": "07:57:36",
+       "code1098Epoch": "1798646256"
+      }
+     },
+     "code1022": {
+      "isCode1022": "false",
+      "code1022Timestamp": {
+       "code1022Date": "",
+       "code1022Time": "",
+       "code1022Epoch": ""
+      }
+     }
+    }
+   }
+  },
+  {
+   "lcs": {
+    "index": "C17BA-0001-2027-01-05-22:01:00",
+    "recordTimestamp": {
+     "recordDate": "2026-12-30",
+     "recordTime": "13:48:02",
+     "recordEpoch": "1798667282"
+    },
+    "location": {
+     "travelFlowDirection": "South",
+     "begin": {
+      "beginDistrict": "4",
+      "beginLocationName": "Campbell",
+      "beginFreeFormDescription": "",
+      "beginNearbyPlace": "Campbell",
+      "beginLongitude": "-121.939140",
+      "beginLatitude": "37.284530",
+      "beginElevation": "183",
+      "beginDirection": "",
+      "beginCounty": "Santa Clara",
+      "beginRoute": "SR-17",
+      "beginRouteSuffix": "",
+      "beginPostmilePrefix": "",
+      "beginPostmile": "11.600",
+      "beginAlignment": "",
+      "beginMilepost": "24.153"
+     },
+     "end": {
+      "endDistrict": "4",
+      "endLocationName": "Campbell",
+      "endFreeFormDescription": "0.338 - Route 280",
+      "endNearbyPlace": "Campbell",
+      "endLongitude": "-121.939140",
+      "endLatitude": "37.284530",
+      "endElevation": "183",
+      "endDirection": "",
+      "endCounty": "Santa Clara",
+      "endRoute": "SR-17",
+      "endRouteSuffix": "",
+      "endPostmilePrefix": "",
+      "endPostmile": "11.600",
+      "endAlignment": "",
+      "endMilepost": "24.153"
+     }
+    },
+    "closure": {
+     "closureID": "C17BA",
+     "logNumber": "1",
+     "closureTimestamp": {
+      "closureRequestDate": "2026-12-22",
+      "closureRequestTime": "10:33:38",
+      "closureRequestEpoch": "1797964418",
+      "closureStartDate": "2027-01-05",
+      "closureStartTime": "22:01:00",
+      "closureStartEpoch": "1799215260",
+      "closureEndDate": "2027-01-06",
+      "closureEndTime": "05:59:00",
+      "closureEndEpoch": "1799243940",
+      "isClosureEndIndefinite": "false"
+     },
+     "facility": "Mainline",
+     "typeOfClosure": "Lane",
+     "typeOfWork": "Electrical Work",
+     "durationOfClosure": "Standard",
+     "estimatedDelay": "Not Reported",
+     "lanesClosed": "5, RShoulder",
+     "totalExistingLanes": "4",
+     "isCHINReportable": "false",
+     "code1097": {
+      "isCode1097": "false",
+      "code1097Timestamp": {
+       "code1097Date": "",
+       "code1097Time": "",
+       "code1097Epoch": ""
+      }
+     },
+     "code1098": {
+      "isCode1098": "false",
+      "code1098Timestamp": {
+       "code1098Date": "",
+       "code1098Time": "",
+       "code1098Epoch": ""
+      }
+     },
+     "code1022": {
+      "isCode1022": "false",
+      "code1022Timestamp": {
+       "code1022Date": "",
+       "code1022Time": "",
+       "code1022Epoch": ""
+      }
+     }
+    }
+   }
+  },
+  {
+   "lcs": {
+    "index": "C29EA-0003-2026-12-30-09:01:00",
+    "recordTimestamp": {
+     "recordDate": "2026-12-30",
+     "recordTime": "13:48:02",
+     "recordEpoch": "1798667282"
+    },
+    "location": {
+     "travelFlowDirection": "North",
+     "begin": {
+      "beginDistrict": "4",
+      "beginLocationName": "Maritime Academy Dr",
+      "beginFreeFormDescription": "",
+      "beginNearbyPlace": "Vallejo",
+      "beginLongitude": "-122.233749",
+      "beginLatitude": "38.077464",
+      "beginElevation": "88",
+      "beginDirection": "",
+      "beginCounty": "Solano",
+      "beginRoute": "SR-29",
+      "beginRouteSuffix": "",
+      "beginPostmilePrefix": "",
+      "beginPostmile": "0.110",
+      "beginAlignment": "",
+      "beginMilepost": "0.110"
+     },
+     "end": {
+      "endDistrict": "4",
+      "endLocationName": "Solano/Napa County Line",
+      "endFreeFormDescription": "",
+      "endNearbyPlace": "American Canyon",
+      "endLongitude": "-122.253617",
+      "endLatitude": "38.154954",
+      "endElevation": "32",
+      "endDirection": "",
+      "endCounty": "Solano",
+      "endRoute": "SR-29",
+      "endRouteSuffix": "",
+      "endPostmilePrefix": "",
+      "endPostmile": "5.955",
+      "endAlignment": "",
+      "endMilepost": "5.955"
+     }
+    },
+    "closure": {
+     "closureID": "C29EA",
+     "logNumber": "3",
+     "closureTimestamp": {
+      "closureRequestDate": "2026-12-21",
+      "closureRequestTime": "17:45:45",
+      "closureRequestEpoch": "1797903945",
+      "closureStartDate": "2026-12-30",
+      "closureStartTime": "09:01:00",
+      "closureStartEpoch": "1798650060",
+      "closureEndDate": "2026-12-30",
+      "closureEndTime": "17:59:00",
+      "closureEndEpoch": "1798682340",
+      "isClosureEndIndefinite": "false"
+     },
+     "facility": "Conventional Hwy",
+     "typeOfClosure": "Moving",
+     "typeOfWork": "Striping Operation",
+     "durationOfClosure": "Standard",
+     "estimatedDelay": "Not Reported",
+     "lanesClosed": "1",
+     "totalExistingLanes": "2",
+     "isCHINReportable": "true",
+     "code1097": {
+      "isCode1097": "false",
+      "code1097Timestamp": {
+       "code1097Date": "",
+       "code1097Time": "",
+       "code1097Epoch": ""
+      }
+     },
+     "code1098": {
+      "isCode1098": "false",
+      "code1098Timestamp": {
+       "code1098Date": "",
+       "code1098Time": "",
+       "code1098Epoch": ""
+      }
+     },
+     "code1022": {
+      "isCode1022": "true",
+      "code1022Timestamp": {
+       "code1022Date": "2026-12-30",
+       "code1022Time": "08:38:20",
+       "code1022Epoch": "1798648700"
+      }
+     }
+    }
+   }
+  },
+  {
+   "lcs": {
+    "index": "C80FA-0009-2027-01-04-22:01:00",
+    "recordTimestamp": {
+     "recordDate": "2026-12-30",
+     "recordTime": "13:48:02",
+     "recordEpoch": "1798667282"
+    },
+    "location": {
+     "travelFlowDirection": "East",
+     "begin": {
+      "beginDistrict": "4",
+      "beginLocationName": "Route 80",
+      "beginFreeFormDescription": "",
+      "beginNearbyPlace": "San Francisco",
+      "beginLongitude": "-122.405803",
+      "beginLatitude": "37.774098",
+      "beginElevation": "22",
+      "beginDirection": "East",
+      "beginCounty": "San Francisco",
+      "beginRoute": "I-80",
+      "beginRouteSuffix": "",
+      "beginPostmilePrefix": "",
+      "beginPostmile": "4.392",
+      "beginAlignment": "",
+      "beginMilepost": "0.904"
+     },
+     "end": {
+      "endDistrict": "4",
+      "endLocationName": "7th St",
+      "endFreeFormDescription": "",
+      "endNearbyPlace": "San Francisco",
+      "endLongitude": "-122.404956",
+      "endLatitude": "37.774369",
+      "endElevation": "29",
+      "endDirection": "East",
+      "endCounty": "San Francisco",
+      "endRoute": "I-80",
+      "endRouteSuffix": "",
+      "endPostmilePrefix": "",
+      "endPostmile": "4.392",
+      "endAlignment": "",
+      "endMilepost": "1.443"
+     }
+    },
+    "closure": {
+     "closureID": "C80FA",
+     "logNumber": "9",
+     "closureTimestamp": {
+      "closureRequestDate": "2026-12-22",
+      "closureRequestTime": "12:09:07",
+      "closureRequestEpoch": "1797970147",
+      "closureStartDate": "2027-01-04",
+      "closureStartTime": "22:01:00",
+      "closureStartEpoch": "1799128860",
+      "closureEndDate": "2027-01-05",
+      "closureEndTime": "06:59:00",
+      "closureEndEpoch": "1799161140",
+      "isClosureEndIndefinite": "false"
+     },
+     "facility": "Off Ramp",
+     "typeOfClosure": "Full",
+     "typeOfWork": "Bridge Repair",
+     "durationOfClosure": "Standard",
+     "estimatedDelay": "Not Reported",
+     "lanesClosed": "All",
+     "totalExistingLanes": "2",
+     "isCHINReportable": "false",
+     "code1097": {
+      "isCode1097": "false",
+      "code1097Timestamp": {
+       "code1097Date": "",
+       "code1097Time": "",
+       "code1097Epoch": ""
+      }
+     },
+     "code1098": {
+      "isCode1098": "false",
+      "code1098Timestamp": {
+       "code1098Date": "",
+       "code1098Time": "",
+       "code1098Epoch": ""
+      }
+     },
+     "code1022": {
+      "isCode1022": "false",
+      "code1022Timestamp": {
+       "code1022Date": "",
+       "code1022Time": "",
+       "code1022Epoch": ""
+      }
+     }
+    }
+   }
+  }
+ ]
+}
