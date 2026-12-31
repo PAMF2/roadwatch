@@ -1,0 +1,102 @@
+stills in scope 12732 | with features 12732 | removed by the image rule 26
+                                         cell  part                                   backbone  stills  congested  cameras  cameras_congested   auc    lo    hi  prec_r50  prec_r80  base_rate  speed_rho
+       held-out cameras, test span (HEADLINE)   all                                   dino/att     717         65       44                  5 0.717 0.396 0.993     0.264     0.111      0.091      0.103
+       held-out cameras, test span (HEADLINE)   all                                    res/att     717         65       44                  5 0.713 0.323 0.981     0.289     0.115      0.091      0.101
+       held-out cameras, test span (HEADLINE)   all extra: dino with the camera's own baseline     717         65       44                  5 0.725 0.280 0.979     0.371     0.101      0.091        NaN
+       held-out cameras, test span (HEADLINE)   day                                   dino/att     717         65       44                  5 0.717 0.396 0.993     0.264     0.111      0.091      0.103
+       held-out cameras, test span (HEADLINE)   day                                    res/att     717         65       44                  5 0.713 0.323 0.981     0.289     0.115      0.091      0.101
+       held-out cameras, test span (HEADLINE)   day extra: dino with the camera's own baseline     717         65       44                  5 0.725 0.280 0.979     0.371     0.101      0.091        NaN
+       held-out cameras, test span (HEADLINE) night                                   dino/att       0          0        0                  0   NaN   NaN   NaN       NaN       NaN        NaN        NaN
+       held-out cameras, test span (HEADLINE) night                                    res/att       0          0        0                  0   NaN   NaN   NaN       NaN       NaN        NaN        NaN
+       held-out cameras, test span (HEADLINE) night extra: dino with the camera's own baseline       0          0        0                  0   NaN   NaN   NaN       NaN       NaN        NaN        NaN
+   training cameras, test span (seen cameras)   all                                   dino/att    2349        241      149                 24 0.962 0.937 0.983     0.931     0.605      0.103      0.580
+   training cameras, test span (seen cameras)   all                                    res/att    2349        241      149                 24 0.953 0.923 0.976     0.852     0.576      0.103      0.514
+   training cameras, test span (seen cameras)   all extra: dino with the camera's own baseline    2349        241      149                 24 0.949 0.918 0.973     0.756     0.535      0.103        NaN
+   training cameras, test span (seen cameras)   day                                   dino/att    2349        241      149                 24 0.962 0.937 0.983     0.931     0.605      0.103      0.580
+   training cameras, test span (seen cameras)   day                                    res/att    2349        241      149                 24 0.953 0.923 0.976     0.852     0.576      0.103      0.514
+   training cameras, test span (seen cameras)   day extra: dino with the camera's own baseline    2349        241      149                 24 0.949 0.918 0.973     0.756     0.535      0.103        NaN
+   training cameras, test span (seen cameras) night                                   dino/att       0          0        0                  0   NaN   NaN   NaN       NaN       NaN        NaN        NaN
+   training cameras, test span (seen cameras) night                                    res/att       0          0        0                  0   NaN   NaN   NaN       NaN       NaN        NaN        NaN
+   training cameras, test span (seen cameras) night extra: dino with the camera's own baseline       0          0        0                  0   NaN   NaN   NaN       NaN       NaN        NaN        NaN
+held-out cameras, training span (descriptive)   all                                   dino/att    1895        198       73                 17 0.727 0.602 0.863     0.208     0.154      0.104      0.359
+held-out cameras, training span (descriptive)   all                                    res/att    1895        198       73                 17 0.651 0.494 0.812     0.177     0.134      0.104      0.271
+held-out cameras, training span (descriptive)   all extra: dino with the camera's own baseline    1895        198       73                 17 0.804 0.699 0.891     0.328     0.228      0.104        NaN
+held-out cameras, training span (descriptive)   day                                   dino/att    1895        198       73                 17 0.727 0.602 0.863     0.208     0.154      0.104      0.359
+held-out cameras, training span (descriptive)   day                                    res/att    1895        198       73                 17 0.651 0.494 0.812     0.177     0.134      0.104      0.271
+held-out cameras, training span (descriptive)   day extra: dino with the camera's own baseline    1895        198       73                 17 0.804 0.699 0.891     0.328     0.228      0.104        NaN
+held-out cameras, training span (descriptive) night                                   dino/att       0          0        0                  0   NaN   NaN   NaN       NaN       NaN        NaN        NaN
+held-out cameras, training span (descriptive) night                                    res/att       0          0        0                  0   NaN   NaN   NaN       NaN       NaN        NaN        NaN
+held-out cameras, training span (descriptive) night extra: dino with the camera's own baseline       0          0        0                  0   NaN   NaN   NaN       NaN       NaN        NaN        NaN
+                                         cell part   auc  auc_shuffled  auc_b_time  auc_b_stats  auc_b_cam  fixed_recall50_precision  fixed_recall50_recall  fixed_recall80_precision  fixed_recall80_recall
+       held-out cameras, test span (HEADLINE)  all 0.717         0.388       0.539        0.705      0.716                     0.279                  0.477                     0.131                  0.677
+       held-out cameras, test span (HEADLINE)  day 0.717         0.388       0.539        0.705      0.716                     0.279                  0.477                     0.131                  0.677
+   training cameras, test span (seen cameras)  all 0.962         0.530       0.530        0.664      0.917                     0.405                  0.925                     0.217                  1.000
+   training cameras, test span (seen cameras)  day 0.962         0.530       0.530        0.664      0.917                     0.405                  0.925                     0.217                  1.000
+held-out cameras, training span (descriptive)  all 0.727         0.419       0.661        0.644      0.733                     0.275                  0.424                     0.163                  0.747
+held-out cameras, training span (descriptive)  day 0.727         0.419       0.661        0.644      0.733                     0.275                  0.424                     0.163                  0.747
+                                         cell  part  pairs  worse  cameras_worse   auc    lo    hi  auc_logit_difference  prec_r50  base_rate
+       held-out cameras, test span (HEADLINE)   all    714      8              2 0.590 0.489 0.711                 0.660     0.016      0.011
+       held-out cameras, test span (HEADLINE)   day    714      8              2 0.590 0.489 0.711                 0.660     0.016      0.011
+       held-out cameras, test span (HEADLINE) night      0      0              0   NaN   NaN   NaN                   NaN       NaN        NaN
+   training cameras, test span (seen cameras)   all   2418     53             20 0.837 0.746 0.905                 0.815     0.105      0.022
+   training cameras, test span (seen cameras)   day   2418     53             20 0.837 0.746 0.905                 0.815     0.105      0.022
+   training cameras, test span (seen cameras) night      0      0              0   NaN   NaN   NaN                   NaN       NaN        NaN
+held-out cameras, training span (descriptive)   all   1706    109             21 0.709 0.617 0.794                 0.688     0.149      0.064
+held-out cameras, training span (descriptive)   day   1706    109             21 0.709 0.617 0.794                 0.688     0.149      0.064
+held-out cameras, training span (descriptive) night      0      0              0   NaN   NaN   NaN                   NaN       NaN        NaN
+{
+ "threshold": 0.19644832611083984,
+ "held-out cameras, test span": {
+  "cameras": 44,
+  "rank_corr_usable_vs_measured": 0.047853971505131106,
+  "lo": -0.2907906818982252,
+  "hi": 0.3764438112827117,
+  "median_rho_occ_usable": 0.20334847081406648,
+  "median_rho_occ_not": 0.06926537481221122,
+  "cameras_usable": 16,
+  "auc_usable_cameras": 0.7948950652297221,
+  "congested_usable_cameras": 43,
+  "auc_other_cameras": 0.5084059775840598,
+  "congested_other_cameras": 22
+ },
+ "training cameras, test span": {
+  "cameras": 151,
+  "rank_corr_usable_vs_measured": 0.2992130512725053,
+  "lo": 0.1380097687898084,
+  "hi": 0.44512736128798164,
+  "median_rho_occ_usable": 0.1847265221878225,
+  "median_rho_occ_not": 0.04597053863081303,
+  "cameras_usable": 75,
+  "auc_usable_cameras": 0.9599867285998673,
+  "congested_usable_cameras": 220,
+  "auc_other_cameras": 0.9091827712517367,
+  "congested_other_cameras": 21
+ },
+ "held-out cameras, training span": {
+  "cameras": 55,
+  "rank_corr_usable_vs_measured": 0.256926406926407,
+  "lo": -0.03925641638850444,
+  "hi": 0.5081659548642335,
+  "median_rho_occ_usable": 0.2360387060910464,
+  "median_rho_occ_not": 0.20572007745733378,
+  "cameras_usable": 23,
+  "auc_usable_cameras": 0.7412003693444137,
+  "congested_usable_cameras": 95,
+  "auc_other_cameras": 0.7180994289905182,
+  "congested_other_cameras": 101
+ },
+ "training cameras, training span (cross-fitted outputs)": {
+  "cameras": 158,
+  "rank_corr_usable_vs_measured": 0.8078401603994165,
+  "lo": 0.7284809687289071,
+  "hi": 0.8645429835205132,
+  "median_rho_occ_usable": 0.37706245764591967,
+  "median_rho_occ_not": 0.008201286395595751,
+  "cameras_usable": 77,
+  "auc_usable_cameras": 0.7884427231960864,
+  "congested_usable_cameras": 470,
+  "auc_other_cameras": 0.6627337201805287,
+  "congested_other_cameras": 132
+ }
+}
+within camera: {"held-out cameras, test span": {"cameras": 2, "median": 0.5416666666666667, "mean": 0.5416666666666667, "q25": 0.39583333333333337, "q75": 0.6875, "share_above_0.7": 0.5}, "training cameras, test span": {"cameras": 2, "median": 0.8854166666666667, "mean": 0.8854166666666667, "q25": 0.828125, "q75": 0.9427083333333334, "share_above_0.7": 1.0}, "held-out cameras, training span": {"cameras": 10, "median": 0.8900417215634606, "mean": 0.801436758844394, "q25": 0.6436781609195402, "q75": 0.9751233370288248, "share_above_0.7": 0.7}, "training cameras, training span (cross-fitted outputs)": {"cameras": 40, "median": 0.8921130952380953, "mean": 0.8148547561024284, "q25": 0.749937996031746, "q75": 0.9540886699507389, "share_above_0.7": 0.8}}

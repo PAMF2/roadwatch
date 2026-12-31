@@ -1,0 +1,66 @@
+import urllib.request; urllib.request.urlretrieve("https://gist.githubusercontent.com/PAMF2/cbf7a76a577cc718eb04ef6fcc73cba5/raw/ar_runner.py", "/content/ar_runner.py")
+%run /content/ar_runner.py
+[   0.0 min] AR runner batch 1 device cuda torch 2.14.1+cu130 xgboost 3.4.1 FULL budget 360.0
+AR_EVAL_SHA 12820cfff4fb68bf
+AR_PREP timeline_A 0s
+AR_PREP ctx_train 10s
+AR_PREP ctx_val 2s
+AR_PREP events_val 2s
+[   0.3 min] PREPARED {"sensors": 8601, "measuring_half_of_train": 6889, "train_collisions_in_range": 13327, "val_collisions": 8023, "val_in_range": 4716, "val_sensor_days": 101798, "val_clear_sensor_days": 82172}
+AR_PREP store_A_on_device 6s
+[   0.4 min] START e01_bar | the booster bar refit: same inputs, labels, sample rate, 300 rounds
+AR_RESULT {"b":1,"exp":"e01_bar","family":"control","status":"ok","sec":30.1,"sha":"12820cfff4fb68bf","M":25.01,"day":34.75,"week":25.02,"month":15.25,"a2":7.17,"skill":17.84,"narrow":[27.78,22.14,14.21],"fa":[0.5578,0.1421,0.0301],"strict":[0.8386,0.2573,0.0665],"k":[1,1,2],"th":[0.746,1.616,2.035],"P5":81.33,"P5c":73.33,"P5ch":21.51,"P5n":75,"P5th":5.378,"P20":71.67,"P20c":57.33,"P20ch":18.93,"P20n":300,"P20th":4.669,"x":{"rows":861467,"pos":168314,"inputs":127,"rounds":300}}
+[   1.0 min] START e02_bar_seed2 | the bar with another negative sample and seed (noise floor)
+AR_RESULT {"b":1,"exp":"e02_bar_seed2","family":"control","status":"ok","sec":29.7,"sha":"12820cfff4fb68bf","M":25.03,"day":34.5,"week":25.51,"month":15.08,"a2":7.51,"skill":17.52,"narrow":[27.84,22.31,13.76],"fa":[0.6478,0.1408,0.0292],"strict":[0.9521,0.2531,0.0643],"k":[1,1,1],"th":[0.621,1.635,2.54],"P5":80.0,"P5c":70.67,"P5ch":18.72,"P5n":75,"P5th":5.34,"P20":71.33,"P20c":59.0,"P20ch":19.64,"P20n":300,"P20th":4.633,"dM":0.02,"dM_ci":[-0.57,0.56],"x":{"rows":863019,"pos":168314,"inputs":127,"rounds":300}}
+[   1.6 min] START e03_days10 | learning curve: last 10 days of the train span only
+AR_RESULT {"b":1,"exp":"e03_days10","family":"data size","status":"ok","sec":26.6,"sha":"12820cfff4fb68bf","M":24.48,"day":34.08,"week":24.89,"month":14.46,"a2":8.2,"skill":16.28,"narrow":[26.93,21.61,13.32],"fa":[0.682,0.1425,0.0302],"strict":[0.9896,0.2557,0.0669],"k":[1,1,1],"th":[0.639,1.772,2.62],"P5":74.67,"P5c":65.33,"P5ch":20.47,"P5n":75,"P5th":5.293,"P20":72.33,"P20c":59.33,"P20ch":18.69,"P20n":300,"P20th":4.62,"dM":-0.53,"dM_ci":[-1.19,0.04],"x":{"rows":215223,"pos":43458,"inputs":127,"rounds":300}}
+[   2.1 min] START e04_days20 | learning curve: last 20 days of the train span only
+AR_RESULT {"b":1,"exp":"e04_days20","family":"data size","status":"ok","sec":26.5,"sha":"12820cfff4fb68bf","M":24.56,"day":34.2,"week":24.92,"month":14.57,"a2":7.72,"skill":16.84,"narrow":[27.33,21.84,13.36],"fa":[0.6656,0.141,0.0279],"strict":[0.9727,0.2512,0.0615],"k":[1,1,1],"th":[0.613,1.65,2.537],"P5":73.33,"P5c":68.0,"P5ch":19.57,"P5n":75,"P5th":5.417,"P20":72.0,"P20c":60.67,"P20ch":18.66,"P20n":300,"P20th":4.635,"dM":-0.45,"dM_ci":[-1.2,0.29],"x":{"rows":429382,"pos":83606,"inputs":127,"rounds":300}}
+[   2.5 min] START e05_impact_labels | positives only where an impact is visible at the row; invisible positive rows left out
+AR_RESULT {"b":1,"exp":"e05_impact_labels","family":"labels","status":"ok","sec":29.5,"sha":"12820cfff4fb68bf","M":23.94,"day":35.18,"week":22.33,"month":14.31,"a2":7.39,"skill":16.55,"narrow":[26.42,19.25,13.06],"fa":[0.9074,0.1269,0.0325],"strict":[1.2132,0.2223,0.0693],"k":[1,1,1],"th":[-0.268,1.651,2.576],"P5":77.33,"P5c":68.0,"P5ch":23.24,"P5n":75,"P5th":5.787,"P20":71.67,"P20c":59.0,"P20ch":19.44,"P20n":300,"P20th":4.937,"dM":-1.07,"dM_ci":[-2.29,0.11],"x":{"pos_kept_share":0.256,"rows":736269,"pos":43116,"inputs":127,"rounds":300}}
+[   3.1 min] START e06_any_incident_pos | every incident type near the sensor is a positive (2.4 times more positives)
+AR_RESULT {"b":1,"exp":"e06_any_incident_pos","family":"labels","status":"ok","sec":31.7,"sha":"12820cfff4fb68bf","M":24.78,"day":35.18,"week":24.55,"month":14.61,"a2":8.17,"skill":16.62,"narrow":[27.78,21.76,13.44],"fa":[0.917,0.1397,0.0297],"strict":[1.2931,0.2563,0.0658],"k":[1,1,1],"th":[0.994,2.094,2.869],"P5":85.33,"P5c":72.0,"P5ch":17.69,"P5n":75,"P5th":5.421,"P20":66.67,"P20c":53.67,"P20ch":19.63,"P20n":300,"P20th":4.808,"dM":-0.23,"dM_ci":[-0.83,0.39],"x":{"rows":1107333,"pos":414180,"inputs":127,"rounds":300}}
+[   3.7 min] START e07_state_thresholds | per-state score offsets (night / usually free / usually slow) chosen on the tune slice
+AR_RESULT {"b":1,"exp":"e07_state_thresholds","family":"decision","status":"ok","sec":53.8,"sha":"12820cfff4fb68bf","M":25.22,"day":36.17,"week":24.28,"month":15.2,"a2":7.98,"skill":17.24,"narrow":[27.95,21.48,13.89],"fa":[0.7895,0.1419,0.0315],"strict":[1.1231,0.2538,0.0676],"k":[1,2,1],"th":[0.828,1.594,2.895],"P5":76.0,"P5c":65.33,"P5ch":20.19,"P5n":75,"P5th":5.784,"P20":69.67,"P20c":57.0,"P20ch":18.35,"P20n":300,"P20th":5.075,"dM":0.21,"dM_ci":[-0.31,0.75],"x":{"rows":625200,"pos":120740,"inputs":127,"rounds":300,"tune_M_before":23.89,"tune_M_after":24.33,"offsets":[0.3,0.6,0.3,0.0],"var_same_model_no_offsets":{"M":24.77,"skill":17.29,"dM":-0.24,"lv":[35.07,23.96,15.27],"P5":76.0,"P20":70.33}}}
+[   4.6 min] START e08_location_prior | collisions per sensor in earlier months, by time band, as inputs
+AR_PREP prior_tables 6s
+AR_RESULT {"b":1,"exp":"e08_location_prior","family":"prior","status":"ok","sec":39.4,"sha":"12820cfff4fb68bf","M":25.03,"day":33.12,"week":25.98,"month":15.99,"a2":7.9,"skill":17.13,"narrow":[26.42,22.35,14.61],"fa":[0.4936,0.1392,0.0278],"strict":[0.7599,0.2603,0.0634],"k":[1,1,1],"th":[0.796,1.732,2.648],"P5":80.0,"P5c":72.0,"P5ch":20.89,"P5n":75,"P5th":5.492,"P20":72.0,"P20c":59.33,"P20ch":20.9,"P20n":300,"P20th":4.751,"dM":0.02,"dM_ci":[-0.62,0.65],"x":{"rows":861467,"pos":168314,"inputs":133,"rounds":300}}
+[   5.4 min] START e09_conservation | vehicle conservation between stations (storage against usual, 15-60 min) as inputs
+AR_RESULT {"b":1,"exp":"e09_conservation","family":"new framing","status":"ok","sec":36.0,"sha":"12820cfff4fb68bf","M":24.3,"day":33.29,"week":24.28,"month":15.33,"a2":7.19,"skill":17.11,"narrow":[26.76,21.54,14.16],"fa":[0.5994,0.1295,0.0302],"strict":[0.8941,0.2413,0.0684],"k":[1,1,2],"th":[0.638,1.666,2.079],"P5":76.0,"P5c":66.67,"P5ch":20.42,"P5n":75,"P5th":5.102,"P20":71.0,"P20c":57.0,"P20ch":19.1,"P20n":300,"P20th":4.467,"dM":-0.71,"dM_ci":[-1.1,-0.32],"x":{"rows":861467,"pos":168314,"inputs":147,"rounds":300}}
+[   6.0 min] START e10_history | longer context: same clock on the previous 6 weeks and day, last 2-6 hours
+AR_RESULT {"b":1,"exp":"e10_history","family":"inputs","status":"ok","sec":32.6,"sha":"12820cfff4fb68bf","M":25.28,"day":35.43,"week":25.34,"month":15.08,"a2":7.5,"skill":17.78,"narrow":[28.37,22.54,13.78],"fa":[0.6475,0.1413,0.0295],"strict":[0.95,0.2554,0.0644],"k":[1,1,1],"th":[0.612,1.615,2.505],"P5":78.67,"P5c":70.67,"P5ch":19.25,"P5n":75,"P5th":5.181,"P20":72.67,"P20c":60.0,"P20ch":19.94,"P20n":300,"P20th":4.479,"dM":0.28,"dM_ci":[-0.28,0.84],"x":{"rows":861467,"pos":168314,"inputs":142,"rounds":300}}
+[   7.0 min] ARX month 3 loaded; missing share 0.0026
+[   7.4 min] ARX month 4 loaded; missing share 0.0008
+[   7.8 min] ARX month 5 loaded; missing share 0.0008
+[   8.4 min] ARX month 6 loaded; missing share 0.0004
+[   8.8 min] ARX month 7 loaded; missing share 0.0014
+[   9.2 min] ARX month 8 loaded; missing share 0.0018
+[  10.6 min] ARX estimated steps set to missing: 0.1824
+[  16.7 min] ARX profile built
+AR_PREP timeline_X_months_3_4_5_6_7_8 604s
+AR_PREP rows_x1 20s
+AR_PREP rows_x2 24s
+[  17.4 min] START e11_days111 | learning curve: train span + 22 Jun - 31 Aug (111 days)
+AR_RESULT {"b":1,"exp":"e11_days111","family":"data size","status":"ok","sec":46.9,"sha":"12820cfff4fb68bf","M":25.22,"day":34.54,"week":25.74,"month":15.37,"a2":7.22,"skill":18.0,"narrow":[27.78,22.54,14.31],"fa":[0.6342,0.1409,0.0302],"strict":[0.9351,0.2548,0.0668],"k":[1,1,2],"th":[0.618,1.677,2.134],"P5":81.33,"P5c":76.0,"P5ch":20.0,"P5n":75,"P5th":5.371,"P20":75.67,"P20c":62.0,"P20ch":19.81,"P20n":300,"P20th":4.747,"dM":0.21,"dM_ci":[-0.2,0.65],"x":{"rows":2372927,"pos":429737,"inputs":127,"rounds":300}}
+[  18.2 min] START e12_days203 | learning curve: train span + 22 Mar - 31 Aug (203 days)
+AR_RESULT {"b":1,"exp":"e12_days203","family":"data size","status":"ok","sec":70.7,"sha":"12820cfff4fb68bf","M":25.66,"day":35.43,"week":25.98,"month":15.56,"a2":7.38,"skill":18.28,"narrow":[28.29,22.75,14.57],"fa":[0.7412,0.1379,0.0301],"strict":[1.0601,0.25,0.0661],"k":[1,1,2],"th":[0.479,1.693,2.167],"P5":78.67,"P5c":72.0,"P5ch":21.65,"P5n":75,"P5th":5.563,"P20":73.0,"P20c":59.67,"P20ch":18.74,"P20n":300,"P20th":4.919,"dM":0.65,"dM_ci":[0.01,1.25],"x":{"rows":4399502,"pos":798525,"inputs":127,"rounds":300}}
+
+AR_TABLE batch 1 (shares and precisions in %, dM = M minus the bar, interval by day bootstrap)
+                 exp status  sec     M    dM         dM_ci   day  week  month   a2  skill    P5   P5c   P20  P20c
+             e01_bar     ok 30.1 25.01   NaN          None 34.75 25.02  15.25 7.17  17.84 81.33 73.33 71.67 57.33
+       e02_bar_seed2     ok 29.7 25.03  0.02 [-0.57, 0.56] 34.50 25.51  15.08 7.51  17.52 80.00 70.67 71.33 59.00
+          e03_days10     ok 26.6 24.48 -0.53 [-1.19, 0.04] 34.08 24.89  14.46 8.20  16.28 74.67 65.33 72.33 59.33
+          e04_days20     ok 26.5 24.56 -0.45  [-1.2, 0.29] 34.20 24.92  14.57 7.72  16.84 73.33 68.00 72.00 60.67
+   e05_impact_labels     ok 29.5 23.94 -1.07 [-2.29, 0.11] 35.18 22.33  14.31 7.39  16.55 77.33 68.00 71.67 59.00
+e06_any_incident_pos     ok 31.7 24.78 -0.23 [-0.83, 0.39] 35.18 24.55  14.61 8.17  16.62 85.33 72.00 66.67 53.67
+e07_state_thresholds     ok 53.8 25.22  0.21 [-0.31, 0.75] 36.17 24.28  15.20 7.98  17.24 76.00 65.33 69.67 57.00
+  e08_location_prior     ok 39.4 25.03  0.02 [-0.62, 0.65] 33.12 25.98  15.99 7.90  17.13 80.00 72.00 72.00 59.33
+    e09_conservation     ok 36.0 24.30 -0.71 [-1.1, -0.32] 33.29 24.28  15.33 7.19  17.11 76.00 66.67 71.00 57.00
+         e10_history     ok 32.6 25.28  0.28 [-0.28, 0.84] 35.43 25.34  15.08 7.50  17.78 78.67 70.67 72.67 60.00
+         e11_days111     ok 46.9 25.22  0.21  [-0.2, 0.65] 34.54 25.74  15.37 7.22  18.00 81.33 76.00 75.67 62.00
+         e12_days203     ok 70.7 25.66  0.65  [0.01, 1.25] 35.43 25.98  15.56 7.38  18.28 78.67 72.00 73.00 59.67
+AR_KEEP noise_floor=0.30 bar_M=25.01 gains=['e12_days203']
+AR_CONFIRM {"exp":"e01_bar","M":21.46,"day":29.89,"week":21.49,"month":12.99,"a2":4.69,"skill":16.77,"fa":[0.4803,0.1197,0.0238],"n":4844,"P5":81.97,"P5n":61,"P20":76.28,"P20n":253,"dM":null,"dM_ci":null}
+AR_CONFIRM {"exp":"e12_days203","M":22.38,"day":31.73,"week":22.19,"month":13.21,"a2":5.37,"skill":17.01,"fa":[0.6552,0.1152,0.0231],"n":4844,"P5":87.67,"P5n":73,"P20":77.82,"P20n":248,"dM":0.92,"dM_ci":[0.32,1.54]}
+AR_PREP confirmation 51s
+AR_BATCH_DONE 1

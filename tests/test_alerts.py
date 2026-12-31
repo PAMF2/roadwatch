@@ -172,6 +172,39 @@ class Alerts(unittest.TestCase):
             self.assertEqual(notify.Notifier().cycle()["sent"], 1)
             self.assertEqual(sink.got[-1]["event"]["id"], "G")
 
+    def test_explained_events(self):
+        """Sensor alerts read the explained events: road works and recurring congestion are never sent, and the
+        tier "unexplained" sends the strong events that nothing explained."""
+        from roadwatch import common, explain, notify
+        with TempData() as tmp, Sink() as sink:
+            now = common.now_pacific()
+            t = common.fmt(now - dt.timedelta(minutes=10))
+            base = {"time": t, "first_time": t, "route": 80, "direction": "E", "district": 4, "lat": 37.8, "lon": -122.3,
+                    "speed_mph": 20.0, "usual_speed_mph": 60.0, "stations": [1], "score": 4.0, "incident": None,
+                    "cameras": [], "cause": None, "sign": None, "works": None, "recurring": None}
+            events = [
+                {**base, "id": "A", "level": "confirmed", "place": "Route 80 E, a", "class_at_alarm": "recurring congestion",
+                 "recurring": {"slow_days": 5, "days": 7, "is": True}, "unexplained_strong": False},
+                {**base, "id": "B", "level": "confirmed", "place": "Route 80 E, b", "class_at_alarm": "road works",
+                 "works": {"work": "Bridge Repair", "type": "Lane", "lanes_closed": "1", "in_place": t}, "unexplained_strong": False},
+                {**base, "id": "C", "level": "confirmed", "place": "Route 80 E, c", "class_at_alarm": "queue of an incident downstream",
+                 "cause": {"type": "1183-Trfc Collision-Unkn Inj", "logged": t, "rule": "head", "km": 6.2, "collision": True},
+                 "unexplained_strong": False},
+                {**base, "id": "D", "level": "month", "place": "Route 80 E, d", "class_at_alarm": "unexplained",
+                 "unexplained_strong": True},
+                {**base, "id": "E", "level": "month", "place": "Route 80 E, e", "class_at_alarm": "collision logged",
+                 "cause": {"type": "1183-Trfc Collision-Unkn Inj", "logged": t, "rule": "near", "km": 0.4, "collision": True},
+                 "unexplained_strong": False}]
+            common.write_json(explain.events_path(), {"events": events})
+            self.configure(tmp, enabled=True, url=sink.url, tiers=["confirmed", "unexplained"])
+            self.assertEqual(notify.Notifier().cycle()["sent"], 2)
+            got = {b["event"]["id"]: b for b in sink.got}
+            self.assertEqual(sorted(got), ["C", "D"], "not the recurring one, not the road works, not the plain monthly one")
+            self.assertIn("Class: queue of an incident downstream: 1183-Trfc Collision-Unkn Inj", got["C"]["text"])
+            self.assertIn("6.2 km downstream of the queue head", got["C"]["text"])
+            self.assertIn("Class: UNEXPLAINED", got["D"]["text"])
+            self.assertEqual(got["D"]["event"]["class_at_alarm"], "unexplained")
+
     def test_formats(self):
         from roadwatch import notify
         e = {"id": "x", "time": "2026-12-30 12:35", "first_time": "2026-12-30 12:30", "level": "confirmed", "route": 60,

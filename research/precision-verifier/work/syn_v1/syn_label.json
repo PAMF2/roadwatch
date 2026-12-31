@@ -1,0 +1,10 @@
+{
+ "candidate_steps": 46623,
+ "positive": 19688,
+ "tail_or_late": 26935,
+ "not_candidates_in_real": 46348,
+ "sites": 4400,
+ "sites_visible": 2021,
+ "sites_with_candidate": 1410,
+ "sites_with_positive": 1282
+}

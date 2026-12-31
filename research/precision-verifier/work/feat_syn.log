@@ -1,0 +1,9 @@
+syn day 0 rows 910 16 s
+syn day 5 rows 5457 49 s
+syn day 10 rows 11652 70 s
+syn day 15 rows 18109 101 s
+syn day 20 rows 23024 124 s
+syn day 25 rows 29360 139 s
+syn day 30 rows 35241 169 s
+syn day 35 rows 41869 188 s
+syn candidate steps 46623 inputs 189 share (a) 0.0004 (b) 0.0002 (c) 0.0 (d) 0.0044 seconds 214

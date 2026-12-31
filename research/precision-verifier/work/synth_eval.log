@@ -1,0 +1,13 @@
+synthetic positives [0.826 0.812 0.743 0.67 ] diff at 5% -0.034 [-0.0583, -0.012] 142 s
+synthetic positives, weight 0.3 [0.831 0.816 0.776 0.685] diff at 5% -0.001 [-0.0233, 0.0258] 254 s
+synthetic positives + exact negatives [0.842 0.833 0.766 0.684] diff at 5% -0.0109 [-0.0302, 0.0104] 355 s
+Best variant: synthetic positives, weight 0.3; precision (a) at 5% found -0.10 points [-2.33, +2.58]. **Not kept: the interval does not exclude 0**.
+
+## Rare kinds: step-level average precision by (a), real only against the best variant
+
+| candidate steps of November | rows | share positive | real only | with synthetic | difference [interval] |
+|---|---|---|---|---|---|
+| night (22-06 h) | 18,865 | 29.5% | 0.509 | 0.508 | -0.0006 [-0.0107, +0.0099] |
+| light traffic (usual flow under 100 veh / 5 min) | 2,680 | 28.2% | 0.415 | 0.411 | -0.0037 [-0.0122, +0.0046] |
+| rural | 18,113 | 22.0% | 0.349 | 0.356 | +0.0074 [-0.0095, +0.0169] |
+| all candidate steps | 598,069 | 30.2% | 0.459 | 0.458 | -0.0007 [-0.0021, +0.0006] |

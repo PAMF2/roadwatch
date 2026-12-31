@@ -1,0 +1,8 @@
+month 6 steps 8640 missing share 0.0004
+month 7 steps 8928 missing share 0.0014
+month 8 steps 8928 missing share 0.0018
+estimated share of sensor-steps June-August 0.1887
+PV done
+PO done
+PQ done
+{'train': {'alive': 6889, 'measured_share': 0.796207431871617}, 'val': {'alive': 6835, 'measured_share': 0.7899634301782308}, 'aug': {'alive': 6943, 'measured_share': 0.8041859843545741}}

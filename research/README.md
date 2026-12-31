@@ -7,11 +7,35 @@ frozen settings and the scripts. Read the results file of a study before its cod
 ## What is not here
 
 - **No data.** No sensor files, no crash reports, no highway patrol log, no XTraffic file, no camera still.
-- No caches, no saved scores, no alarm lists, no model dumps of the studies (the two models the product uses are in
-  `model/` at the root). The models trained on XTraffic (CC BY-NC 4.0) are not included.
+- No caches, no saved scores, no alarm lists, no model dumps of the studies (the three models the product uses are
+  in `model/` at the root). Nothing fitted on XTraffic (CC BY-NC 4.0) is included: not the boosters of the
+  autoresearch loop (one of them is the product's opt-in `--model xt203`), not the verifier's boosters, not the
+  corridor networks. The camera model's weights are not included either (they were fitted on private stills).
 - Left out on purpose: `false_events.md` and section 3 of `check.md` of the 2024 study (they print rows of the dispatch log), the case list, key,
   judgments and demo page of the camera check (they name log entries and camera pictures), the downloaded paper
   texts of the two surveys, and the figure of the GPU round (it plots the void `queue10` tier).
+- Left out of the studies added on 2026-12-31: `precision-verifier`: `false_stage1.md`, `false_verifier.md`,
+  `false_verifier_aug.md` and their JSON (they print rows of the dispatch log), `work/stage1_val.json` and
+  `work/test_aug.json` (large; `results.md` is written from them); `camera-model`: every still, the feature cache,
+  `dataset.zip`, `examples.html` (it shows camera pictures), `cameras.csv` and the per-still and per-event
+  prediction tables (they are tied to single cameras and log entries); `where-it-works`: the working tables in
+  `w/` (they hold crash-report and dispatch-log rows); `autoresearch-loop`: the raw 30-second files, the smoke-run
+  logs, and `ar_runner_b3.py` (byte for byte `ar_runner.py`); `model-integration`: the refitted model files that
+  were not chosen, the saved scores, and the local copy of `xgboost`; `2024-dispatch-log/gpu-round`: the output of
+  `xt_gpu2.py` (no report was written for it) and the event lists of both rounds.
+- **Derived numbers of the 2024 dataset are here, and they carry its licence.** XTraffic is CC BY-NC 4.0 (credit,
+  non-commercial use only). No file of it is here, but every table of the 2024 studies is computed from it, and
+  some files hold counts per sensor: in `where-it-works`, the `B_` entries of `frozen_disc.json` (false-alarm
+  counts and ranks of single sensors, under the numbers the study's scripts give them), `domain_B.json`,
+  `domain_B_disc.json`, `domain_B_conf.json`, `domain_B_conf_read.json` and the base-2024 parts of
+  `tables_disc.json`, `tables_conf.json` and `verdicts.json`. Treat these files, and the result files of
+  `2024-dispatch-log`, `autoresearch-loop` and `precision-verifier`, as derived statistics of a CC BY-NC dataset:
+  the Apache licence of this repository covers the code and the text, not a commercial use of those numbers.
+- **Links that leave the repository.** `autoresearch-loop/colab_cell_batch3.txt`, `colab_cell_batch4.txt` and
+  `colab_cell_final.txt` are the cells that were run on the GPU session. Each downloads a runner file from a
+  public gist of the repository owner. The gists were made from the runner files of this folder and hold the same
+  code; they were not compared again when this was written, so read the files here, not the gists. The cell of
+  batch 3 names `ar_runner_b3.py`: that file is `ar_runner.py` here (byte for byte).
 
 So no result can be repeated from this repository alone: download the data first.
 
@@ -24,6 +48,12 @@ So no result can be repeated from this repository alone: download the data first
   asked by the audit (`2026-crash-reports/audit/audit.md`, section 4). The numbers are the original ones. The plan
   and the other scripts still say "unseen"; the audit explains why that word says too much.
 - The JSON files and the log of the GPU round have the void `queue10` tier removed.
+- The folders added on 2026-12-31 got the same path replacement and one more: the contact string that two
+  download scripts send was changed to the one the product sends. `gpu-round/xt_gpu3.*` were replaced by the
+  version that ran. `gpu-round/may-2024/results.md` and `table.py` were written for this repository, from the
+  stored JSON of the run: the run left no report and no log.
+- Two folder notes are written for the product's maintainer, not for a reader of this repository:
+  `model-integration/handover.md` and `camera-model/STATE.md` describe steps on the machine the work ran on.
 
 ## Inputs under `local/`
 
@@ -39,7 +69,8 @@ The 2017 and 2024 studies download their own data into `data/` inside their fold
 ## Repeat
 
 Use `python` 3.11, `PYTHONIOENCODING=utf-8`. Extra packages beyond `requirements.txt`: `scipy`, `numba`, `pyarrow`,
-`matplotlib`; `lightgbm` (2024 study, arXiv inputs); `torch` (networks); `xgboost` (GPU round).
+`matplotlib`; `lightgbm` (2024 study, arXiv inputs, verifier); `torch` (networks, camera model); `xgboost` (GPU
+round, autoresearch loop, model integration); `transformers` and `torchvision` (camera model).
 A sealed-test script refuses to run twice while its `test_opened*.json` is present. To repeat from zero, delete
 that file and the frozen files first; a repeat is then a new run, not the sealed result.
 
@@ -49,7 +80,12 @@ that file and the frozen files first; a repeat is then a new run, not the sealed
 | `2026-crash-reports` | 1-14 Dec 2026 | "Commands" at the end of `results.md` (round one) and `results2.md` (round two); `03_transfer.py` for `transfer.md` | the `local/` inputs above |
 | `2026-crash-reports/audit` | none (it checks round two) | script list in `audit.md`, section 6; needs the study's `work/` folder | same |
 | `2024-dispatch-log` | Dec 2024 | `bash run_all.sh` | 14.4 GB of XTraffic from Kaggle, no login |
-| `2024-dispatch-log/gpu-round` | July 2024 (`xt_gpu.py`), May 2024 (`xt_gpu3.py`, not run) | open `xt_gpu.ipynb` on a GPU session and run all | it downloads XTraffic itself |
+| `2024-dispatch-log/gpu-round` | July 2024 (`xt_gpu.py`), May 2024 (`xt_gpu3.py`, result in `may-2024/`) | open `xt_gpu.ipynb`, then `xt_gpu3.ipynb`, on a GPU session and run all | it downloads XTraffic itself |
+| `autoresearch-loop` | Feb 2024 | on a GPU session, the runner files with the environment variable `AR_BATCH`: `ar_runner.py` (batches 1 to 3, as `results.md` says; `ar_runner_b2.py` is kept as found), `ar_runner_b4.py` (batch 4), `ar_runner_b5.py` with `AR_BATCH=99` and `AR_WINNER` for the sealed month (the cells used are in `colab_cell_*.txt`); put each printed output into `inbox/`, then `python make_results.py`. The 30-second check: `ls30_fetch.py`, then `ls30_ceiling.py` | XTraffic (the runner downloads it); raw 30-second files listed in `raw_sources.txt`, about 1 GB |
+| `precision-verifier` | Aug 2024 | "Order of a rerun" at the end of `results.md` | three more months of XTraffic (`sources.md`), and the arrays built by `2024-dispatch-log` |
+| `where-it-works` | none (confirmation on 1-14 Dec 2026 and Dec 2024, both opened before) | "Commands" at the end of `results.md` | arrays built by `2026-crash-reports` and `2024-dispatch-log`; rain from Open-Meteo (`sources.md`) |
+| `camera-model` | none (later hours of 30 Dec 2026) | cannot be repeated: the stills are private and not kept here. `plan.md`, `results.md` and the scripts describe what was done; `handover.md`, "Retraining", gives the order |  |
+| `model-integration` | none (hold-out 1-14 Dec 2026, opened before) | `python refit.py cache && python refit.py fit REFIT REFIT_DAYS BIG21 && python refit.py score && python score_xt.py && python measure.py && python newdefault.py measure` | arrays built by `2026-crash-reports`; the two booster files of `autoresearch-loop` for the `XT` rows |
 | `program-search` | 1-14 Dec 2026, district 4 | "8. Commands" in `results.md` | arrays built by `2026-crash-reports` |
 | `cpu-network-and-thresholds` | 1-14 Dec 2026 | "Commands" in `results.md` | arrays built by `2026-crash-reports` |
 | `arxiv-inputs` | none (validation only) | `python 10_feats.py && python 20_fit.py && python 30_drift.py && python 50_report.py` | arrays built by `2026-crash-reports` |

@@ -1,0 +1,13 @@
+{
+ "tried": 27129,
+ "incident_near": 16513,
+ "candidates": 0,
+ "overlap": 1942,
+ "data": 139,
+ "sites": 8000,
+ "visible": 1884,
+ "changed_cells": 195910,
+ "version": 2,
+ "night_share": 0.498625,
+ "rural_share": 0.19725
+}

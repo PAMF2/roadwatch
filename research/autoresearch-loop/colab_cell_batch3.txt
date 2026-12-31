@@ -1,0 +1,2 @@
+import os, urllib.request; os.environ["AR_BATCH"] = "3"; urllib.request.urlretrieve("https://gist.githubusercontent.com/PAMF2/b7ce5ee74033add3a558d7081063fd5a/raw/ar_runner_b3.py", "/content/ar_runner_b3.py")
+%run /content/ar_runner_b3.py

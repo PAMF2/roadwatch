@@ -1,0 +1,29 @@
+[3]
+import os, urllib.request; os.environ["AR_BATCH"] = "99"; os.environ["AR_WINNER"] = "e51_days203_big,auto4"; urllib.request.urlretrieve("https://gist.githubusercontent.com/PAMF2/200f8d55563ec9cc1f42900ed65ce55f/raw/ar_runner_b5.py", "ar_runner_b5.py")
+%run ar_runner_b5.py
+[   0.0 min] AR runner batch 99 device cuda torch 2.14.1+cu130 xgboost 3.4.1 FULL budget 360.0
+AR_GPU at start free=10.76GB total=14.56GB torch_allocated=2.87GB torch_reserved=3.65GB
+[   0.0 min] names of earlier runs released: 321
+AR_GPU after releasing earlier runs free=14.22GB total=14.56GB torch_allocated=0.02GB torch_reserved=0.19GB
+AR_EVAL_SHA 12820cfff4fb68bf
+AR_PREP timeline_A 0s
+AR_PREP ctx_train 6s
+AR_PREP ctx_val 1s
+AR_PREP events_val 1s
+[   0.2 min] PREPARED {"sensors": 8601, "measuring_half_of_train": 6889, "train_collisions_in_range": 13327, "val_collisions": 8023, "val_in_range": 4716, "val_sensor_days": 101798, "val_clear_sensor_days": 82172}
+AR_PREP store_A_on_device 9s
+AR_PREP found_val 0s
+AR_FINAL_AUTO auto4 -> e43_stack_203d (rule: highest confirmed M among that batch's gains whose confirmed interval is above 0)
+AR_GPU final, before e01_bar free=11.70GB total=14.56GB torch_allocated=2.54GB torch_reserved=2.71GB
+AR_PREP timeline_X_months_3_4_5_6_7_8 0s
+AR_PREP rows_x1 0s
+AR_PREP rows_x2 0s
+AR_GPU final, before e51_days203_big free=11.22GB total=14.56GB torch_allocated=2.99GB torch_reserved=3.18GB
+AR_PREP bags_extra 0s
+AR_PREP store_extra_on_device 9s
+AR_GPU extra-month store loaded free=6.30GB total=14.56GB torch_allocated=7.51GB torch_reserved=8.09GB
+AR_GPU final, before e43_stack_203d free=6.30GB total=14.56GB torch_allocated=7.51GB torch_reserved=8.09GB
+AR_FREEZE {"written":"2026-12-31 03:32:50","sha":"12820cfff4fb68bf","sealed_month":["2024-02-01","2024-03-01"],"models":{"e01_bar":{"levels":{"day":{"th":0.7460860190245779,"k":1},"week":{"th":1.6163517107426943,"k":1},"month":{"th":2.035008257365429,"k":2}},"P":{"5":{"th":5.378426551818848},"20":{"th":4.669294357299805}},"search_M":25.01},"e51_days203_big":{"levels":{"day":{"th":0.61622664115042,"k":1},"week":{"th":1.7144852982781833,"k":1},"month":{"th":2.2140843215639463,"k":2}},"P":{"5":{"th":5.835726261138916},"20":{"th":5.080543041229248}},"search_M":26.09},"e43_stack_203d":{"levels":{"day":{"th":2.2330605002233703,"k":1},"week":{"th":3.5635611753246925,"k":1},"month":{"th":4.4842696031412554,"k":1}},"P":{"5":{"th":7.463200569152832},"20":{"th":6.425708770751953}},"search_M":23.99}}}
+AR_GPU final, before the sealed month free=10.57GB total=14.56GB torch_allocated=3.27GB torch_reserved=3.82GB
+[   9.1 min] downloaded 2024_p01.npy 3.64 GB in 210 s
+

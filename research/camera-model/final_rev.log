@@ -1,0 +1,120 @@
+{
+ "cameras_with_only_estimated_stations_within_1km": 122,
+ "cameras_with_no_station_within_1km": 18,
+ "rows": [
+  {
+   "cell": "held-out cameras, test span",
+   "stills": 406,
+   "congested_by_measuring_stations": 60,
+   "cameras": 24,
+   "auc_camera": [
+    0.7151252408477842,
+    0.3417757110681263,
+    0.996118310862
+   ],
+   "auc_estimated_station": [
+    0.8923169556840077,
+    0.6605856420734646,
+    1.0
+   ],
+   "camera_minus_estimate_95": [
+    -0.4434048197812738,
+    -0.0005120567780183937
+   ],
+   "camera_strict": {
+    "flagged": 83,
+    "precision": 0.37349397590361444,
+    "recall": 0.5166666666666667,
+    "agreement": 0.8004926108374384
+   },
+   "camera_loose": {
+    "flagged": 221,
+    "precision": 0.19004524886877827,
+    "recall": 0.7,
+    "agreement": 0.5147783251231527
+   },
+   "estimated_station_rule": {
+    "flagged": 9,
+    "precision": 1.0,
+    "recall": 0.15,
+    "agreement": 0.874384236453202
+   }
+  },
+  {
+   "cell": "training cameras, test span",
+   "stills": 1577,
+   "congested_by_measuring_stations": 217,
+   "cameras": 99,
+   "auc_camera": [
+    0.9659968826240174,
+    0.9328229919514524,
+    0.9879155051361589
+   ],
+   "auc_estimated_station": [
+    0.8908460965031174,
+    0.8073902648778116,
+    0.9542059228538403
+   ],
+   "camera_minus_estimate_95": [
+    0.005302582332074261,
+    0.1595917776373272
+   ],
+   "camera_strict": {
+    "flagged": 441,
+    "precision": 0.46485260770975056,
+    "recall": 0.9447004608294931,
+    "agreement": 0.8427393785668992
+   },
+   "camera_loose": {
+    "flagged": 798,
+    "precision": 0.2719298245614035,
+    "recall": 1.0,
+    "agreement": 0.631578947368421
+   },
+   "estimated_station_rule": {
+    "flagged": 134,
+    "precision": 0.5074626865671642,
+    "recall": 0.31336405529953915,
+    "agreement": 0.8636651870640456
+   }
+  },
+  {
+   "cell": "held-out cameras, training span",
+   "stills": 1125,
+   "congested_by_measuring_stations": 165,
+   "cameras": 48,
+   "auc_camera": [
+    0.6413952020202021,
+    0.5051257697125489,
+    0.8176470775439987
+   ],
+   "auc_estimated_station": [
+    0.7498074494949495,
+    0.5571402018856959,
+    0.944681424395896
+   ],
+   "camera_minus_estimate_95": [
+    -0.28767036914172955,
+    0.09804801878116579
+   ],
+   "camera_strict": {
+    "flagged": 238,
+    "precision": 0.25210084033613445,
+    "recall": 0.36363636363636365,
+    "agreement": 0.7484444444444445
+   },
+   "camera_loose": {
+    "flagged": 623,
+    "precision": 0.18780096308186195,
+    "recall": 0.7090909090909091,
+    "agreement": 0.5075555555555555
+   },
+   "estimated_station_rule": {
+    "flagged": 38,
+    "precision": 0.9473684210526315,
+    "recall": 0.21818181818181817,
+    "agreement": 0.8835555555555555
+   }
+  }
+ ]
+}

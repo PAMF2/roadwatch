@@ -3,6 +3,9 @@
 `model/manifest.json` names the model file and its sha256, the station table, the tiers and the sealed-test
 numbers shown on the page. Swapping the model is a file copy plus a new manifest (see `adopt` below or the README).
 The model file is a Python pickle: it is loaded only when its sha256 equals the one in the manifest.
+Other models are kept beside it as `model/manifest_<NAME>.json` and chosen with `python run.py --model NAME`
+(`common.manifest_file`). A manifest with `"inputs": "xt127"` names an XGBoost booster in JSON (no pickle) that
+reads the inputs of `features_xt.py`; it needs the `xgboost` package and is for research use only (README).
 
 A tier is a named rule set applied to the scores, strictest first in the manifest:
   min_score         score of the station at this step must be at least this
@@ -32,7 +35,7 @@ import numpy as np
 import pandas as pd
 
 from . import features
-from .common import MODEL_DIR, QUIET, read_json, write_json
+from .common import MODEL_DIR, QUIET, manifest_file, read_json, write_json
 
 
 def sha256(path):
@@ -46,7 +49,7 @@ def sha256(path):
 def load_stations(model_dir=MODEL_DIR, manifest=None):
     """Station table of the bundle: one row per mainline station; the row number is the column of every array.
     dn1..up3 are the row numbers of the next stations down- and upstream (-1 = none)."""
-    manifest = manifest or read_json(os.path.join(model_dir, "manifest.json"))
+    manifest = manifest or read_json(manifest_file(model_dir))
     S = pd.read_csv(os.path.join(model_dir, manifest["stations"]["file"]))
     S["name"] = S["name"].fillna("").astype(str)
     S["dir"] = S["dir"].astype(str)
@@ -58,14 +61,34 @@ class Model:
 
     def __init__(self, model_dir=MODEL_DIR):
         self.dir = model_dir
-        m = self.manifest = read_json(os.path.join(model_dir, "manifest.json"))
+        m = self.manifest = read_json(manifest_file(model_dir))
         if m is None:
-            raise SystemExit(f"no manifest.json in {model_dir}")
+            raise SystemExit(f"no {os.path.basename(manifest_file(model_dir))} in {model_dir}")
         for part in (m, m["stations"]):
             p = os.path.join(model_dir, part["file"])
+            if not os.path.exists(p):
+                raise SystemExit(f"{p} is missing; {part.get('obtain', 'see the README')}")
             got = sha256(p)
             if got != part["sha256"]:
                 raise SystemExit(f"{p}: sha256 is {got}, the manifest says {part['sha256']}; not loaded")
+        self.stations = load_stations(model_dir, m)
+        self.tiers = [dict(t) for t in m["tiers"]]
+        self.name = m["name"]
+        self.kind = m.get("inputs", "f26")
+        if self.kind == "xt127":
+            from . import features_xt
+            try:
+                import xgboost
+            except ImportError:
+                raise SystemExit(f"model {self.name} needs the xgboost package: pip install -r requirements-xt203.txt") from None
+            self.gb = xgboost.Booster()
+            self.gb.load_model(os.path.join(model_dir, m["file"]))
+            self.gb.set_param({"nthread": int(os.environ.get("OMP_NUM_THREADS", "2"))})
+            self.inputs = features_xt.names()
+            if self.gb.num_features() != len(self.inputs):
+                raise SystemExit(f"{m['file']} reads {self.gb.num_features()} inputs, not {len(self.inputs)}")
+            self.xt_neighbours = features_xt.neighbours(self.stations)
+            return
         with open(os.path.join(model_dir, m["file"]), "rb") as f:
             M = pickle.load(f)
         self.gb = M["model"]
@@ -77,9 +100,10 @@ class Model:
                              "only groups A, B, C, E, F exist live")
         self.inputs = order
         self._pick = None
-        self.stations = load_stations(model_dir, m)
-        self.tiers = [dict(t) for t in m["tiers"]]
-        self.name = m["name"]
+
+    def predict(self, X):
+        """Decision values of the booster (`"inputs": "xt127"`) for rows of `features_xt.build`."""
+        return self.gb.inplace_predict(X, predict_type="margin")
 
     def score(self, B, ti, si):
         X, names = features.build(B, ti, si)
@@ -192,7 +216,7 @@ def adopt(frozen_json, pkl, key="new", model_dir=MODEL_DIR):
     belong to the old model and must be entered again from the new model's own records."""
     fz = read_json(frozen_json)
     e = fz[key]
-    mp = os.path.join(model_dir, "manifest.json")
+    mp = manifest_file(model_dir)
     m = read_json(mp)
     dst = os.path.join(model_dir, os.path.basename(pkl))
     if os.path.abspath(pkl) != os.path.abspath(dst):

@@ -1,0 +1,6 @@
+ctx a own-rule precision [0.836 0.829 0.777 0.686] minus without July at 5% 0.016 [-0.013, 0.044] minus first stage 0.066 [0.029, 0.106] 186 s
+ctx b own-rule precision [0.841 0.76  0.648 0.527] minus without July at 5% 0.006 [-0.031, 0.044] minus first stage 0.05 [-0.008, 0.102] 355 s
+ctx ad own-rule precision [0.87  0.899 0.856 0.771] minus without July at 5% 0.024 [-0.009, 0.042] minus first stage 0.055 [0.005, 0.1] 533 s
+nc a own-rule precision [0.838 0.809 0.758 0.659] minus without July at 5% 0.028 [0.001, 0.056] minus first stage 0.048 [0.006, 0.085] 741 s
+nc b own-rule precision [0.811 0.743 0.623 0.521] minus without July at 5% 0.011 [-0.018, 0.05] minus first stage 0.024 [-0.011, 0.064] 857 s
+nc ad own-rule precision [0.89  0.861 0.819 0.774] minus without July at 5% 0.008 [-0.013, 0.025] minus first stage 0.017 [-0.019, 0.058] 1010 s

@@ -20,12 +20,13 @@ import glob
 import gzip
 import io
 import os
+import shutil
 import time
 
 import numpy as np
 import pandas as pd
 
-from . import features, profile
+from . import features, features_xt, profile
 from .common import (DAY, DISTRICTS, HIST, OBS_MIN, QUIET, append_jsonl, date_of, fmt, live_dir, log, parse_time,
                      path, read_json, read_jsonl, save_npy, state_dir, step_of, time_of, write_json)
 from .model import Model, lookback, tier_alarms
@@ -81,10 +82,18 @@ class Detector:
         if not state or state.get("model", sha) == sha:
             return
         old = state.get("model_name", "old")
-        if os.path.exists(alarms_path()):
-            os.replace(alarms_path(), path(f"alarms_{old}.jsonl"))
+        if os.path.exists(alarms_path()):       # appended: the same model may have been set aside here before
+            with open(alarms_path(), "rb") as src, open(path(f"alarms_{old}.jsonl"), "ab") as dst:
+                shutil.copyfileobj(src, dst)
+            os.remove(alarms_path())
         for p in glob.glob(os.path.join(state_dir(), "score_*.npy")):
             os.remove(p)
+        # the budget tracker's score histograms belong to one model's score scale: set the old model's aside
+        # and bring back those of the model that takes over, if it ran here before
+        for p in glob.glob(path("drift", "scores_*.npy")):
+            os.replace(p, path("drift", old, os.path.basename(p)))
+        for p in glob.glob(path("drift", self.M.name, "scores_*.npy")):
+            os.replace(p, path("drift", os.path.basename(p)))
         state.update({"last_scored": {}, "model": sha, "model_name": self.M.name})
         write_json(self.state_path, state)
         log(f"model changed from {old} to {self.M.name}: old alarms set aside, the last day is scored again")
@@ -125,6 +134,8 @@ class Detector:
             u = profile.ensure(day, self.S, self.archive, self.download, self.edges)
             if u is None:
                 return None
+            if self.M.kind == "xt127":                   # the research booster reads its own usual values too
+                u = {**u, **features_xt.ensure_usual(day, self.S, self.archive, self.download)}
             self._usual = {d: v for d, v in self._usual.items() if d >= day - 1}
             self._usual[day] = u
         return self._usual[day]
@@ -165,6 +176,36 @@ class Detector:
                 lo, hi = max(a, d * DAY) - a, min(b, (d + 1) * DAY) - a
                 shift[lo:hi] = t["thresholds"][tier["name"]] - tier["min_score"]
         return Sc - shift[:, None] if shift.any() else Sc
+
+    def alarm_lines(self, dist, own, first, newest):
+        """The alarms of every tier for the stations `own` on the scored steps first..newest."""
+        S = self.S
+        back = QUIET + max([6] + [lookback(t) for t in self.M.tiers])
+        up1, dn1 = S.up1.values, S.dn1.values
+        a, b = first - back, newest + 1
+        Sc = self.rows("score", a, b)
+        obs_all = self.rows("obs", a, b)
+        V = np.where(obs_all >= OBS_MIN, self.rows("speed", a, b), np.nan)      # NaN where not measuring
+        O = np.where(obs_all >= OBS_MIN, self.rows("occ", a, b), np.nan)
+        U = self.usual_rows("speed", a, b)
+        speed, occ, obs = V[:, own], O[:, own], obs_all[:, own]
+        flow, usual = self.rows("flow", a, b)[:, own], U[:, own]
+        lines = []
+        for tier in self.M.tiers:
+            on = tier_alarms(tier, self.tier_scores(tier, Sc, a, b), own, up1[own], dn1[own], V, U, O)[back:]
+            for r, c in zip(*np.nonzero(on)):
+                j, i = own[c], back + r
+                t = time_of(first + r)
+                lines.append({
+                    "station": int(S.id.values[j]), "district": int(dist), "time": fmt(t),
+                    "alarm_time": fmt(t + dt.timedelta(minutes=5)), "level": tier["name"],
+                    "score": round(float(Sc[i, j]), 4), "speed_mph": _num(speed[i, c], 1),
+                    "usual_speed_mph": _num(usual[i, c], 1), "occupancy": _num(occ[i, c], 4),
+                    "flow_5min": _num(flow[i, c], 0), "observed_pct": int(obs[i, c]),
+                    "route": int(S.fwy.values[j]), "direction": S["dir"].values[j],
+                    "abs_pm": float(S.abs_pm.values[j]), "lat": _num(S.lat.values[j], 6),
+                    "lon": _num(S.lon.values[j], 6), "name": S["name"].values[j], "model": self.M.name})
+        return lines
 
     # ---------------------------------------------------------------- one cycle
     def update(self):
@@ -232,31 +273,8 @@ class Detector:
 
         # ---- 3. tiers: alarms are the starts of runs
         lines = []
-        back = QUIET + max([6] + [lookback(t) for t in self.M.tiers])
-        up1, dn1 = S.up1.values, S.dn1.values
         for dist, own, first, newest in todo:
-            a, b = first - back, newest + 1
-            Sc = self.rows("score", a, b)
-            obs_all = self.rows("obs", a, b)
-            V = np.where(obs_all >= OBS_MIN, self.rows("speed", a, b), np.nan)      # NaN where not measuring
-            O = np.where(obs_all >= OBS_MIN, self.rows("occ", a, b), np.nan)
-            U = self.usual_rows("speed", a, b)
-            speed, occ, obs = V[:, own], O[:, own], obs_all[:, own]
-            flow, usual = self.rows("flow", a, b)[:, own], U[:, own]
-            for tier in self.M.tiers:
-                on = tier_alarms(tier, self.tier_scores(tier, Sc, a, b), own, up1[own], dn1[own], V, U, O)[back:]
-                for r, c in zip(*np.nonzero(on)):
-                    j, i = own[c], back + r
-                    t = time_of(first + r)
-                    lines.append({
-                        "station": int(S.id.values[j]), "district": int(dist), "time": fmt(t),
-                        "alarm_time": fmt(t + dt.timedelta(minutes=5)), "level": tier["name"],
-                        "score": round(float(Sc[i, j]), 4), "speed_mph": _num(speed[i, c], 1),
-                        "usual_speed_mph": _num(usual[i, c], 1), "occupancy": _num(occ[i, c], 4),
-                        "flow_5min": _num(flow[i, c], 0), "observed_pct": int(obs[i, c]),
-                        "route": int(S.fwy.values[j]), "direction": S["dir"].values[j],
-                        "abs_pm": float(S.abs_pm.values[j]), "lat": _num(S.lat.values[j], 6),
-                        "lon": _num(S.lon.values[j], 6), "name": S["name"].values[j], "model": self.M.name})
+            lines += self.alarm_lines(dist, own, first, newest)
             state["last_scored"][str(dist)] = int(newest)
 
         # ---- 4. save arrays, append alarms once, then remember what was done
@@ -281,6 +299,8 @@ def score_block(M, own, rows, usual, g0, chunk=60000):
     """Scores for the stations `own` (rows of the station table). rows(kind) and usual(key) give arrays
     [steps, all stations] that start at global step g0; the first HIST steps are history only. Returns
     float32 [steps - HIST, len(own)], NaN where a station-step is not scored."""
+    if M.kind == "xt127":
+        return features_xt.score_block(M, own, rows, usual, g0, HIST)
     S = M.stations
     ext = features.block_columns(own, S)
     loc = np.full(len(S), -1, np.int64)

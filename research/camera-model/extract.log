@@ -1,0 +1,155 @@
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights:   8%|▊         | 18/223 [00:00<00:01, 117.85it/s]Loading weights:  13%|█▎        | 30/223 [00:00<00:01, 110.65it/s]Loading weights:  18%|█▊        | 41/223 [00:00<00:01, 108.15it/s]Loading weights:  26%|██▌       | 58/223 [00:00<00:01, 122.56it/s]Loading weights:  32%|███▏      | 71/223 [00:00<00:01, 120.26it/s]Loading weights:  38%|███▊      | 84/223 [00:00<00:01, 114.89it/s]Loading weights:  43%|████▎     | 96/223 [00:00<00:01, 92.90it/s] Loading weights:  48%|████▊     | 106/223 [00:01<00:01, 87.15it/s]Loading weights:  57%|█████▋    | 128/223 [00:01<00:00, 115.46it/s]Loading weights:  63%|██████▎   | 141/223 [00:01<00:00, 117.75it/s]Loading weights:  71%|███████▏  | 159/223 [00:01<00:00, 126.72it/s]Loading weights: 100%|██████████| 223/223 [00:01<00:00, 151.90it/s]
+17:47 dino embedded 1280 of 12031 in 440 s
+extractor stopped
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 4454.67it/s]
+18:01 dino embedded 2048 of 11157 in 602 s
+18:05 res embedded 1952 of 7157 in 241 s
+18:09 dino embedded 640 of 7395 in 243 s
+18:19 dino embedded 1632 of 9109 in 607 s
+18:23 res embedded 1152 of 5205 in 246 s
+18:27 dino embedded 608 of 6755 in 240 s
+18:38 dino embedded 1728 of 8870 in 461 s
+18:38 res embedded 0 of 4862 in 0 s
+18:38 dino embedded 0 of 6566 in 0 s
+extractor stopped
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 4509.16it/s]
+18:51 dino embedded 1856 of 7602 in 608 s
+18:55 res embedded 2464 of 5144 in 243 s
+18:59 dino embedded 896 of 6659 in 257 s
+19:10 dino embedded 2176 of 5746 in 608 s
+19:14 res embedded 2432 of 2680 in 243 s
+19:18 dino embedded 800 of 5763 in 240 s
+19:24 dino embedded 1376 of 4970 in 329 s
+19:25 res embedded 0 of 1136 in 0 s
+19:25 dino embedded 0 of 5390 in 0 s
+extractor stopped
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 4893.48it/s]
+19:30 dino embedded 1184 of 4010 in 259 s
+19:30 res embedded 0 of 1415 in 0 s
+19:30 dino embedded 0 of 5470 in 0 s
+extractor stopped
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 4541.43it/s]
+19:38 dino embedded 1792 of 3107 in 364 s
+19:39 res embedded 1608 of 1608 in 101 s
+19:48 dino embedded 2368 of 5544 in 484 s
+19:52 dino embedded 1315 of 1315 in 262 s
+19:52 res embedded 0 of 0 in 0 s
+20:00 dino embedded 2144 of 3176 in 485 s
+20:05 dino embedded 1448 of 1448 in 287 s
+20:07 res embedded 1064 of 1064 in 96 s
+20:12 dino embedded 1377 of 1377 in 306 s
+20:14 dino embedded 0 of 0 in 0 s
+20:14 res embedded 0 of 0 in 0 s
+20:14 dino embedded 0 of 0 in 0 s
+extractor stopped
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 5108.89it/s]
+20:21 dino embedded 902 of 902 in 198 s
+20:21 res embedded 690 of 690 in 45 s
+20:22 dino embedded 207 of 207 in 48 s
+20:23 dino embedded 0 of 0 in 0 s
+20:23 res embedded 0 of 0 in 0 s
+20:23 dino embedded 0 of 0 in 0 s
+20:24 dino embedded 0 of 0 in 0 s
+20:24 res embedded 0 of 0 in 0 s
+20:24 dino embedded 0 of 0 in 0 s
+20:25 dino embedded 0 of 0 in 0 s
+20:25 res embedded 0 of 0 in 0 s
+20:25 dino embedded 0 of 0 in 0 s
+20:26 dino embedded 0 of 0 in 0 s
+20:26 res embedded 0 of 0 in 0 s
+20:26 dino embedded 0 of 0 in 0 s
+20:27 dino embedded 0 of 0 in 0 s
+20:27 res embedded 0 of 0 in 0 s
+20:27 dino embedded 0 of 0 in 0 s
+20:28 dino embedded 0 of 0 in 0 s
+20:28 res embedded 0 of 0 in 0 s
+20:28 dino embedded 0 of 0 in 0 s
+20:29 dino embedded 0 of 0 in 0 s
+20:29 res embedded 0 of 0 in 0 s
+20:29 dino embedded 0 of 0 in 0 s
+20:30 dino embedded 0 of 0 in 0 s
+20:30 res embedded 0 of 0 in 0 s
+20:30 dino embedded 0 of 0 in 0 s
+20:31 dino embedded 0 of 0 in 0 s
+20:31 res embedded 0 of 0 in 0 s
+20:31 dino embedded 0 of 0 in 0 s
+20:32 dino embedded 0 of 0 in 0 s
+20:32 res embedded 0 of 0 in 0 s
+20:32 dino embedded 0 of 0 in 0 s
+20:33 dino embedded 0 of 0 in 0 s
+20:33 res embedded 0 of 0 in 0 s
+20:33 dino embedded 0 of 0 in 0 s
+20:34 dino embedded 0 of 0 in 0 s
+20:34 res embedded 0 of 0 in 0 s
+20:34 dino embedded 0 of 0 in 0 s
+20:35 dino embedded 0 of 0 in 0 s
+20:35 res embedded 0 of 0 in 0 s
+20:35 dino embedded 0 of 0 in 0 s
+20:36 dino embedded 0 of 0 in 0 s
+20:36 res embedded 0 of 0 in 0 s
+20:36 dino embedded 0 of 0 in 0 s
+20:40 dino embedded 1058 of 1058 in 171 s
+20:41 res embedded 785 of 785 in 37 s
+20:42 dino embedded 228 of 228 in 37 s
+20:43 dino embedded 0 of 0 in 0 s
+20:43 res embedded 0 of 0 in 0 s
+20:43 dino embedded 0 of 0 in 0 s
+20:44 dino embedded 0 of 0 in 0 s
+20:44 res embedded 0 of 0 in 0 s
+20:44 dino embedded 0 of 0 in 0 s
+20:45 dino embedded 0 of 0 in 0 s
+20:45 res embedded 0 of 0 in 0 s
+20:45 dino embedded 0 of 0 in 0 s
+20:46 dino embedded 0 of 0 in 0 s
+20:46 res embedded 0 of 0 in 0 s
+20:46 dino embedded 0 of 0 in 0 s
+20:47 dino embedded 0 of 0 in 0 s
+20:47 res embedded 0 of 0 in 0 s
+20:47 dino embedded 0 of 0 in 0 s
+20:48 dino embedded 0 of 0 in 0 s
+20:48 res embedded 0 of 0 in 0 s
+20:48 dino embedded 0 of 0 in 0 s
+20:49 dino embedded 0 of 0 in 0 s
+20:49 res embedded 0 of 0 in 0 s
+20:49 dino embedded 0 of 0 in 0 s
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 5554.61it/s]
+20:54 dino embedded 660 of 660 in 239 s
+20:55 res embedded 585 of 585 in 75 s
+20:56 dino embedded 145 of 145 in 49 s
+21:00 dino embedded 0 of 0 in 0 s
+21:00 res embedded 0 of 0 in 0 s
+21:00 dino embedded 0 of 0 in 0 s
+21:04 dino embedded 0 of 0 in 0 s
+21:04 res embedded 0 of 0 in 0 s
+21:04 dino embedded 0 of 0 in 0 s
+21:08 dino embedded 0 of 0 in 0 s
+21:08 res embedded 0 of 0 in 0 s
+21:08 dino embedded 0 of 0 in 0 s
+21:14 dino embedded 154 of 154 in 54 s
+21:14 res embedded 0 of 0 in 0 s
+21:14 dino embedded 13 of 13 in 5 s
+21:18 dino embedded 0 of 0 in 0 s
+21:18 res embedded 0 of 0 in 0 s
+21:18 dino embedded 0 of 0 in 0 s
+21:22 dino embedded 0 of 0 in 0 s
+21:22 res embedded 0 of 0 in 0 s
+21:22 dino embedded 0 of 0 in 0 s
+21:26 dino embedded 0 of 0 in 0 s
+21:26 res embedded 0 of 0 in 0 s
+21:26 dino embedded 0 of 0 in 0 s
+21:30 dino embedded 0 of 0 in 0 s
+21:30 res embedded 0 of 0 in 0 s
+21:30 dino embedded 0 of 0 in 0 s
+21:34 dino embedded 0 of 0 in 0 s
+21:34 res embedded 0 of 0 in 0 s
+21:34 dino embedded 0 of 0 in 0 s
+21:38 dino embedded 0 of 0 in 0 s
+21:38 res embedded 0 of 0 in 0 s
+21:38 dino embedded 0 of 0 in 0 s
+21:42 dino embedded 0 of 0 in 0 s
+21:42 res embedded 0 of 0 in 0 s
+21:42 dino embedded 0 of 0 in 0 s
+21:46 dino embedded 0 of 0 in 0 s
+21:46 res embedded 0 of 0 in 0 s
+21:46 dino embedded 0 of 0 in 0 s
+extractor stopped

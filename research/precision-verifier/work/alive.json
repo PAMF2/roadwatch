@@ -1,0 +1,14 @@
+{
+ "train": {
+  "alive": 6889,
+  "measured_share": 0.796207431871617
+ },
+ "val": {
+  "alive": 6835,
+  "measured_share": 0.7899634301782308
+ },
+ "aug": {
+  "alive": 6943,
+  "measured_share": 0.8041859843545741
+ }
+}

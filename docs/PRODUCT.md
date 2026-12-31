@@ -2,7 +2,11 @@
 
 This is the product's own description. The summary of all studies is in [`../README.md`](../README.md).
 
-![The live page: map of alarms and logged collisions, side list, scoreboard](screenshot.png)
+![The live page on 30 December 2026, with the previous default model: notice with that model's test numbers, map of logged collisions and alarms, side list](screenshot.png)
+
+The picture was taken on 30 December 2026, before the default model changed: its numbers (33.6 / 26.3 / 17.5%)
+are those of the previous default (`--model r2`), and its side text still says "unseen test", a word the page no
+longer uses (it now says "hold-out test"; why: `../research/2026-crash-reports/audit/audit.md`).
 
 Roadwatch reads the open 5-minute loop-sensor feed of Caltrans for nine districts (about 10,000 mainline stations),
 compares every station with its usual traffic, and shows on a live map:
@@ -13,6 +17,10 @@ compares every station with its usual traffic, and shows on a live map:
    The police log is the source of truth here, so this is not a detection by roadwatch.
 2. **Sensor alarms** (four tiers, strictest first: confirmed, monthly, weekly, daily): places where a model sees
    traffic change in a way that often follows a collision, before or without any log entry.
+3. **An explanation for every sensor alarm**, from more open sources: a logged collision or other incident
+   nearby, the queue of an incident up to 10 km downstream, road works (lane closures reported in place),
+   recurring congestion, a message sign, or **unexplained**. The strong unexplained ones are the candidates for
+   something nobody has logged yet; each is followed for 90 minutes.
 
 **It is a research prototype. It is not validated for dispatch. Nothing is sent to any agency.** An alarm means
 "unusual slowdown here", never "collision here". Most sensor alarms match no recorded collision (numbers below).
@@ -42,43 +50,102 @@ What the first start does, in order:
 
 Other ways to start: `python run.py --backfill DIR` (copy 5-minute files collected earlier),
 `--incidents FILE` (import an incident log collected earlier), `--once` (one cycle, no page), `--port N`,
-`--test-alert`. Each part also runs alone: `python -m roadwatch.collect`, `.profile`, `.detect`, `.evaluate`,
+`--model NAME` (another model, see "Choosing, swapping or retraining the model"), `--test-alert`. Each part also runs alone: `python -m roadwatch.collect`, `.profile`, `.detect`, `.evaluate`,
 `.cameras`, `.server`, `.model`. Stop with Ctrl+C and start again at any time: nothing is fetched, scored,
 written or alerted twice.
 
 ## What was measured, and its limits
 
-All numbers below come from the research study behind the model (`research/2026-crash-reports`) (records in `model/manifest.json`); the page
-shows them beside what this installation measures live. "Found" = an alarm on a station within 800 m on the same
-route, from 5 minutes before to 30 minutes after the police-reported time. "False alarm" = no recorded collision
-within 3 km and 90 minutes; the rate is per measuring station per day.
+All numbers below come from the records named with them; the page shows the default model's beside what this
+installation measures live. "Found" = an alarm on a station within 800 m on the same route, from 5 minutes
+before to 30 minutes after the police-reported time. "False alarm" = no recorded collision within 3 km and 90
+minutes; the rate is per measuring station per day. Truth for every 2026 number: the state crash reports (CCRS).
 
-**The model that ships** (`model_r2_noD_030405060708101112`): gradient boosting on speed, flow, occupancy, the
-station's usual profile and three neighbours each way; fitted on 1 to 21 November 2026, nine districts;
-thresholds set on 22 to 25 and 30 November. **Sealed test: 1 to 14 December 2026, six districts (3, 5, 6, 8, 10,
-11), 839 collisions in range, opened once on 2026-12-30.** Their December had not been scored; their November was
-in the fit and in the thresholds, and the same fourteen days had been opened once for districts 4, 7, 12 (see the
-audit, `research/2026-crash-reports/audit/audit.md`).
+**The model that ships** (`model_r3_noD_big_030405060708101112`, default since 2026-12-31): gradient boosting
+on speed, flow, occupancy, the station's usual profile and three neighbours each way; fitted on 1 to 30
+November 2026, nine districts; 600 trees of up to 63 leaves. It is the previous default's design fitted on 30
+days instead of 21 and three times larger. **Hold-out: 1 to 14 December 2026, six districts (3, 5, 6, 8, 10,
+11), 839 collisions in range.** Its thresholds were placed without crash labels: each flags the same share of
+scored steps on those 14 days as the previous model's threshold did. Records: `model/manifest.json`
+(`sealed_test`); 95% intervals, the wider of resampling days and resampling stations.
 
 | level | collisions found (95% interval) | false alarms per station per day (allowed) | alarms that found a recorded collision | median delay |
 |---|---|---|---|---|
-| daily | 33.6% (30.0 to 37.0), 282 of 839 | 0.721 (1.000) | 388 of 34,432 (1.1%) | 8 min |
-| weekly | 26.3% (23.2 to 29.6), 221 of 839 | 0.126 (0.143) | 323 of 6,992 (4.6%) | 10 min |
-| monthly | 17.5% (14.7 to 20.5), 147 of 839 | 0.030 (0.033) | 214 of 1,905 (11.2%) | 11 min |
+| daily | 35.9% (32.5 to 39.4), 301 of 839 | 0.726 (1.000) | 416 of 34,683 (1.2%) | 9 min |
+| weekly | 28.5% (25.1 to 31.8), 239 of 839 | 0.118 (0.143) | 355 of 6,686 (5.3%) | 10 min |
+| monthly | 19.4% (16.5 to 22.5), 163 of 839 | 0.029 (0.033) | 236 of 1,863 (12.7%) | 13 min |
 
-On the same test the 2017 model with thresholds set again found 33.7 / 19.9 / 12.0%, the classic rule "speed
-under usual" 30.5 / 18.6 / 9.1%, and alarms moved to other weeks (no skill) 12.7 / 3.3 / 0.8%.
+Alarms moved to other weeks (no skill) find 10.0 / 2.7 / 0.8%. On all nine districts (1,980 collisions): 36.7 /
+30.2 / 20.8% found at 1.053 / 0.180 / 0.043 false alarms per station per day, so over the allowance at the
+weekly and monthly level there.
 
-**The confirmed tier** (score at least 3.78, speed at most 60% of usual, an occupancy step of 0.05 against the
-next station) was aimed at half of its events being recorded collisions. It reached that only on the days it was
-chosen on (16 of 32 events). **On the sealed test 14 of 51 events had a recorded collision within 800 m and 30
-minutes (27%, interval 16 to 42%), 23 of 51 within 3 km (45%), and it found 15 of 839 collisions (1.8%).**
-Settings aimed at 70, 80 and 90% precision were not reached at all. So "confirmed" means "the strictest sensor
-tier", not "verified".
+**Why it replaced the previous default.** A rule written before the measurement said: a new model becomes the
+default only if, on 1 to 14 December 2026, it finds more collisions than the default at the default's own
+false-alarm rates, with a 95% interval (resampling the 14 days) above zero on the mean of the three levels and
+no level's interval entirely below zero.
+Share of collisions found, new minus previous, in points:
 
-**An earlier model** of the same design, fitted on districts 4, 7 and 12 only, is kept as
-`model/manifest_round1.json` with its own sealed test (1 to 14 December, those three districts, 1,142 collisions):
+| set | daily | weekly | monthly | mean of the three |
+|---|---|---|---|---|
+| nine districts, 1,980 collisions (the set named in the rule) | +0.9 (-1.1 to +2.8) | +0.9 (+0.1 to +1.6) | +1.5 (+0.5 to +2.6) | +1.08 (+0.53 to +1.72) |
+| six districts, 839 collisions | +2.0 (+0.4 to +3.7) | +2.0 (+1.0 to +3.4) | +2.4 (+1.4 to +3.7) | +2.15 (+1.31 to +3.04) |
+
+The gain is small: one to two collisions more in a hundred. Two other fits were scored beside it: 30 days at
+the old size (mean difference 0.00, interval -0.69 to +0.72, nine districts) and the old 21 days at the larger
+size (+0.07, -0.92 to +0.97). More days alone or more size alone showed no gain here; both together did.
+Records: `model/manifest.json` (`against_previous_default`, `what_helped`).
+
+**The confirmed tier** (score at least 4.02, speed at most 60% of usual, an occupancy step of 0.05 against the
+next station) is the previous model's strictest tier carried over: the same two rules, and the score threshold
+that flags as many steps. **On the hold-out 24 of 57 events had a recorded collision within 800 m and 30
+minutes (42%, interval 28 to 56%), 31 of 57 within 3 km (54%), and it found 25 of 839 collisions (3.0%).** On
+nine districts: 61 of 153 events (40%, interval 32 to 48%). The previous model's tier had 14 of 51 (27%) on the
+six districts; its settings aimed at 70, 80 and 90% precision were not reached at all, and none was tried again.
+So "confirmed" means "the strictest sensor tier", not "verified": most of its events have no recorded collision
+at that place and time.
+
+**The previous default** (`model/manifest_r2.json`, `--model r2`): fitted on 1 to 21 November 2026, thresholds
+set on 22 to 25 and 30 November, tested once on the same six districts and days before anything else had been
+scored there: 33.6% (30.0 to 37.0) / 26.3% (23.2 to 29.6) / 17.5% (14.7 to 20.5) found at 0.721 / 0.126 / 0.030
+false alarms per station per day. On that test the 2017 model with thresholds set again found 33.7 / 19.9 /
+12.0% and the classic rule "speed under usual" 30.5 / 18.6 / 9.1%.
+
+**The first model** of the same design, fitted on districts 4, 7 and 12 only (`model/manifest_round1.json`,
+`--model round1`), with its own sealed test (1 to 14 December, those three districts, 1,142 collisions):
 39.7 / 28.7 / 16.3% found at 1.18 / 0.230 / 0.044 false alarms per station per day.
+
+**A research model trained on 2024 data** (`model/manifest_xt203.json`, `--model xt203`; **research and other
+non-commercial use only**, see "Sources and licences"). An automated search of 49 experiments on the XTraffic
+2024 dataset (8,601 sensors, labels from the highway patrol dispatch log) ended with one finding: more
+training days and a larger booster help a little, and nothing else tried did. Its results on its own sealed
+month, February 2024, 10,161 collisions (another yardstick than above: dispatch log, alarm from 15 minutes
+before to 30 minutes after the logged minute; record: `model/manifest_xt203.json`, `research_test_2024`):
+
+| model of that study | daily | weekly | monthly | false alarms per station per day |
+|---|---|---|---|---|
+| booster on 203 days, larger (the one offered here) | 33.4% (31.7 to 34.8) | 23.4% (21.9 to 24.8) | 14.5% (12.9 to 16.1) | 0.59 / 0.123 / 0.027 |
+| booster on 40 days | 31.4% (29.4 to 33.2) | 21.7% (20.2 to 23.2) | 13.3% (11.8 to 14.9) | 0.51 / 0.129 / 0.028 |
+| stack of a booster and a corridor network | 34.1% | 18.9% | 11.9% | 0.90 / 0.140 / 0.036 |
+
+The larger booster gained 1.63 points on the mean of the three levels over the 40-day one (interval 1.16 to
+2.15). **The stack with the network, which the study's own rule had named its winner, did not hold on the
+sealed month** (0.52 points below the 40-day booster, interval -0.87 to -0.18, with more false alarms at the
+daily level) **and is not part of roadwatch.**
+
+On the 2026 feed the booster runs with exactly the inputs it was trained on (checked value for value on saved
+rows, `tests/test_xt.py`). Measured on 1 to 14 December 2026 with the 2026 yardstick, nine districts, at the
+previous default's false-alarm rates, in points of collisions found (record: `model/manifest_xt203.json`,
+`holdout_2026`):
+
+| compared with | daily | weekly | monthly | mean of the three |
+|---|---|---|---|---|
+| the previous default | -4.4 (-6.0 to -2.7) | -0.2 (-1.3 to +0.9) | -0.4 (-2.3 to +1.4) | -1.65 (-2.58 to -0.72) |
+| the default | -5.3 (-6.8 to -3.5) | -1.1 (-2.2 to 0.0) | -1.9 (-3.3 to -0.5) | -2.7 (-3.5 to -1.9) |
+
+So it is **not better than the 2026 models on 2026 data**, and it is not the default. With its 2024 thresholds
+as they are it found 35.6 / 27.6 / 17.3% at 0.622 / 0.149 / 0.038 false alarms per station per day. At its
+strictest threshold (score at least 5.84) 35 of 61 alarms in the 14 days had a recorded collision within 800 m
+(57%, interval 45 to 69%; the previous default at a threshold with as many alarms: 28 of 61).
 
 Limits you should know before reading the map:
 
@@ -89,9 +156,14 @@ Limits you should know before reading the map:
   measuring (about 45% of station-steps are filled in by PeMS, not measured).
 - **The crash file used as truth is incomplete** (about 75 to 82% of a usual month when the study ran), so some
   "false alarms" are real crashes, stalls, debris or road works. False-alarm rates are upper bounds.
+- **The default model's test is not as clean as the previous one's.** The same 14 days had been the previous
+  model's sealed test, so other models had been scored on them before; three refits were scored there (one
+  named in advance as the candidate); the thresholds were placed on those days' scores (without crash labels).
+  One fit, one random seed, 14 days. The refit is also nine days closer in time to the test than the previous
+  model, so "more days" and "more recent days" cannot be told apart.
 - **The live numbers use another yardstick**: the highway patrol incident log, which holds what was phoned in,
   with the time the call was logged. Live and test columns are shown side by side but are not the same measure.
-  On the first afternoon (30 December 2026, 09:35 to 13:20, a holiday week, 404 station-days) the live
+  On the first afternoon (30 December 2026, 09:35 to 13:20, a holiday week, 404 station-days, previous default) the live
   false-alarm rates were 1.39 / 0.325 / 0.131 per station per day at the daily / weekly / monthly level, two
   to four times the test rates, and 73 logged collisions were in range (too few for a found share). The page
   shows the current numbers with their counts.
@@ -108,25 +180,25 @@ the interval; traffic runs to larger postmile for N and E; the feeds keep their 
 ## How it works
 
 ```
- Caltrans PeMS 5-minute feed            CHP incident log (QuickMap)        Caltrans camera lists
- 9 districts, last ~35 min online       all open incidents                 once a day
-            |                                    |                                  |
-      collect.py  ---------------------------> data/live/*.gz, data/incidents.jsonl, data/cameras.json
+ Caltrans PeMS 5-minute feed      CHP incident log (QuickMap)     Caltrans camera lists, lane closures, message signs
+ 9 districts, last ~35 min        all open incidents              once a day / every 30 min / every cycle
+            |                              |                                  |
+      collect.py, cameras.py, context.py --> data/live/*.gz, incidents.jsonl, cameras.json, closures.json, signs*.json
             |
  PeMS daily archive --> profile.py --> usual speed, occupancy, flow of every station (3 earlier same weekdays)
             |                |
-      detect.py: features.py (inputs) + model.py (model/ bundle: scores, tiers)
+      detect.py: features.py (inputs) + model.py (model/ bundle: scores, tiers) [+ drift.py: tracked thresholds]
             |        --> data/state/score_*.npy, data/alarms.jsonl   (one line per station, time, tier)
             |
-   +--------+-----------------------+-------------------------------+
-   |                                |                               |
- evaluate.py                     fuse.py                        notify.py
- alarms against the log:         logged collisions + measured   optional webhook to the
- precision, found share,         impact + model alarm + camera  operator's own channel
- false alarms, delay             data/fused.json                data/alerts.jsonl
- data/scoreboard.json
-   |                                |
-   +---------- server.py + web/ ----+----> http://localhost:8787  (map, lists, scoreboard; JSON under /api/)
+   +--------+----------------+---------------------------+-------------------------+
+   |                         |                           |                         |
+ evaluate.py              explain.py                  fuse.py                   notify.py
+ alarms against the log:  every event: head and tail, logged collisions +       optional webhook to the
+ precision, found share,  cause, class, follow-up     measured impact + model   operator's own channel
+ false alarms, delay      data/events.json            alarm + camera            data/alerts.jsonl
+ data/scoreboard.json                                 data/fused.json
+   |                         |                           |
+   +----------- server.py + web/ ------------------------+----> http://localhost:8787  (map, lists, scoreboard; /api/)
 ```
 
 `run.py` runs these steps in one process, one after the other, every 4 minutes, and serves the page from a
@@ -137,8 +209,8 @@ second thread.
 | tier | what it is | who says "collision" |
 |---|---|---|
 | Logged collisions (fused) | a collision in the highway patrol log on a stretch with sensors, plus measured impact | the police log |
-| Confirmed | score at least 3.78 at the start of a run, speed at most 60% of usual, occupancy step 0.05 | nobody: a sensor alarm |
-| Monthly / weekly / daily | score over the threshold that allowed about one false alarm per station per month / week / day on the threshold days | nobody: a sensor alarm |
+| Confirmed | score at least 4.02 at the start of a run, speed at most 60% of usual, occupancy step 0.05 | nobody: a sensor alarm |
+| Monthly / weekly / daily | score over a fixed threshold, meant to allow about one false alarm per station per month / week / day (measured rates: the table above) | nobody: a sensor alarm |
 
 An alarm is the first 5-minute step of a run over the threshold; a run ends after 30 minutes under it. Alarms of
 neighbouring stations (same route and direction, within 2 miles, at most 15 minutes apart) are merged into one
@@ -152,11 +224,50 @@ now against usual, the lowest speed since the log, the queue in stations and km,
 whether traffic recovered, and whether the sensor model raised an alarm and how many minutes before or after the
 log.
 
+### Every alarm event explained
+
+`roadwatch/explain.py` gives each event a head (the most downstream slow measuring station of its queue) and a
+tail, looks for causes on the same route, and names one class, the first that applies:
+
+| class | rule |
+|---|---|
+| collision logged | near rule: a highway patrol collision within 3 km, logged from 30 minutes before to 60 after |
+| queue of an incident downstream | head rule: an incident from 1 km upstream to 10 km downstream of the head, same direction, logged from 120 minutes before to 60 after (a collision found this way outranks another incident nearby) |
+| other incident logged | near rule with another incident type, or a message sign up to 10 km upstream of the head showing an incident text |
+| road works | a lane closure the crew reported in place, overlapping the stretch from 1 km upstream of the tail to 3 km downstream of the head |
+| recurring congestion | the station was this slow (at most 1.1 times the event's speed) within 10 minutes of this clock time on at least 3 of the last 7 days of the same type (Monday to Friday, or weekend) |
+| unexplained | none of the above |
+
+The card and the alert show the class and the rule that found it. Events classed as road works or recurring
+congestion are never alerted. Events of the monthly level or stricter that were unexplained when they came out
+form the tier **unexplained, strong**; the scoreboard counts, 90 minutes on, how many got an incident logged
+later (with the minutes of lead) and how many simply recovered. That count is the honest measure of early
+detection. A blind check of camera stills did not help to tell real from false alarms, so cameras stay for the
+human eye only. None of these distances and windows was tuned on data; `docs/fusion.md` holds the replay of
+30 December 2026 through this logic, before and after.
+
+### Threshold drift
+
+Fixed thresholds drift with the traffic of the week (the research test saw 1.4 to 2.2 times the allowed
+false-alarm rate). `roadwatch/drift.py` holds a label-free budget tracker from the research handover: the
+threshold of a level is the quantile of the scores of the 7 days before that flags the same share of steps as on
+the days the thresholds were set on. It lags by design: inside a holiday week it still follows the normal days
+before. It is switched by `budget_share.enabled` in `model/manifest.json` (`--fixed-thresholds` overrides); the
+days before the installation ran are scored from the archive with `python -m roadwatch.drift --bootstrap`.
+**It is off in the shipped manifests**: replayed for the previous default on 30 December 2026 with the
+Christmas week as its history it lowered all three thresholds and moved the false-alarm rates further from
+their targets (1.60 / 0.343 / 0.133 against 1.36 / 0.285 / 0.107 with the fixed thresholds; `docs/fusion.md`).
+Replayed on 1 to 14 December 2026 it gave 0.948 / 0.185 / 0.045 against 1.038 / 0.189 / 0.045 on nine districts
+and 0.874 / 0.187 / 0.050 against 0.721 / 0.126 / 0.030 on the six test districts (allowed 1.000 / 0.143 /
+0.033): no clear gain. It was not replayed for the present default. Its score history is kept per model: when
+the model changes, the old model's history is set aside.
+
 ### The live scoreboard
 
 For each sensor tier, measured on this installation's own data (`roadwatch/evaluate.py` states the rules):
-precision of events (share with a logged collision, and with any incident, within 3 km on the same route from 30
-minutes before to 60 minutes after; only events at least 60 minutes old), collisions found (shown as "not known
+precision of events under both rules, named (near rule: a logged collision within 3 km on the same route from 30
+minutes before to 60 minutes after; head rule added: or up to 10 km downstream of the queue head from 120
+minutes before; only events at least 60 minutes old), the share explained by each class, collisions found (shown as "not known
 yet" under 100 collisions in range), false alarms per station per day, alarms by incident type, delay, share of
 events with a camera. Intervals are 95% bootstrap intervals. For the fused tier: how many logged collisions fell
 into each impact class and how often the sensor model also raised an alarm.
@@ -178,24 +289,46 @@ agreement and a validated false-alarm rate first; this prototype has neither. Ev
   sound; choose logged collisions with a queue or blocked (default), blocked only, any slowing, or confirmed
   sensor alarms.
 - Outgoing webhook: copy `config.example.json` to `config.json` (not committed) and set `enabled`, `format`
-  (`generic`, `discord` or `telegram`) and the address. `tiers` (default `["fused"]`) and `min_severity` (default
-  `"queue"`) choose what is sent. One POST per event, once, also across restarts; at most `max_per_hour` (default
+  (`generic`, `discord` or `telegram`) and the address. `tiers` (default `["fused"]`; also the sensor tiers by
+  name and `"unexplained"`) and `min_severity` (default `"queue"`) choose what is sent. A sensor event classed as
+  road works or recurring congestion is never sent; every sensor alert names its class. One POST per event, once, also across restarts; at most `max_per_hour` (default
   12), the rest are written down as dropped. `python run.py --test-alert` sends one test message. The body
   carries time, route, direction, place, coordinates, speeds, tier, the tier's measured precision with its count
   (or "not measured yet"), the nearest incident, camera addresses and a link to the page.
 
-## Swapping or retraining the model
+## Choosing, swapping or retraining the model
 
-The detector loads whatever `model/manifest.json` names: a model file (checked against its sha256 before the
-pickle is opened), the station table, the tiers and the test records shown on the page. To switch to the earlier
-model, copy `model/manifest_round1.json` over `model/manifest.json` and restart: the old alarms are set aside and
-the last day is scored again. To take a new model from the research scripts:
+The detector loads whatever `model/manifest.json` names: a model file (checked against its sha256 before it is
+opened), the station table, the tiers and the test records shown on the page. Other models sit beside it as
+`model/manifest_NAME.json` and are chosen at the start, for every part of the product at once:
+
+```
+python run.py --model r2          # the previous default (fitted on 1-21 November 2026)
+python run.py --model round1      # the first model (districts 4, 7, 12)
+python run.py --model xt203       # the research model trained on XTraffic 2024: non-commercial use only
+```
+
+(or set the environment variable `ROADWATCH_MANIFEST=NAME`, which also works for `python -m roadwatch.detect`
+and the other parts). When the model changes, the old model's alarms are set aside
+(added to `data/alarms_<old model>.jsonl`), the last day is scored again and the page shows the new model's records.
+
+`--model xt203` needs two things that a plain checkout does not have: the `xgboost` package (`pip install -r
+requirements-xt203.txt`; 3.2.0 is the version tested here, the booster was trained with 3.4.1; it is not in
+`requirements.txt`) and the booster file `model/xt203_e51_days203_big.json` (14 MB; sha256 in the manifest),
+which is not published with this repository because of its licence. Without them the start stops with a
+message that says which one is missing. This model reads its own usual values (the same weekday of the 6 weeks
+before), so the first start downloads 54 archive files for a day instead of 27.
+
+To take a new model from the research scripts:
 
 ```
 python -m roadwatch.model --adopt frozen2.json --pkl work/model_NAME.pkl
 ```
 
 then enter the new model's own test numbers in the manifest by hand (they are emptied on purpose).
+
+The default model was fitted with those scripts' inputs and model type on 1 to 30 November, 600 trees, learning
+rate 0.05, 63 leaves (the scripts as they are fit 1 to 21 November with 200 trees, 0.1, 31 leaves).
 
 To retrain from the archive, `training/` holds the research scripts as they were on 2026-12-30 (not exercised by
 this folder's tests; they also need `pyarrow`, `scipy` and `numba`). Set `ROADWATCH_ARCHIVE_ROOT` (a folder with
@@ -218,17 +351,26 @@ success. The sealed-test script also scores the 2017 models and is not included 
 python -m unittest discover -s tests
 ```
 
-19 tests, run on 2026-12-30 (Windows, Python 3.11): 18 pass, 1 is skipped unless the research folder is given.
-They cover the three parsers on saved samples of the real feeds, the detector writing every alarm once (also
-after a restart and after a crash), the tier rules, the merging into events, the scoreboard ("not known yet",
-no number without a count), the fused impact classes, the cameras, the alerts (once per event, rate limit,
-formats) and every JSON endpoint of the server.
+40 tests, run on 2026-12-31 (Windows, Python 3.11): 36 pass and 4 are skipped on a plain checkout (2 need the
+research booster, its two score files and `xgboost`, 2 need a research folder); with those installed 38 pass.
+They cover the parsers on saved samples of the real feeds (sensors, incidents, archive, cameras, lane closures,
+message signs), the detector writing every alarm once (also after a restart and after a crash), the tier rules,
+the merging into events, the scoreboard ("not known yet", no number without a count), the fused impact
+classes, the explanation of events (head and tail, each class, what was known at the alarm, the follow-up),
+the budget tracker, the cameras, the alerts (once per event, rate limit, formats, classes that are never sent)
+and every JSON endpoint of the server.
 
 **Equality with the research scorer.** `tests/research_equality.py` ran the research scorer and roadwatch on the
 same 446 live files of 2026-12-30: 166,326 scores, largest difference 0.0; the usual profiles built from the raw
 archive are identical; the 2,333 alarms (3 of them confirmed) are the same (`docs/equality.json`).
 `tests/test_equality.py` repeats the comparison on a saved two-hour case of district 5 (5,564 scores) without the
-research folder.
+research folder. That proof was made with the previous default (`--model r2`). For the present default the same
+research scorer was run with the new model file put in its place, on the saved case only (5,564 scores, checked
+by the same test).
+
+**The research model's inputs.** `tests/test_xt.py` checks that `roadwatch/features_xt.py` returns the 127
+inputs of the research function, value for value, on 5,784 saved rows of 9 December 2026, and that two hours of
+saved live files score like the research code path (5,564 scores, to 1e-5).
 
 ## Sources and licences
 
@@ -237,13 +379,24 @@ research folder.
 | 5-minute station data, live and archive; station table | [Caltrans PeMS feeds](https://pems.dot.ca.gov/) (`/feeds/D<n>/Data/5min/`, `/feeds/clhouse/`, `/feeds/vds_config.xml`) | open without login; Caltrans [conditions of use](https://dot.ca.gov/conditions-of-use): information on its sites is "considered in the public domain" unless marked otherwise |
 | incident log | California Highway Patrol via [Caltrans QuickMap](https://quickmap.dot.ca.gov/) (`/data/chp-only.kml`) | same conditions; only number, type, logged time, road text and coordinates are kept, never the dispatcher's free text |
 | camera lists and stills | [Caltrans CWWP2](https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm) | "available for integration into your application", no charge; stills are loaded by the browser, not stored |
+| lane closures; message signs | Caltrans CWWP2 [lane closure system](https://cwwp2.dot.ca.gov/documentation/lcs/lcs.htm) and [message signs](https://cwwp2.dot.ca.gov/documentation/cms/cms.htm) | the same sentences as for the cameras ("available for integration into your application", no charge, conditions of use) |
 | collision reports used to fit and test the model | California Crash Reporting System (CCRS), 2026 file | not redistributed here; only counts appear |
+| training data of the opt-in research model (`--model xt203`) | XTraffic 2024 (Kaggle `gpxlcj/xtraffic`) | CC BY-NC 4.0: credit required, **non-commercial use only**. No XTraffic data is in this folder. The model fitted on it is treated here as non-commercial too: it is never the default, its manifest says so, and its file is not published with this repository |
 | map tiles | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL; tiles from `tile.openstreetmap.org` under its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) | attribution on the map; fine for light use, use your own tile source for heavy use |
 | map library | [Leaflet](https://leafletjs.com/) 1.9.4, copy in `web/vendor/leaflet/` | BSD 2-Clause |
 | this code | | Apache License 2.0 (`LICENSE`) |
 
-This folder redistributes three small pieces of Caltrans data: `model/stations.csv` (the station table with the
-neighbour order used in training), the test samples in `tests/fixtures/`, and nothing else. This is a reading of
+**What the licence of the research model means for you.** The code here is under the Apache License 2.0, which
+allows commercial use. The research model does not come under those terms: use it, and alarms made with it,
+for research and other non-commercial purposes only, and credit the XTraffic authors. Whether a licence on
+data binds a model fitted on it is not settled; this folder takes the careful reading. The default model and
+the two older ones were fitted on Caltrans and CCRS data only and carry no such limit.
+
+This folder redistributes three small pieces of Caltrans data: `model/stations.csv` and `model/stations_xt.csv`
+(the station table with the neighbour order used in training, by each model's rule), the test samples in
+`tests/fixtures/` (the ones under `xt/` are 2026 Caltrans values with the model inputs computed from them; the two
+files that hold scores of the research model, `booster_scores.npz` and `live_expected.npz`, are not published and
+the tests that read them are skipped without them), and nothing else. This is a reading of
 published terms, not legal advice; check before redistributing more.
 
 No names, no plates, no vehicle descriptions are collected. The collector asks one request at a time, names
@@ -252,8 +405,13 @@ the project in its user agent and backs off when a feed fails.
 ## What it does not do
 
 - It does not detect most collisions, and most of its sensor alarms are not collisions.
+- It does not lower the false-alarm rate by explaining: an explained alarm is still an alarm. On 30 December
+  2026 a quarter to a third of the events stayed unexplained (`docs/fusion.md`).
+- It does not prove a cause: "queue of an incident downstream" means an incident was logged within 10 km ahead
+  and 2 hours before, nothing more.
 - It does not verify anything: the fused tier repeats the police log, the sensor tiers are statistics.
 - It does not notify any agency, and must not be wired to one as it is.
 - It does not look at camera pictures.
 - It does not cover city streets, ramps, districts 1, 2 and 9, or stations that are not measuring.
-- It does not keep the model fresh: thresholds were set on five days of November 2026.
+- It does not keep the model fresh: the default model was fitted on November 2026 and its thresholds placed on
+  1 to 14 December 2026.

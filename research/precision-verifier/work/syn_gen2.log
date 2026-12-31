@@ -1,0 +1,9 @@
+day 0 sites 200 visible 38 19 s
+day 5 sites 1200 visible 312 32 s
+day 10 sites 2200 visible 520 43 s
+day 15 sites 3200 visible 755 53 s
+day 20 sites 4200 visible 1006 64 s
+day 25 sites 5200 visible 1243 77 s
+day 30 sites 6200 visible 1462 84 s
+day 35 sites 7200 visible 1697 92 s
+{'tried': 27129, 'incident_near': 16513, 'candidates': 0, 'overlap': 1942, 'data': 139, 'sites': 8000, 'visible': 1884, 'changed_cells': 195910, 'version': 2, 'night_share': 0.498625, 'rural_share': 0.19725}

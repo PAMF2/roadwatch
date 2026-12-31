@@ -1,0 +1,3 @@
+a own-rule precision at fixed found [0.811 0.813 0.73  0.647] minus first stage at 5% 0.019 [-0.021, 0.059] minus with-context -0.031 184 s
+b own-rule precision at fixed found [0.817 0.729 0.611 0.509] minus first stage at 5% 0.013 [-0.035, 0.057] minus with-context -0.03 293 s
+ad own-rule precision at fixed found [0.828 0.837 0.81  0.755] minus first stage at 5% 0.009 [-0.028, 0.055] minus with-context -0.022 485 s

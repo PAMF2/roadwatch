@@ -5,12 +5,14 @@ Rules of the round: `../plan.md`, additions 5 and 6. Frozen 2026-12-30 21:53:42 
 at 22:05:09 UTC (`results_sealed.json`). The whole run took 33 minutes.
 
 This file was put together from the printed log (`colab_log_2026-12-30.txt`) when the repository was built. The
-study itself has not written a report yet, and nobody has audited the run. The three headline rows were compared by
-hand with `results_sealed.json`.
+study's own account of this run was written later and is in `../gpu_notes.md` (made by `../13_gpu_results.py`;
+same numbers). Nobody has audited the run. The three headline rows were compared by hand with
+`results_sealed.json`.
 
 **The `queue10` tier of this run is void** (a pairing bug in the code, found by reading it). Its lines are removed
 from the log and its entries from the JSON files here. `xt_gpu2.py` would repair that tier only; it has no
-published result. `xt_gpu3.py` (a changed network, sealed month May 2024) has not been run on a GPU.
+published result. `xt_gpu3.py` (a changed network, sealed month May 2024) was run after this file was written:
+its result, and why its daily number must not be quoted alone, is in `may-2024/results.md`.
 
 Data: XTraffic 2024 (CC BY-NC 4.0, research use only; not redistributed). 8,601 mainline sensors, 8 districts.
 Train 22 Sep-31 Oct, thresholds on November. Found = an alarm from 15 minutes before to 30 minutes after the logged

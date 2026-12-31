@@ -1,0 +1,2 @@
+import os, urllib.request; os.environ["AR_BATCH"] = "99"; os.environ["AR_WINNER"] = "e51_days203_big,auto4"; urllib.request.urlretrieve("https://gist.githubusercontent.com/PAMF2/200f8d55563ec9cc1f42900ed65ce55f/raw/ar_runner_b5.py", "ar_runner_b5.py")
+%run ar_runner_b5.py

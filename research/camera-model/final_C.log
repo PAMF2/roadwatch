@@ -1,0 +1,175 @@
+
+== product events 1341 | closed 1171 | camera within 2 km 301 | scored 301
+train | all cameras
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)   210         35                0.167            62               0.295
+confirmer score in the top 50% of calm twins   148         23                0.155            44               0.297
+confirmer score in the top 20% of calm twins    43         12                0.279            20               0.465
+confirmer score in the top 10% of calm twins    18          7                0.389            10               0.556
+ confirmer score in the top 5% of calm twins     7          4                0.571             5               0.714
+ confirmer score in the top 2% of calm twins     4          3                0.750             3               0.750
+train | all cameras | tier month
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)    27          9                0.333            14               0.519
+confirmer score in the top 50% of calm twins    23          6                0.261            10               0.435
+confirmer score in the top 20% of calm twins    11          4                0.364             6               0.545
+confirmer score in the top 10% of calm twins     8          3                0.375             4               0.500
+ confirmer score in the top 5% of calm twins     4          3                0.750             3               0.750
+ confirmer score in the top 2% of calm twins     3          2                0.667             2               0.667
+train | all cameras | tier week
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)    32          9                0.281            12               0.375
+confirmer score in the top 50% of calm twins    24          6                0.250             9               0.375
+confirmer score in the top 20% of calm twins    10          3                0.300             5               0.500
+confirmer score in the top 10% of calm twins     5          3                0.600             3               0.600
+ confirmer score in the top 5% of calm twins     1          0                0.000             0               0.000
+ confirmer score in the top 2% of calm twins     0          0                  NaN             0                 NaN
+train | all cameras | tier day
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)   151         17                0.113            36               0.238
+confirmer score in the top 50% of calm twins   101         11                0.109            25               0.248
+confirmer score in the top 20% of calm twins    22          5                0.227             9               0.409
+confirmer score in the top 10% of calm twins     5          1                0.200             3               0.600
+ confirmer score in the top 5% of calm twins     2          1                0.500             2               1.000
+ confirmer score in the top 2% of calm twins     1          1                1.000             1               1.000
+train | held-out cameras
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)    68         18                0.265            26               0.382
+confirmer score in the top 50% of calm twins    40          9                0.225            15               0.375
+confirmer score in the top 20% of calm twins    15          6                0.400             9               0.600
+confirmer score in the top 10% of calm twins    10          6                0.600             7               0.700
+ confirmer score in the top 5% of calm twins     5          4                0.800             5               1.000
+ confirmer score in the top 2% of calm twins     3          3                1.000             3               1.000
+train | seen cameras
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)   142         17                0.120            36               0.254
+confirmer score in the top 50% of calm twins   108         14                0.130            29               0.269
+confirmer score in the top 20% of calm twins    28          6                0.214            11               0.393
+confirmer score in the top 10% of calm twins     8          1                0.125             3               0.375
+ confirmer score in the top 5% of calm twins     2          0                0.000             0               0.000
+ confirmer score in the top 2% of calm twins     1          0                0.000             0               0.000
+test | all cameras
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)    61         18                0.295            23               0.377
+confirmer score in the top 50% of calm twins    54         14                0.259            19               0.352
+confirmer score in the top 20% of calm twins    31         12                0.387            14               0.452
+confirmer score in the top 10% of calm twins    20          9                0.450            10               0.500
+ confirmer score in the top 5% of calm twins     8          4                0.500             4               0.500
+ confirmer score in the top 2% of calm twins     5          3                0.600             3               0.600
+test | all cameras | tier month
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)     6          3                0.500             4               0.667
+confirmer score in the top 50% of calm twins     5          2                0.400             3               0.600
+confirmer score in the top 20% of calm twins     5          2                0.400             3               0.600
+confirmer score in the top 10% of calm twins     3          2                0.667             2               0.667
+ confirmer score in the top 5% of calm twins     0          0                  NaN             0                 NaN
+ confirmer score in the top 2% of calm twins     0          0                  NaN             0                 NaN
+test | all cameras | tier week
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)     9          4                0.444             6               0.667
+confirmer score in the top 50% of calm twins     8          3                0.375             5               0.625
+confirmer score in the top 20% of calm twins     5          3                0.600             4               0.800
+confirmer score in the top 10% of calm twins     5          3                0.600             4               0.800
+ confirmer score in the top 5% of calm twins     3          2                0.667             2               0.667
+ confirmer score in the top 2% of calm twins     3          2                0.667             2               0.667
+test | all cameras | tier day
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)    46         11                0.239            13               0.283
+confirmer score in the top 50% of calm twins    41          9                0.220            11               0.268
+confirmer score in the top 20% of calm twins    21          7                0.333             7               0.333
+confirmer score in the top 10% of calm twins    12          4                0.333             4               0.333
+ confirmer score in the top 5% of calm twins     5          2                0.400             2               0.400
+ confirmer score in the top 2% of calm twins     2          1                0.500             1               0.500
+test | held-out cameras
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)    20          7                0.350             8               0.400
+confirmer score in the top 50% of calm twins    19          7                0.368             8               0.421
+confirmer score in the top 20% of calm twins     9          6                0.667             6               0.667
+confirmer score in the top 10% of calm twins     8          5                0.625             5               0.625
+ confirmer score in the top 5% of calm twins     4          3                0.750             3               0.750
+ confirmer score in the top 2% of calm twins     2          2                1.000             2               1.000
+test | seen cameras
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)    41         11                0.268            15               0.366
+confirmer score in the top 50% of calm twins    35          7                0.200            11               0.314
+confirmer score in the top 20% of calm twins    22          6                0.273             8               0.364
+confirmer score in the top 10% of calm twins    12          4                0.333             5               0.417
+ confirmer score in the top 5% of calm twins     4          1                0.250             1               0.250
+ confirmer score in the top 2% of calm twins     3          1                0.333             1               0.333
+auc train {"n": 210, "collision": [0.5325714285714286, 0.39862495633880135, 0.6900609080841636], "incident": [0.567131647776809, 0.4706936278037742, 0.6780294898999869], "collision_by_stage_A_congested": 0.593469387755102, "incident_by_stage_A_congested": 0.5978639930252834}
+auc test {"n": 61, "collision": [0.5981912144702842, 0.36857954545454547, 0.7534483512940959], "incident": [0.5846681922196796, 0.4049616878163789, 0.72225790513834], "collision_by_stage_A_congested": 0.6750645994832042, "incident_by_stage_A_congested": 0.601258581235698}
+
+== research events 385 | closed 385 | camera within 2 km 104 | scored 104
+train | all cameras
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)   104         24                0.231            36               0.346
+confirmer score in the top 50% of calm twins    80         16                0.200            27               0.338
+confirmer score in the top 20% of calm twins    26          6                0.231            11               0.423
+confirmer score in the top 10% of calm twins     8          3                0.375             4               0.500
+ confirmer score in the top 5% of calm twins     3          2                0.667             2               0.667
+ confirmer score in the top 2% of calm twins     0          0                  NaN             0                 NaN
+train | all cameras | tier month
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)    16          5                0.312             9               0.562
+confirmer score in the top 50% of calm twins    14          4                0.286             8               0.571
+confirmer score in the top 20% of calm twins     2          0                0.000             1               0.500
+confirmer score in the top 10% of calm twins     1          0                0.000             0               0.000
+ confirmer score in the top 5% of calm twins     0          0                  NaN             0                 NaN
+ confirmer score in the top 2% of calm twins     0          0                  NaN             0                 NaN
+train | all cameras | tier week
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)    18          7                0.389             8               0.444
+confirmer score in the top 50% of calm twins    13          4                0.308             5               0.385
+confirmer score in the top 20% of calm twins     8          3                0.375             4               0.500
+confirmer score in the top 10% of calm twins     3          2                0.667             2               0.667
+ confirmer score in the top 5% of calm twins     2          2                1.000             2               1.000
+ confirmer score in the top 2% of calm twins     0          0                  NaN             0                 NaN
+train | all cameras | tier day
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)    70         12                0.171            19               0.271
+confirmer score in the top 50% of calm twins    53          8                0.151            14               0.264
+confirmer score in the top 20% of calm twins    16          3                0.188             6               0.375
+confirmer score in the top 10% of calm twins     4          1                0.250             2               0.500
+ confirmer score in the top 5% of calm twins     1          0                0.000             0               0.000
+ confirmer score in the top 2% of calm twins     0          0                  NaN             0                 NaN
+train | held-out cameras
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)    35         11                0.314            14               0.400
+confirmer score in the top 50% of calm twins    22          6                0.273             9               0.409
+confirmer score in the top 20% of calm twins    10          3                0.300             5               0.500
+confirmer score in the top 10% of calm twins     3          2                0.667             2               0.667
+ confirmer score in the top 5% of calm twins     2          2                1.000             2               1.000
+ confirmer score in the top 2% of calm twins     0          0                  NaN             0                 NaN
+train | seen cameras
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)    69         13                0.188            22               0.319
+confirmer score in the top 50% of calm twins    58         10                0.172            18               0.310
+confirmer score in the top 20% of calm twins    16          3                0.188             6               0.375
+confirmer score in the top 10% of calm twins     5          1                0.200             2               0.400
+ confirmer score in the top 5% of calm twins     1          0                0.000             0               0.000
+ confirmer score in the top 2% of calm twins     0          0                  NaN             0                 NaN
+test | all cameras
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)     0          0                  NaN             0                 NaN
+confirmer score in the top 50% of calm twins     0          0                  NaN             0                 NaN
+confirmer score in the top 20% of calm twins     0          0                  NaN             0                 NaN
+confirmer score in the top 10% of calm twins     0          0                  NaN             0                 NaN
+ confirmer score in the top 5% of calm twins     0          0                  NaN             0                 NaN
+ confirmer score in the top 2% of calm twins     0          0                  NaN             0                 NaN
+test | held-out cameras
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)     0          0                  NaN             0                 NaN
+confirmer score in the top 50% of calm twins     0          0                  NaN             0                 NaN
+confirmer score in the top 20% of calm twins     0          0                  NaN             0                 NaN
+confirmer score in the top 10% of calm twins     0          0                  NaN             0                 NaN
+ confirmer score in the top 5% of calm twins     0          0                  NaN             0                 NaN
+ confirmer score in the top 2% of calm twins     0          0                  NaN             0                 NaN
+test | seen cameras
+                                 camera_rule  kept  collision  precision_collision  any_incident  precision_incident
+       alarm alone (camera in reach, scored)     0          0                  NaN             0                 NaN
+confirmer score in the top 50% of calm twins     0          0                  NaN             0                 NaN
+confirmer score in the top 20% of calm twins     0          0                  NaN             0                 NaN
+confirmer score in the top 10% of calm twins     0          0                  NaN             0                 NaN
+ confirmer score in the top 5% of calm twins     0          0                  NaN             0                 NaN
+ confirmer score in the top 2% of calm twins     0          0                  NaN             0                 NaN
+auc train {"n": 104, "collision": [0.4505208333333333, 0.2770175994650758, 0.6172166375291376], "incident": [0.5138888888888888, 0.3758200550101959, 0.6676417901347478], "collision_by_stage_A_congested": 0.5328125, "incident_by_stage_A_congested": 0.548202614379085}

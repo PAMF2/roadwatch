@@ -1,0 +1,18 @@
+aug 0 step 0 of 8928 5 s
+aug 0 step 1440 of 8928 262 s
+aug 0 step 2880 of 8928 531 s
+aug 0 step 4320 of 8928 900 s
+aug 0 step 5760 of 8928 1218 s
+aug 0 step 7200 of 8928 1639 s
+Traceback (most recent call last):
+  File "02_stage1_scores.py", line 156, in <module>
+    score(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]))
+  File "02_stage1_scores.py", line 92, in score
+    X = xtc.features(V, O, Q, (PV, PO, PQ), nb, s.dist_up.values, s.dist_dn.values, tod, dow, (ti, si))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "xtc.py", line 261, in features
+    add((ou0 - od0) / (ou0 + 0.01)); add((o[0] - od0) / (o[0] + 0.01)); add((ou0 - o[0]) / (ou0 + 0.01))
+        ~~~~~~~~~~~~^~~~~~~~~~~~~~
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 1.18 MiB for an array with shape (36, 8601) and data type float32
+aug 0 step 8640 of 8928 250 s
+done aug 0 294 s

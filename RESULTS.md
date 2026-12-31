@@ -3,6 +3,8 @@
 Every table below is copied from the results file named above it (file and section). Nothing is re-typed or rounded.
 Section headings are the originals; only their level changed. Study folders are under `research/`.
 The short version, the limits and the list of what did not help are in `README.md`.
+Sections 11 to 16 were added on 2026-12-31. Where only some rows of a long table are shown, the line under the
+heading says so; the whole table is in the file named there.
 
 Words used in all studies:
 
@@ -449,7 +451,7 @@ Precision against recall, GB, plain threshold (k = 1, no confirmation), December
 
 ## 6. GPU round on the dispatch log, July 2024 (`research/2024-dispatch-log/gpu-round`)
 
-Same data and split as study 5, run on a rented GPU session: an XGBoost booster, a corridor network (9 stations x 90 minutes) and a stack of both (0.25 network + 0.75 booster, chosen on November). July 2024 opened once. No written report by the study exists yet; these are the printed tables of the run. Checked by: nobody else; the three headline rows were compared by hand with `results_sealed.json` when this file was written.
+Same data and split as study 5, run on a rented GPU session: an XGBoost booster, a corridor network (9 stations x 90 minutes) and a stack of both (0.25 network + 0.75 booster, chosen on November). July 2024 opened once. These are the printed tables of the run; the study's own account, written later with the same numbers, is `research/2024-dispatch-log/gpu_notes.md`. Checked by: nobody else; the three headline rows were compared by hand with `results_sealed.json` when this file was written. A second network with its own sealed month (May 2024) is section 13.
 
 
 Source: `research/2024-dispatch-log/gpu-round/colab_log_2026-12-30.txt` (printed by `xt_gpu.py`; the same numbers are in `validation.json` and `results_sealed.json`). Lines of the `queue10` tier are removed: that tier is void (a pairing bug in the code).
@@ -755,3 +757,528 @@ Source: `research/camera-blind-check/results.md`, section "Group B (not alarms)"
 
 Even with a collision logged within 500 m of the camera, the stills looked normal in 15 of 20 cases by day.
 By night the camera calls are the same for collisions and twins.
+
+
+## 11. The default model since 2026-12-31, and the research booster on 2026 data (`research/model-integration`)
+
+Three refits of the product's model type and two boosters of the autoresearch study (section 12) were scored on 1-14 December 2026 against the model that shipped until then (called CUR in the tables; `--model r2`). The plan, with the rule for changing the default, was written before any of them was scored (`plan.md`). REFIT (30 November days instead of 21, 600 trees of 63 leaves instead of 200 of 31) met the rule and is the default. **This is not a sealed test**: the same 14 days were the sealed test of CUR, so several models had been scored on them before; one fit, one random seed. Each candidate is held to CUR's own false-alarm rates. Truth: crash reports (CCRS). Checked by: the study's own scripts only; no audit.
+
+#### Nine districts, 1,980 collisions: each candidate at the previous default's false-alarm rates
+
+Source: `research/model-integration/measure.md`, section "All nine districts (primary): 1980 collisions in range", part "At the current model's own false-alarm rates (candidate may not exceed them)".
+
+| model | daily level | weekly level | monthly level | mean of the three differences |
+|---|---|---|---|---|
+| CUR, frozen thresholds | 36.0% (33.7 to 38.1) at 1.038/day | 29.3% (27.7 to 31.0) at 0.189/day | 19.6% (17.9 to 21.3) at 0.045/day | |
+| XT | 31.6% at 1.038/day; difference -4.4 (-6.0 to -2.7) | 29.1% at 0.189/day; difference -0.2 (-1.3 to +0.9) | 19.2% at 0.045/day; difference -0.4 (-2.3 to +1.4) | -1.65 (-2.58 to -0.72) |
+| XT40 | 28.3% at 1.038/day; difference -7.6 (-9.9 to -5.2) | 27.6% at 0.189/day; difference -1.8 (-3.2 to -0.3) | 17.5% at 0.045/day; difference -2.1 (-4.4 to +0.0) | -3.84 (-4.84 to -2.77) |
+| REFIT | 36.8% at 1.038/day; difference +0.9 (-1.1 to +2.8) | 30.2% at 0.189/day; difference +0.9 (+0.1 to +1.6) | 21.1% at 0.045/day; difference +1.5 (+0.5 to +2.6) | +1.08 (+0.53 to +1.72) |
+| REFIT_DAYS | 35.3% at 1.038/day; difference -0.7 (-2.1 to +0.8) | 29.9% at 0.189/day; difference +0.6 (-0.3 to +1.5) | 19.7% at 0.045/day; difference +0.1 (-0.8 to +0.9) | -0.00 (-0.69 to +0.72) |
+| BIG21 | 35.2% at 1.038/day; difference -0.8 (-2.7 to +1.1) | 28.9% at 0.189/day; difference -0.5 (-1.4 to +0.4) | 21.0% at 0.045/day; difference +1.4 (+0.2 to +2.6) | +0.07 (-0.92 to +0.97) |
+
+XT = the research booster (203 days of XTraffic 2024, `--model xt203`); XT40 = the 40-day booster of the same study; REFIT_DAYS = 30 days at the old size; BIG21 = the old 21 days at the larger size.
+
+#### Nine districts: between candidates
+
+Source: `research/model-integration/measure.md`, section "All nine districts (primary): 1980 collisions in range", part "Between candidates, both at the current model's false-alarm rates (difference in points, day-bootstrap interval)".
+
+| pair | day | week | month | mean of the three |
+|---|---|---|---|---|
+| XT minus XT40 | +3.2 (+1.3 to +5.3) | +1.6 (+0.6 to +2.6) | +1.8 (+0.9 to +2.6) | +2.2 (+1.6 to +2.9) |
+| REFIT minus REFIT_DAYS | +1.5 (+0.1 to +3.0) | +0.3 (-0.4 to +1.0) | +1.4 (+0.8 to +2.0) | +1.1 (+0.5 to +1.6) |
+| REFIT minus BIG21 | +1.6 (+0.3 to +3.2) | +1.3 (+0.6 to +2.1) | +0.1 (-0.4 to +0.7) | +1.0 (+0.4 to +1.8) |
+| XT minus REFIT | -5.3 (-6.8 to -3.5) | -1.1 (-2.2 to +0.0) | -1.9 (-3.3 to -0.5) | -2.7 (-3.5 to -1.9) |
+
+#### Six districts of the previous default's own test, 839 collisions
+
+Source: `research/model-integration/measure.md`, section "Six districts of the product's own test (3, 5, 6, 8, 10, 11): 839 collisions in range", part "At the current model's own false-alarm rates (candidate may not exceed them)".
+
+| model | daily level | weekly level | monthly level | mean of the three differences |
+|---|---|---|---|---|
+| CUR, frozen thresholds | 33.6% (30.3 to 36.6) at 0.721/day | 26.3% (23.8 to 28.9) at 0.126/day | 17.5% (14.8 to 20.1) at 0.030/day | |
+| XT | 29.6% at 0.721/day; difference -4.1 (-6.0 to -2.1) | 28.4% at 0.126/day; difference +2.0 (-0.2 to +4.2) | 18.1% at 0.030/day; difference +0.6 (-1.9 to +3.0) | -0.48 (-2.22 to +1.14) |
+| XT40 | 26.3% at 0.721/day; difference -7.3 (-9.7 to -5.0) | 25.5% at 0.126/day; difference -0.8 (-3.4 to +1.9) | 17.2% at 0.030/day; difference -0.4 (-3.2 to +2.3) | -2.82 (-4.38 to -1.20) |
+| REFIT | 35.6% at 0.721/day; difference +2.0 (+0.4 to +3.7) | 28.4% at 0.126/day; difference +2.0 (+1.0 to +3.4) | 19.9% at 0.030/day; difference +2.4 (+1.4 to +3.7) | +2.15 (+1.31 to +3.04) |
+| REFIT_DAYS | 33.5% at 0.721/day; difference -0.1 (-1.6 to +1.5) | 27.2% at 0.126/day; difference +0.8 (-0.2 to +2.0) | 17.9% at 0.030/day; difference +0.4 (-0.3 to +1.1) | +0.36 (-0.31 to +1.17) |
+| BIG21 | 33.7% at 0.721/day; difference +0.1 (-1.9 to +2.1) | 26.9% at 0.126/day; difference +0.6 (-0.4 to +1.7) | 19.8% at 0.030/day; difference +2.3 (+0.9 to +3.8) | +0.99 (+0.12 to +2.02) |
+
+#### Nine districts: thresholds as shipped, and with the budget tracker
+
+Source: `research/model-integration/measure.md`, section "All nine districts (primary): 1980 collisions in range", part "Thresholds as shipped, and with the budget tracker (7 days before, the current model's flagged shares)".
+
+| model, thresholds | day: found, false alarms per station per day (allowed 1.000) | week (0.143) | month (0.033) |
+|---|---|---|---|
+| CUR, fixed (manifest) | 36.0%, 1.038 (0.827 to 1.270) | 29.3%, 0.189 (0.144 to 0.248) | 19.6%, 0.045 (0.036 to 0.056) |
+| CUR, budget tracker | 36.8%, 0.948 (0.713 to 1.218) | 28.6%, 0.185 (0.126 to 0.273) | 18.8%, 0.045 (0.032 to 0.063) |
+| XT, fixed (freeze.json, set on November 2024) | 35.6%, 0.622 (0.488 to 0.760) | 27.6%, 0.149 (0.119 to 0.184) | 17.3%, 0.038 (0.031 to 0.045) |
+| XT, budget tracker | 34.9%, 0.732 (0.559 to 0.923) | 27.2%, 0.158 (0.113 to 0.224) | 17.4%, 0.040 (0.030 to 0.055) |
+| XT40, fixed (freeze.json, set on November 2024) | 34.5%, 0.560 (0.428 to 0.688) | 25.5%, 0.153 (0.118 to 0.191) | 16.2%, 0.036 (0.028 to 0.043) |
+| XT40, budget tracker | 34.7%, 0.745 (0.560 to 0.930) | 25.9%, 0.168 (0.118 to 0.239) | 17.0%, 0.042 (0.031 to 0.059) |
+
+#### Nine districts: strictest thresholds, score only
+
+Source: `research/model-integration/measure.md`, section "All nine districts (primary): 1980 collisions in range", part "Strictest thresholds, score only (alarms, not merged events; an alarm counts when it finds a reported crash within 800 m; interval of that share: Wilson, alarms taken as independent)".
+
+| model, threshold | alarms in 14 days | alarms that found a crash | collisions found | false alarms per station per day |
+|---|---|---|---|---|
+| CUR, score at least 3.78 (its confirmed tier without the extra rules) | 344 | 102 (29.7%, 25.1 to 34.7) | 88 of 1980 (4.4%) | 0.0023 |
+| XT, score at least 5.84 (about 5 events a day on November 2024) | 61 | 35 (57.4%, 44.9 to 69.0) | 35 of 1980 (1.8%) | 0.0001 |
+| CUR at the threshold with as many alarms (4.49) | 61 | 28 (45.9%, 34.0 to 58.3) | 26 of 1980 (1.3%) | 0.0002 |
+| XT, score at least 5.08 (about 20 events a day on November 2024) | 289 | 110 (38.1%, 32.7 to 43.8) | 82 of 1980 (4.1%) | 0.0015 |
+| CUR at the threshold with as many alarms (3.89) | 289 | 93 (32.2%, 27.1 to 37.8) | 82 of 1980 (4.1%) | 0.0019 |
+| XT40, score at least 5.38 (about 5 events a day on November 2024) | 54 | 29 (53.7%, 40.6 to 66.3) | 28 of 1980 (1.4%) | 0.0001 |
+| CUR at the threshold with as many alarms (4.53) | 54 | 27 (50.0%, 37.1 to 62.9) | 25 of 1980 (1.3%) | 0.0002 |
+| XT40, score at least 4.67 (about 20 events a day on November 2024) | 236 | 93 (39.4%, 33.4 to 45.8) | 73 of 1980 (3.7%) | 0.0011 |
+| CUR at the threshold with as many alarms (3.97) | 236 | 83 (35.2%, 29.4 to 41.5) | 72 of 1980 (3.6%) | 0.0014 |
+
+#### The default model at the thresholds it ships with
+
+Source: `research/model-integration/handover.md`, the table under the line that starts "The new default at the thresholds it ships with".
+
+| set | daily | weekly | monthly |
+|---|---|---|---|
+| six districts | 35.9% (32.5 to 39.4) at 0.726 false alarms per station per day | 28.5% (25.1 to 31.8) at 0.118 | 19.4% (16.5 to 22.5) at 0.029 |
+| nine districts | 36.7% (34.4 to 39.0) at 1.053 | 30.2% (28.0 to 32.4) at 0.180 | 20.8% (18.8 to 22.7) at 0.043 |
+
+These thresholds were placed without crash labels (same share of flagged steps on those days as the previous default's thresholds), but on the scores of the very days the table is read on. A clean test needs crash reports for days after 14 December; none was scored. Its strictest tier: 24 of 57 events had a recorded collision within 800 m on six districts (42%, interval 28 to 56%), 61 of 153 on nine (40%, 32 to 48%) (`research/model-integration/handover.md`, "The measurement").
+
+
+## 12. Autoresearch loop on the dispatch log, sealed February 2024 (`research/autoresearch-loop`)
+
+49 experiments in 4 batches on a rented GPU, each under a 6-minute budget, all scored by one fixed function, proposed by a bandit over idea families and by the owner's list. Data: XTraffic 2024 (CC BY-NC 4.0). Search slice 1-15 November 2024 (thresholds chosen there, so its numbers are optimistic), confirmation slice 16-30 November, February 2024 opened once after three models were frozen. M = mean of the shares found at the three levels; Meq = the same mean when the experiment may not exceed the false-alarm rates of the bar (the booster on 40 days). Checked by: the study's own scripts only; one seed everywhere; no audit.
+
+#### Sealed month: February 2024 (opened once, after the freeze below)
+
+Source: `research/autoresearch-loop/results.md`, section "Sealed month: February 2024 (opened once, after the freeze below)".
+
+Freeze written 2026-12-31 03:32:50 (thresholds of each model from the search slice; `inbox/final.txt`).
+
+| model | collisions in range | M | day / week / month (interval by day) | no skill a2 | skill | false alarms per sensor per day obtained | dM against the bar (interval) | P5 any / collision (events per day) | P20 any / collision (events per day) |
+|---|---|---|---|---|---|---|---|---|---|
+| e01_bar | 10161 | 22.14 | 31.40 (29.4-33.2) / 21.71 (20.1-23.2) / 13.31 (11.8-14.8) | 10.60 / 3.32 / 0.92 | 17.20 | 0.506 / 0.129 / 0.028 | - | 76.5 / 63.6 (4.5) | 68.1 / 55.0 (19.0) |
+| e51_days203_big | 10161 | 23.77 | 33.39 (31.7-34.8) / 23.42 (21.9-24.8) / 14.51 (12.9-16.1) | 11.47 / 3.29 / 0.96 | 18.53 | 0.586 / 0.123 / 0.027 | +1.63 (+1.16 to +2.15) | 77.4 / 73.4 (4.3) | 69.5 / 55.9 (19.7) |
+| e43_stack_203d | 10161 | 21.63 | 34.08 (31.9-35.9) / 18.94 (17.0-20.7) / 11.85 (10.4-13.3) | 15.32 / 2.94 / 0.85 | 15.25 | 0.902 / 0.140 / 0.036 | -0.52 (-0.87 to -0.18) | 69.0 / 60.9 (6.0) | 64.5 / 52.6 (20.5) |
+
+`e01_bar` = booster on 40 days; `e51_days203_big` = booster on 203 days with 900 rounds and 127 leaves; `e43_stack_203d` = a booster stacked with the 13-station corridor network. The rule fixed in advance had named the stack the winner on confirmed M; on the sealed month it is below the bar.
+
+#### Confirmation slice (16-30 Nov 2024, 4,844 collisions; thresholds frozen on the search slice; used once per batch)
+
+Source: `research/autoresearch-loop/results.md`, section "Confirmation slice (16-30 Nov 2024, 4,844 collisions; thresholds frozen on the search slice; used once per batch)".
+
+| batch file | experiment | M | day / week / month | dM against the bar (interval) | skill | P5 (events) | P20 (events) |
+|---|---|---|---|---|---|---|---|
+| batch_1.txt | e01_bar | 21.46 | 29.89 / 21.49 / 12.99 | - | 16.77 | 82.0 (61) | 76.3 (253) |
+| batch_1.txt | e12_days203 | 22.38 | 31.73 / 22.19 / 13.21 | +0.92 (+0.32 to +1.54) | 17.01 | 87.7 (73) | 77.8 (248) |
+| batch_3.txt | e01_bar | 21.46 | 29.89 / 21.49 / 12.99 | - | 16.77 | 82.0 (61) | 76.3 (253) |
+| batch_3.txt | e51_days203_big | 22.74 | 31.96 / 22.30 / 13.96 | +1.28 (+0.66 to +1.94) | 17.93 | 88.1 (67) | 80.1 (246) |
+| batch_3.txt | e54_days203_history | 22.25 | 31.83 / 21.88 / 13.03 | +0.79 (+0.26 to +1.29) | 17.04 | 87.3 (63) | 76.0 (250) |
+| batch_4.txt | e01_bar | 21.46 | 29.89 / 21.49 / 12.99 | - | 16.77 | 82.0 (61) | 76.3 (253) |
+| batch_4.txt | e42_cnn13_203d | 24.24 | 39.86 / 19.90 / 12.94 | +2.78 (+2.26 to +3.23) | 18.18 | 77.8 (63) | 74.6 (236) |
+| batch_4.txt | e43_stack_203d | 24.99 | 39.62 / 21.86 / 13.48 | +3.53 (+2.85 to +4.14) | 18.38 | 80.0 (85) | 74.3 (288) |
+
+#### Search slice, batch 4: the corridor network on 203 days (Meq = at the bar's false-alarm rates)
+
+Source: `research/autoresearch-loop/results.md`, section "Batch 4", rows chosen by first column; the other rows are in the file.
+
+| experiment | family | status | s | M | day / week / month | dM (interval) | a2 | skill | P5 / P20 any | P5 / P20 collision | Meq | PF2 | PF5 (events per day) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| e01_bar | control | ok | 30 | 25.01 | 34.75 / 25.02 / 15.25 | - | 7.17 | 17.84 | 81.3 / 71.7 | 73.3 / 57.3 | 25.01 | 77.4 | 71.0 (26.2) |
+| e42_cnn13_203d | seed network | ok | 251 | 28.49 | 46.01 / 24.47 / 14.99 | +3.48 (+2.64 to +4.30) | 9.55 | 18.94 | 74.7 / 70.0 | 65.3 / 56.7 | 26.78 | 71.4 | 67.6 (27.8) |
+| e43_stack_203d | seed network | ok | 202 | 28.30 | 44.19 / 25.21 / 15.50 | +3.29 (+2.59 to +4.00) | 10.04 | 18.26 | 82.7 / 67.0 | 68.0 / 55.3 | 26.26 | 71.0 | 69.8 (25.8) |
+| e45_verifier_net203 | verifier | ok | 225 | 27.16 | 43.51 / 23.56 / 14.40 | +2.15 (+1.20 to +3.09) | 8.34 | 18.81 | 80.0 / 74.3 | 70.7 / 59.3 | 25.30 | 80.3 | 71.4 (25.7) |
+| e43_stack_203d | network_alone | 27.01 | 42.77 / 23.90 / 14.36 | +2.00 | 80.0 / 67.3 | 25.52 | 64.8 |
+| e43_stack_203d | booster_alone | 25.01 | 34.75 / 25.02 / 15.25 | +0.00 | 81.3 / 71.7 | 25.01 | 71.0 |
+| e45_verifier_net203 | head_collision_window | 28.46 | 43.53 / 25.19 / 16.67 | +3.46 | 72.0 / 72.7 | 26.43 | 71.3 |
+| e45_verifier_net203 | first_stage_plain | 28.27 | 46.27 / 23.77 / 14.76 | +3.26 | 80.0 / 66.0 | 26.63 | 66.5 |
+
+#### Search slice, batch 3: more days, a larger booster, the network on 40 days
+
+Source: `research/autoresearch-loop/results.md`, section "Batch 3", rows chosen by first column; the other rows are in the file.
+
+| experiment | family | status | s | M | day / week / month | dM (interval) | a2 | skill | P5 / P20 any | P5 / P20 collision | Meq | PF2 | PF5 (events per day) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| e01_bar | control | ok | 29 | 25.01 | 34.75 / 25.02 / 15.25 | - | 7.17 | 17.84 | 81.3 / 71.7 | 73.3 / 57.3 | 25.01 | 77.4 | 71.0 (26.2) |
+| e12_days203 | data size | ok | 81 | 25.66 | 35.43 / 25.98 / 15.56 | +0.65 (+0.01 to +1.25) | 7.38 | 18.28 | 78.7 / 73.0 | 72.0 / 59.7 | 25.24 | 78.7 | 71.1 (25.8) |
+| e51_days203_big | data size | ok | 173 | 26.09 | 35.71 / 26.40 / 16.16 | +1.08 (+0.39 to +1.74) | 7.22 | 18.87 | 81.3 / 74.7 | 72.0 / 58.7 | 26.07 | 82.1 | 74.0 (24.6) |
+| e44_verifier_booster | verifier | ok | 53 | 24.98 | 35.07 / 25.04 / 14.82 | -0.03 (-0.56 to +0.54) | 7.38 | 17.60 | 86.7 / 71.7 | 69.3 / 56.7 | 24.89 | 78.5 | 70.2 (26.1) |
+| e35_hov_ramps | new measurement | ok | 35 | 24.77 | 34.29 / 24.79 / 15.25 | -0.23 (-0.76 to +0.28) | 7.62 | 17.15 | 78.7 / 70.3 | 62.7 / 56.3 | 24.90 | 74.3 | 67.3 (27.9) |
+| e41_cnn13_40d | seed network | ok | 241 | 26.58 | 42.73 / 23.71 / 13.32 | +1.58 (+0.64 to +2.37) | 9.60 | 16.98 | 72.0 / 65.3 | 58.7 / 50.7 | 24.63 | 69.8 | 60.0 (33.3) |
+| e44_verifier_booster | head_collision_window | 25.42 | 35.07 / 25.42 / 15.75 | +0.41 | 80.0 / 73.3 | 25.47 | 72.5 |
+| e44_verifier_booster | first_stage_plain | 24.77 | 35.07 / 23.96 / 15.27 | -0.24 | 76.0 / 70.3 | 24.78 | 68.1 |
+
+#### What did not move anything (M against the bar, noise floor 0.30; details in `journal.md`)
+
+Source: `research/autoresearch-loop/results.md`, section "What did not move anything (M against the bar, noise floor 0.30; details in `journal.md`)".
+
+- New measurements in the 5-minute base: HOV-lane and ramp detectors -0.23.
+- Labels: impact-based -1.07; other incident types as positives -0.23; duration weights -0.54; footprint
+  (queue upstream) -3.57; self-training -0.93; synthetic positives by physics injection -1.76, by conditional
+  GAN -0.20.
+- Representation: JEPA latent surprise +0.01 (alone M 4.35; the value-forecast control alone 16.45), frozen
+  embedding -0.23, fine-tuning +0.1 over training from scratch; counterfactual forecast error -0.14;
+  GANomaly-like score -0.25.
+- Decision layers: fire / wait / dismiss by fitted Q iteration -3.1 against the same model with a threshold;
+  per-state thresholds +0.21; verifier on the booster's candidates 0.0 on M.
+- Sampling and loss: bandit sampler of negatives -0.37 (all 11 strata have negative reward); 4 x negatives +0.08.
+- Inputs: longer history +0.28; location prior +0.02; vehicle conservation -0.71 (implementation suspect).
+- Graph attention with cross-carriageway edges: 17.92 against 20.41 for the same network on the corridor.
+
+
+### The 30-second per-lane check (`research/autoresearch-loop/ls30_*`)
+
+Before the loop: does the raw 30-second per-lane feed of PeMS show collisions that 5-minute data hides? Districts 12 and 8, 15 and 12 midweek days of November 2026, crash reports as truth, placebo windows = the same stations and clock on other days. The rule fixed in advance asked for 8 points more collisions visible; it was not met.
+
+#### District 12, 297 collisions: share visible when the threshold lets through 16% / 5% / 1% of placebo windows
+
+Source: `research/autoresearch-loop/ls30_ceiling_d12.md`, the table under the line that starts "Share of collisions visible when the threshold".
+
+| statistic | data | AUC | visible at 16% | at 5% | at 1% |
+|---|---|---|---|---|---|
+| A2_speed_fall | 5 min station | 0.692 | 41.1% (36-47) | 15.2% (12-21) | 4.0% (2-8) |
+| B_occ_rise | 5 min station | 0.670 | 42.4% (36-47) | 16.5% (11-21) | 2.7% (1-5) |
+| C_flow_short | 5 min station | 0.669 | 45.8% (39-51) | 20.2% (16-26) | 1.0% (0-3) |
+| D_lane_spread5 | 5 min lanes | 0.582 | 26.9% (22-32) | 8.8% (6-13) | 1.7% (0-3) |
+| E_lane_share5 | 5 min lanes | 0.643 | 34.3% (30-40) | 13.8% (9-19) | 2.0% (1-4) |
+| F_blocked_lane30 | 30 s lanes | 0.598 | 30.3% (26-37) | 7.7% (5-10) | 1.7% (1-3) |
+| G_stopped30 | 30 s lanes | 0.548 | 18.2% (14-23) | 11.1% (7-15) | 1.3% (0-4) |
+| H_lane_spread30 | 30 s lanes | 0.596 | 30.0% (25-35) | 15.8% (12-21) | 3.4% (1-6) |
+| I1_flow_drop30 | 30 s lanes | 0.642 | 38.7% (34-44) | 21.9% (18-26) | 10.4% (5-14) |
+| I2_occ_jump30 | 30 s lanes | 0.657 | 38.4% (34-44) | 23.2% (18-28) | 5.1% (2-8) |
+| J_lane_chi30 | 30 s lanes | 0.653 | 40.4% (36-47) | 13.5% (10-18) | 2.4% (1-5) |
+| **combined: 5min_station** | logistic, out of fold | 0.710 | 47.1% (42-53) | 23.2% (18-28) | 8.8% (4-12) |
+| **combined: 5min_lanes** | logistic, out of fold | 0.716 | 48.8% (43-54) | 26.6% (21-32) | 9.4% (6-14) |
+| **combined: 30s** | logistic, out of fold | 0.694 | 43.4% (38-49) | 25.3% (20-30) | 11.1% (8-15) |
+| **combined: all** | logistic, out of fold | 0.730 | 48.1% (43-54) | 32.3% (27-38) | 11.4% (7-18) |
+
+Source: `research/autoresearch-loop/ls30_ceiling_d12.md`.
+
+Paired difference, all statistics minus the 5-minute ones (station + lanes), points (95% interval):
+
+- at 16% placebo: -0.7 (-4.4 to +4.0); against 5-minute station only: +1.0 (-3.4 to +5.4)
+- at 5% placebo: +5.7 (+1.7 to +10.1); against 5-minute station only: +9.1 (+4.0 to +13.8)
+- at 1% placebo: +2.0 (-1.3 to +7.7); against 5-minute station only: +2.7 (-1.0 to +8.8)
+
+Source: `research/autoresearch-loop/ls30_ceiling_d08.md` (district 8, 245 collisions).
+
+Paired difference, all statistics minus the 5-minute ones (station + lanes), points (95% interval):
+
+- at 16% placebo: +4.5 (-0.8 to +7.8); against 5-minute station only: +4.9 (-1.2 to +8.2)
+- at 5% placebo: +3.3 (-3.3 to +9.8); against 5-minute station only: +0.4 (-4.9 to +9.0)
+- at 1% placebo: +3.7 (-2.0 to +9.4); against 5-minute station only: +2.4 (-2.9 to +9.0)
+
+
+## 13. GPU round, third file: a changed corridor network, sealed May 2024 (`research/2024-dispatch-log/gpu-round/may-2024`)
+
+Same data as study 6. A larger corridor network (13 stations x 120 minutes, about six training months, three seeds) and its stack with the frozen booster of study 6; May 2024 opened once. **The daily row compares unequal false-alarm rates (0.959 against 0.722 per sensor per day), so its +9.3 points must not be quoted alone.** No report by the study exists; the tables were printed from the stored JSON by `table.py` when this file was written. Checked by: nobody.
+
+#### Three levels
+
+Source: `research/2024-dispatch-log/gpu-round/may-2024/results.md`, section "Three levels".
+
+| model | level | found % (interval by day) | false alarms per sensor per day | November: found %, false alarms | no skill % | minus booster, points (interval) |
+|---|---|---|---|---|---|---|
+| booster | day | 35.5 (33.8-37.0) | 0.722 | 32.7, 0.703 | 15.9 |  |
+| booster | week | 26.2 (24.7-27.7) | 0.147 | 23.9, 0.140 | 4.8 |  |
+| booster | month | 16.9 (15.5-18.1) | 0.032 | 14.8, 0.030 | 1.3 |  |
+| network | day | 44.9 (42.8-46.7) | 0.959 | 42.2, 0.949 | 19.2 | +9.3 (+7.9 to +10.8) |
+| network | week | 27.1 (25.8-28.5) | 0.146 | 24.0, 0.139 | 3.6 | +1.0 (-0.0 to +2.0) |
+| network | month | 17.8 (16.6-19.3) | 0.032 | 15.4, 0.031 | 1.1 | +1.0 (+0.1 to +1.9) |
+| stack | day | 42.9 (41.0-44.5) | 1.003 | 39.7, 0.966 | 21.0 | +7.4 (+6.2 to +8.4) |
+| stack | week | 27.4 (26.1-28.8) | 0.141 | 24.6, 0.132 | 4.0 | +1.2 (+0.5 to +2.0) |
+| stack | month | 18.3 (17.2-19.5) | 0.033 | 16.1, 0.031 | 1.2 | +1.5 (+0.9 to +2.1) |
+
+#### Read this before quoting the daily row
+
+Source: `research/2024-dispatch-log/gpu-round/may-2024/results.md`, section "Read this before quoting the daily row".
+
+- **The daily row is not a like-for-like comparison.** The network found 44.9% against the booster's 35.5%, but
+  it raised 0.959 false alarms per sensor per day against 0.722. Its November threshold already sat at 0.949
+  against 0.703, so this was fixed before May was opened: the rule that picks the daily threshold let the network
+  spend more of the daily allowance. The printed difference of +9.3 points is therefore partly bought with a
+  third more false alarms.
+- **At the weekly and monthly levels the rates are equal** (0.146 against 0.147, 0.032 against 0.032) and the
+  network alone is ahead by 1.0 point at each (intervals -0.0 to +2.0 and +0.1 to +1.9); the stack by 1.2 and
+  1.5 points (+0.5 to +2.0, +0.9 to +2.1).
+- **No equal-rate number with an interval was computed for the daily level of this run.** The only thing stored
+  is each model's curve of 24 points. Read off those curves at the booster's own rates (last block of
+  `table.py`; a straight line between two stored points, no interval, not checked by anyone):
+
+```
+  day level, 0.722 per sensor per day: booster 35.0%, network 41.0%, stack 41.3%
+  week level, 0.147 per sensor per day: booster 26.0%, network 27.2%, stack 27.4%
+  month level, 0.032 per sensor per day: booster 16.8%, network 17.7%, stack 18.1%
+
+```
+
+- **The comparison that was made under an equal-rate rule is in `../../../autoresearch-loop/results.md`**: the same
+  network design trained for 200 seconds on 203 days, scored on 1-15 November 2024 at the 40-day
+  booster's own false-alarm rates, found 39.3 / 25.8 / 15.3% against 34.8 / 25.0 / 15.3% (+4.5 / +0.7 / 0.0
+  points; +1.77 on the mean of the three). So the gain sits at the daily level.
+- **The stack built on that network then failed on a sealed month** (February 2024, same file): 0.52 points
+  below the 40-day booster on the mean of the three levels (interval -0.87 to -0.18), with 0.90 false alarms per
+  sensor per day against 0.51. That stack is not the one scored here (shorter training, one seed, weight 0.5),
+  but it is the only sealed test of this network family whose result was compared at the mean of the three
+  levels, and it is the reason no corridor network is in the product.
+
+#### Precision tiers on May (settings frozen on November)
+
+Source: `research/2024-dispatch-log/gpu-round/may-2024/results.md`, section "Precision tiers on May (settings frozen on November)".
+
+"reached on November: no" = the target was not reached there; the most precise setting seen was kept.
+`any` = any logged incident, `collision` = a collision, within 3 km on the same route from 30 minutes before to
+60 after the event.
+
+| model | tier | reached on November (precision there) | May events (per day) | May precision % (interval) | chance % | logged collisions matched % |
+|---|---|---|---|---|---|---|
+| booster | any_90 | no (81.9) | 190 (6.1) | 80.0 (75.1-85.1) | 16.4 | 1.60 |
+| booster | any_80 | yes (81.2) | 258 (8.3) | 78.3 (74.5-81.9) | 17.3 | 2.00 |
+| booster | collision_90 | no (74.4) | 190 (6.1) | 73.2 (67.7-78.5) | 8.8 | 1.60 |
+| network | any_90 | no (80.8) | 207 (6.7) | 76.8 (70.3-83.1) | 19.6 | 1.69 |
+| network | any_80 | yes (80.8) | 207 (6.7) | 76.8 (70.3-83.1) | 19.6 | 1.69 |
+| network | collision_90 | no (69.9) | 207 (6.7) | 67.1 (60.9-73.7) | 10.9 | 1.69 |
+| stack | any_90 | no (83.7) | 239 (7.7) | 82.4 (77.7-87.2) | 18.8 | 1.98 |
+| stack | any_80 | yes (83.7) | 239 (7.7) | 82.4 (77.7-87.2) | 18.8 | 1.98 |
+| stack | collision_90 | no (73.6) | 128 (4.1) | 78.9 (73.7-84.0) | 10.1 | 1.13 |
+
+90% was not reached on November by any model and was not measured on May by any model: the most precise tier is
+the stack's 82.4% (interval 77.7 to 87.2) at 7.7 events per day, matching 1.98% of the logged collisions.
+
+
+## 14. Second-stage verifier for precision, sealed August 2024 (`research/precision-verifier`)
+
+A second model looks only at the steps the first model already scores high ("candidate steps") and decides whether to fire. Data: XTraffic 2024 (CC BY-NC 4.0), 8 districts; trained on 22 September-31 October and July 2024, thresholds set on November 2024, August 2024 opened once. Truth: the highway patrol dispatch log. (a) = any logged incident on the route within 3 km from 30 minutes before to 60 after the event; (b) = a collision, same window; (c) = a collision within 800 m, event from 5 minutes before to 30 after its log; (d) = an incident up to 10 km downstream of the head of the queue, 120 minutes before to 60 after. "Coverable" = a measuring sensor of the route within 3 km. Chance = the same events against the log moved by whole weeks. **90% is not established: the strictest setting did not reach 90% on November (84.7%) and then measured 90.3% (84.4 to 95.6) on August.** Checked by: the study's own scripts only; one sealed month; no audit.
+
+#### August, sealed: targets under (a), verifier head (a)
+
+Source: `research/precision-verifier/results.md`, section "August, sealed: targets under (a), verifier head (a)".
+
+| target (set on November) | reached on November | November: (a) / (b) / (a or d); events | events per day, 8 districts | (a) any incident | chance (a) | (b) collision | chance (b) | (c) strict | (d) queue | (a) or (d) | chance (a or d) | collisions found: coverable / all logged | traffic-affecting found (coverable) | any incident found (coverable) | delay to the collision log, min (quartiles) | fired before the collision was logged | (a)-true events already in the log when fired |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 90% under (a) | **no** (highest kept) | 84.7% / 73.4% / 88.7%; 4.1 per day | 4.6 [3.7-5.5] | 90.3% [84.4-95.6] | 23.8% | 79.2% [72.7-85.4] | 13.9% | 41.0% [34.4-47.9] | 77.8% [72.5-83.1] | 93.1% [88.3-97.1] | 46.2% | 1.90% [1.55-2.24] / 1.44% | 1.46% [1.18-1.74] | 0.88% [0.70-1.07] | 8 / 12 / 17 | 12.3% | 94.6% |
+| 80% under (a) | yes | 80.2% / 64.3% / 86.8%; 15.7 per day | 18.3 [15.6-20.8] | 79.5% [75.8-82.7] | 20.9% | 65.1% [61.2-68.9] | 10.3% | 30.2% [26.8-34.1] | 73.0% [69.5-76.3] | 87.3% [83.7-90.4] | 40.9% | 5.62% [4.89-6.28] / 4.26% | 4.41% [3.80-4.94] | 2.77% [2.37-3.11] | 6 / 11 / 16 | 13.3% | 92.5% |
+| 70% under (a) | yes | 71.0% / 53.1% / 80.6%; 43.0 per day | 48.9 [44.1-53.1] | 73.1% [70.6-75.3] | 20.4% | 51.2% [48.9-53.4] | 9.8% | 20.0% [17.7-22.5] | 66.5% [64.0-69.2] | 82.0% [79.6-84.1] | 39.6% | 11.03% [10.16-11.84] / 8.37% | 9.06% [8.34-9.70] | 6.16% [5.67-6.58] | 4 / 9 / 15 | 14.7% | 88.6% |
+| 50% under (a) | yes | 50.7% / 32.1% / 66.2%; 186.4 per day | 188.8 [174.2-201.1] | 52.6% [50.9-54.1] | 19.1% | 31.1% [29.8-32.4] | 8.5% | 9.0% [8.2-9.9] | 52.6% [51.1-54.1] | 67.7% [66.4-68.9] | 37.2% | 21.42% [19.95-22.67] / 16.25% | 18.86% [17.61-19.91] | 14.33% [13.48-15.05] | 0 / 7 / 14 | 24.4% | 78.9% |
+
+#### August, sealed: targets under (b), verifier head (b)
+
+Source: `research/precision-verifier/results.md`, section "August, sealed: targets under (b), verifier head (b)".
+
+| target (set on November) | reached on November | November: (a) / (b) / (a or d); events | events per day, 8 districts | (a) any incident | chance (a) | (b) collision | chance (b) | (c) strict | (d) queue | (a) or (d) | chance (a or d) | collisions found: coverable / all logged | traffic-affecting found (coverable) | any incident found (coverable) | delay to the collision log, min (quartiles) | fired before the collision was logged | (a)-true events already in the log when fired |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 90% under (b) | **no** (highest kept) | 91.4% / 85.7% / 92.9%; 2.3 per day | 2.7 [2.1-3.3] | 88.1% [81.0-93.8] | 22.8% | 84.5% [77.4-90.5] | 13.7% | 47.6% [38.9-57.6] | 78.6% [71.2-85.9] | 91.7% [85.9-96.7] | 42.1% | 1.10% [0.82-1.38] / 0.84% | 0.81% [0.60-1.01] | 0.47% [0.35-0.59] | 11 / 15 / 19 | 8.5% | 97.3% |
+| 80% under (b) | yes | 85.7% / 81.0% / 86.5%; 4.2 per day | 5.2 [4.2-6.3] | 88.3% [83.7-92.4] | 20.5% | 79.6% [73.2-85.3] | 11.0% | 38.9% [33.3-44.4] | 77.2% [71.8-82.7] | 93.2% [89.5-96.3] | 39.5% | 1.99% [1.60-2.40] / 1.51% | 1.51% [1.20-1.82] | 0.91% [0.72-1.12] | 9 / 13 / 18 | 7.0% | 93.0% |
+| 70% under (b) | yes | 81.8% / 71.1% / 87.0%; 10.3 per day | 12.6 [10.5-14.8] | 85.4% [82.3-88.5] | 20.8% | 74.4% [70.7-78.4] | 11.1% | 35.5% [31.5-40.1] | 76.5% [73.0-80.1] | 90.0% [87.2-92.8] | 39.1% | 4.55% [3.86-5.19] / 3.45% | 3.50% [2.96-4.00] | 2.11% [1.77-2.44] | 8 / 13 / 16 | 9.6% | 94.0% |
+| 50% under (b) | yes | 65.5% / 50.2% / 76.9%; 63.7 per day | 67.4 [61.1-73.0] | 68.2% [66.1-70.2] | 19.1% | 49.8% [47.6-51.5] | 8.9% | 17.8% [16.7-19.0] | 61.3% [59.2-63.3] | 78.2% [76.1-80.2] | 36.8% | 13.97% [12.82-15.03] / 10.60% | 11.38% [10.44-12.20] | 7.53% [6.90-8.08] | 3 / 9 / 15 | 16.3% | 85.7% |
+
+#### The first stage alone at its own November thresholds (the bar the verifier is compared with)
+
+Source: `research/precision-verifier/results.md`, section "August, sealed: the first stage alone at its own November thresholds (the bar)", rows chosen by first column; the other rows are in the file.
+
+| target (set on November) | reached on November | November: (a) / (b) / (a or d); events | events per day, 8 districts | (a) any incident | chance (a) | (b) collision | chance (b) | (c) strict | (d) queue | (a) or (d) | chance (a or d) | collisions found: coverable / all logged | traffic-affecting found (coverable) | any incident found (coverable) | delay to the collision log, min (quartiles) | fired before the collision was logged | (a)-true events already in the log when fired |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 90% under (a) | **no** (highest kept) | 86.4% / 81.8% / 88.6%; 2.9 per day | 3.7 [3.0-4.5] | 75.0% [67.7-82.9] | 18.2% | 69.8% [61.7-79.3] | 10.1% | 42.2% [34.1-50.8] | 69.0% [62.0-75.5] | 84.5% [78.2-90.6] | 34.9% | 1.20% [0.95-1.47] / 0.91% | 0.88% [0.71-1.07] | 0.50% [0.40-0.60] | 12 / 15 / 18 | 9.9% | 95.4% |
+| 80% under (a) | yes | 80.1% / 67.5% / 84.4%; 7.7 per day | 8.8 [7.7-9.9] | 76.6% [70.7-82.6] | 17.3% | 65.6% [59.7-72.3] | 8.4% | 38.1% [33.6-43.0] | 72.2% [67.0-77.2] | 86.4% [81.4-91.0] | 36.6% | 2.64% [2.28-3.04] / 2.00% | 2.00% [1.73-2.29] | 1.22% [1.07-1.38] | 9 / 14 / 18 | 10.1% | 90.9% |
+| 70% under (a) | yes | 70.1% / 56.2% / 78.5%; 31.2 per day | 35.7 [32.6-38.6] | 67.5% [63.8-70.5] | 17.5% | 51.4% [48.5-54.2] | 7.7% | 26.7% [24.5-29.0] | 64.3% [61.3-67.2] | 76.9% [73.7-80.0] | 36.5% | 8.11% [7.38-8.81] / 6.15% | 6.46% [5.87-7.01] | 4.21% [3.85-4.56] | 5 / 10 / 17 | 13.9% | 90.1% |
+| 50% under (a) | yes | 52.0% / 34.7% / 66.9%; 143.6 per day | 154.4 [141.8-165.3] | 50.8% [48.7-52.8] | 17.1% | 32.4% [30.6-34.0] | 7.6% | 12.6% [11.8-13.3] | 52.7% [51.2-54.1] | 66.3% [64.5-68.1] | 34.6% | 18.87% [17.65-19.86] / 14.31% | 16.05% [14.97-16.96] | 11.50% [10.84-12.04] | 1 / 8 / 15 | 21.4% | 80.4% |
+| 90% under (b) | **no** (highest kept) | 86.2% / 83.8% / 88.8%; 2.7 per day | 3.3 [2.5-4.1] | 74.8% [67.4-82.3] | 18.8% | 69.9% [61.9-78.7] | 10.2% | 44.7% [35.9-53.8] | 71.8% [65.2-78.6] | 86.4% [79.8-92.6] | 35.4% | 1.08% [0.81-1.35] / 0.82% | 0.77% [0.59-0.96] | 0.44% [0.34-0.53] | 12 / 15 / 18 | 11.1% | 94.8% |
+| 80% under (b) | yes | 86.4% / 81.8% / 88.6%; 2.9 per day | 3.7 [3.0-4.5] | 75.0% [67.7-82.9] | 18.2% | 69.8% [61.7-79.3] | 10.1% | 42.2% [34.1-50.8] | 69.0% [62.0-75.5] | 84.5% [78.2-90.6] | 34.9% | 1.20% [0.95-1.47] / 0.91% | 0.88% [0.71-1.07] | 0.50% [0.40-0.60] | 12 / 15 / 18 | 9.9% | 95.4% |
+| 70% under (b) | yes | 83.5% / 70.9% / 88.0%; 5.3 per day | 6.0 [5.2-6.8] | 76.8% [70.3-83.5] | 17.0% | 68.1% [61.3-75.5] | 8.7% | 39.5% [34.2-44.9] | 71.4% [66.2-76.6] | 87.0% [81.7-92.2] | 35.8% | 1.85% [1.56-2.15] / 1.40% | 1.41% [1.18-1.63] | 0.82% [0.69-0.94] | 11 / 15 / 18 | 8.7% | 93.0% |
+| 50% under (b) | yes | 66.3% / 51.1% / 76.1%; 44.5 per day | 50.8 [46.4-55.2] | 64.4% [61.4-67.1] | 17.7% | 46.9% [44.1-49.4] | 8.0% | 23.8% [21.8-25.8] | 61.6% [58.9-64.1] | 74.7% [71.9-77.1] | 36.2% | 10.26% [9.25-11.16] / 7.78% | 8.32% [7.54-9.02] | 5.47% [5.01-5.90] | 4 / 10 / 16 | 14.2% | 88.0% |
+
+#### Precision at fixed found shares of coverable collisions (1% / 2% / 5% / 10%)
+
+Source: `research/precision-verifier/results.md`, section "Precision at fixed found shares of coverable collisions (1% / 2% / 5% / 10%)".
+
+| | (a) | (b) | (a) or (d) |
+|---|---|---|---|
+| November, first stage | 86.3% / 80.2% / 71.1% / 62.6% | 81.7% / 67.7% / 59.9% / 46.3% | 88.6% / 84.7% / 80.2% / 73.9% |
+| November, verifier head (a) (frozen) | 83.6% / 82.9% / 77.7% / 68.6% | 71.4% / 72.0% / 61.2% / 50.4% | 88.2% / 87.0% / 83.9% / 79.0% |
+| November, verifier head (b) (frozen) | 89.3% / 81.7% / 76.6% / 67.5% | 84.1% / 76.0% / 64.8% / 52.7% | 92.3% / 86.2% / 84.0% / 78.3% |
+| November, verifier head (a or d) (frozen) | 62.6% / 64.3% / 59.7% / 53.0% | 53.5% / 54.6% / 47.9% / 38.3% | 87.0% / 89.9% / 85.6% / 77.1% |
+| August, first stage | 78.0% / 77.6% / 68.8% / 64.6% | 73.6% / 67.4% / 54.9% / 47.1% | 86.8% / 86.9% / 78.6% / 74.8% |
+| August, verifier head (a) | 91.6% / 90.7% / 80.9% / 73.7% | 84.7% / 79.6% / 66.2% / 52.6% | 94.4% / 93.8% / 87.8% / 83.0% |
+| August, verifier head (b) | 86.9% / 88.3% / 84.6% / 74.9% | 83.3% / 79.7% / 74.1% / 58.7% | 90.8% / 93.2% / 89.5% / 83.2% |
+| August, verifier head (a or d) | 63.6% / 64.6% / 67.6% / 59.7% | 54.8% / 52.3% / 51.1% / 42.8% | 94.6% / 91.8% / 91.2% / 84.1% |
+
+August, verifier minus first stage at 5% found (points, paired day-bootstrap): head (a) under (a) +12.2 [+7.8, +16.2]; head (b) under (b) +19.2 [+12.6, +23.1]; head (a or d) under (a or d) +12.6 [+8.5, +15.1]. At 2% found: +13.1 [+7.7, +19.9]; +12.3 [+5.7, +19.6]; +4.9 [+0.9, +9.5].
+
+#### What each technique added (November, precision at 5% of coverable collisions found, points)
+
+Source: `research/precision-verifier/results.md`, section "What each technique added (November, precision at 5% of coverable collisions found, points)".
+
+| technique | compared with | (a) | (b) | kept |
+|---|---|---|---|---|
+| second-stage verifier, all inputs, 40 training days | first stage | +5.0 [+1.1, +9.3] | +4.3 [-0.9, +8.7] (head b) | yes |
+| second-stage verifier without clock and place inputs, 40 days | first stage | +1.9 [-2.1, +5.9] | +1.3 [-3.5, +5.7] (head b) | second line |
+| July added to the training rows (71 days instead of 40) | the same verifier on 40 days | +1.6 [-1.3, +4.4] | +0.6 [-3.1, +4.4] (head b) | yes (rule of addition 2) |
+| **frozen verifier** (main variant, 71 days) | first stage | +6.6 [+2.9, +10.6] | +5.0 [-0.8, +10.2] (head b) | yes |
+| hard-negative mining, round 1 (the highest-scored negatives added, 113,706 in all) | round 0 (a random tenth of the negatives) | -30.5 [-34.6, -26.6] | -27.5 [-31.8, -22.6] | no (rounds stopped) |
+| round 0 of the mining (a random tenth of the negatives) | all negatives at once | -0.6 [-3.7, +2.5] | +0.2 [-3.4, +3.9] | no: all negatives kept |
+| synthetic incidents (best of 3 variants: synthetic positives, weight 0.3) | verifier on real steps only | -0.1 [-2.3, +2.6] | +0.6 [-1.7, +3.4] | no |
+| stopping policy (fitted Q iteration) | best simple rule (k = 2) on the same episodes | -0.7 [-2.7, +1.4] | -3.2 [-5.6, -0.7] | no |
+| 2 steps in a row | 1 step, same episodes | +0.2 [-1.9, +2.2] | | no |
+| 3 steps in a row | 1 step, same episodes | -2.4 [-4.9, -0.0] | | no |
+
+Mining rounds (November): round 0 (56,853 negatives) (a) at 5% found 75.5%; round 1 (113,706 negatives) (a) at 5% found 45.0%; all 568,536 negatives at once 76.1%. Details: `verifier.md`.
+
+Synthetic incidents: generator version 1: a classifier tells synthetic from real positive steps with AUC 0.999; generator version 2: a classifier tells synthetic from real positive steps with AUC 0.986. 902 of 8,000 drawn sites gave a positive candidate step. Details: `synth.md`.
+
+Choice of the main variant (November, skill (a) = (precision - chance) / (1 - chance) at 5% found): all inputs 71.6%, without clock and place inputs 69.4%, first stage 64.6%. Main: **all sensor inputs**.
+
+Learning curve (November, precision (a) at 5% found, verifier fitted on a part of the 40 days): all 40 days 76.1%; first 20 days 72.6%; last 20 days 76.0%; every other day (20 days) 73.2%. Half the days cost about 2 points, so July was added.
+
+
+## 15. Where the detector works and where it does not (`research/where-it-works`)
+
+22 hypotheses written before the numbers, read on two bases: the 2026 round-two model on crash reports (discovery 22-30 November 2026, confirmation 1-14 December 2026, 1,980 collisions in range) and the 2024 model on the dispatch log (discovery November 2024, confirmation December 2024, 9,774). No model was changed. **The confirmation periods had been opened before by the studies above; this is confirmation on an already-opened period, not a blind test.** "Found" is at the weekly level unless said. Checked by: the study's own scripts only.
+
+#### The three answers
+
+Source: `research/where-it-works/results.md`, section "The three answers".
+
+**1. Where and when it is strong.** There is no domain in which it reaches a high found share together with
+high precision. What moves the found share (confirmation, weekly level):
+
+| factor | weak end | strong end |
+|---|---|---|
+| traffic in the 30 min before (2024 / 2026) | sparse 5% / 14%; free 13% / 21% | dense flowing 28% / 37%; already congested 35% / 34% (no skill there 7%) |
+| severity | no injury 17% (2024), 23% (2026); hit and run 12% / 18% | ambulance en route 34% (2024); injured 41%, tow away 44%, both 49% (2026) |
+| distance to the nearest measuring station | 600-800 m: 11% / 20%; 0.8-1.5 km 15%, 1.5-3 km 10% (2026) | 0-400 m: 24% / 31%; slope -1.7 pts per 100 m (2024) |
+| measuring stations within 800 m | one: 13% / 24% | two or more: 27% / 35% |
+| clock | 00-05 h 7% / 20%; 19-24 h 12% / 22% | rush hour 28% / 34% |
+| collision type (2026) | sideswipe 20%, hit object 27% | rear end 36% |
+| visible change at the sensor (2024) | none (46% of collisions): 4% found | visible (54%): 39% found |
+
+Best frozen domains on confirmation: **wide road, flowing traffic, two sensors near** (2026: 19% of collisions)
+finds **49%** (43-55) at 0.95 false alarms per station-day and 37% (32-43) at 0.25; the rest finds 32% and 27%
+(at 0.72 and 0.14 false alarms per station-day, the frozen thresholds).
+**Tow-away collisions on roads of 4+ lanes in non-sparse traffic** (16% of collisions; known only afterwards)
+are found **54%** (47-62) against 25% for the others. **Do not trust**: light traffic on roads of 3 lanes or
+fewer (2026: 16% of collisions, 11% found) and light traffic at night (2024: 18% of collisions, 8% found).
+Precision stays low everywhere: at the weekly level 5-10% of alarm events match a recorded collision inside or
+outside the domains; the most it reaches is about 45% (38-53) for the 6 strongest events a day (2% of the
+collisions, 2026) and 31% for the 45 strongest a day (2024).
+
+**2. What explains misses and false alarms.** Misses: 57% (2024) to 67% (2026) of the missed collisions show no
+visible change at the sensor at all; a collision that does change traffic is found 39-50% of the time.
+False alarms: recurring bottleneck hours are 5% of station time and give 26% (2026) to 40% (2024) of them (rate
+x7 to x13); the worst 5% of stations of one period give 18% (2026) to 27% (2024) of the next period's; partly
+observed sensors x1.65; district rates differ x13 and keep their order (rank correlation 0.92). Holidays have a
+third of the false alarms of an ordinary weekday, the opposite of what I predicted. Rain, planned works, the
+side of the sensor and spillback from downstream are not established.
+
+**3. What an alarm predicts beyond its collision (2024, complete log).** In the 30-60 minutes after a
+weekly-level alarm, 3.5 collisions per 100 alarms are logged 0.5-5 miles upstream against 2.2 at the same place
+and clock in other weeks (x1.58, 1.34-1.82), also when the alarm itself matched no collision (x1.54). Of the
+alarms with nothing logged within 3 km in the 90 minutes before (56% of alarms), 19.4% are followed by a logged
+incident within an hour against 13.3% by chance (x1.46); the median lead is 24 minutes. The score does not rank
+the logged duration (rank correlation 0.06) but it ranks the queue that follows (0.60) and the severity mix:
+from under the weekly threshold to the top band the share with an ambulance en route goes from 16% to 33%
+(2024) and the share with injuries from 30% to 59% (2026).
+
+**Fixes.** None of the gates or exclusions beats simply moving the single threshold: each lowers false alarms
+but loses more collisions than the unchanged detector loses at the same false-alarm rate. Tables below.
+
+#### Fixes, base 2026, confirmation (weekly level)
+
+Source: `research/where-it-works/results.md`, section "Fixes, base 2026, confirmation (weekly level)".
+
+"Frozen curve at the same rate" = what the unchanged detector finds when its single threshold is moved to give the same false-alarm rate (read from its confirmation curve). A fix is worth having only if it finds more than that.
+
+| fix (defined on discovery) | found (interval) | change, pts (interval) | false alarms per station-day (change) | frozen curve at the same rate | fix minus curve, pts | event precision, events per day | severe found |
+|---|---|---|---|---|---|---|---|
+| frozen detector, weekly level | 29.3% (27.7% to 31.1%) | +0.0 (+0.0 to +0.0) | 0.189 (+0%) | 29.2% | +0.2 | 6.0%, 645 | 41.1% |
+| drop the worst 5% stations | 26.2% (24.4% to 28.0%) | -3.2 (-4.2 to -2.3) | 0.155 (-18%) | 28.0% | -1.8 | 6.2%, 560 | 37.2% |
+| worst 5% stations at the monthly threshold | 28.6% (26.7% to 30.5%) | -0.8 (-1.4 to -0.1) | 0.163 (-14%) | 28.3% | +0.3 | 6.6%, 575 | 40.7% |
+| gate: no alarm in a recurring bottleneck hour | 22.9% (21.5% to 24.5%) | -6.4 (-7.6 to -5.2) | 0.141 (-26%) | 27.4% | -4.5 | 5.9%, 509 | 32.3% |
+| gate: no alarm when already congested before | 20.1% (18.2% to 21.9%) | -9.3 (-10.7 to -7.5) | 0.126 (-33%) | 26.7% | -6.7 | 5.7%, 455 | 28.7% |
+| gate: no alarm when congested before in a bottleneck hour | 24.8% (23.2% to 26.3%) | -4.5 (-5.7 to -3.4) | 0.155 (-18%) | 28.0% | -3.2 | 5.9%, 551 | 35.6% |
+| show only alarms inside the traffic domain X2 (frozen weekly threshold) | 14.3% (12.2% to 16.5%) | -15.1 (-16.9 to -12.8) | 0.096 (-49%) | 25.0% | -10.7 | 5.3%, 351 | 20.6% |
+| only inside X2, at its own weekly threshold | 14.0% (11.9% to 16.2%) | -15.4 (-17.1 to -13.3) | 0.088 (-53%) | 24.4% | -10.4 | 5.7%, 322 | 20.1% |
+| two tiers: X2 at its own weekly threshold, elsewhere the monthly threshold | 23.2% (21.3% to 25.1%) | -6.1 (-7.4 to -4.8) | 0.108 (-43%) | 25.7% | -2.5 | 7.9%, 384 | 35.0% |
+| require a neighbour over the threshold within 15 min | 22.7% (21.1% to 24.5%) | -6.7 (-8.1 to -5.6) | 0.122 (-36%) | 26.5% | -3.8 | 10.0%, 299 | 32.1% |
+| neighbour rule and drop the worst 5% stations | 20.2% (18.5% to 22.0%) | -9.1 (-10.5 to -8.0) | 0.101 (-46%) | 25.3% | -5.1 | 9.7%, 275 | 29.3% |
+| thresholds per district (1 per station-week in each, set on discovery) | 29.2% (27.3% to 31.2%) | -0.1 (-0.9 to +0.6) | 0.231 (+22%) | 30.7% | -1.5 | 5.2%, 750 | 41.2% |
+
+#### Score as a severity rank, base 2026, confirmation: collisions in range by the highest score in their window
+
+Source: `research/where-it-works/results.md`, section "Score as a severity rank, base 2026, confirmation: collisions in range by the highest score in their window".
+
+| score band | collisions | injured or killed | tow away | minutes slow at the nearest station in the next 90 |
+|---|---|---|---|---|
+| under the weekly threshold | 1351 | 29.9% | 24.4% | 16 |
+| weekly to monthly | 234 | 41.9% | 37.2% | 38 |
+| monthly to monthly + 1 | 164 | 54.9% | 47.6% | 46 |
+| above monthly + 1 | 231 | 58.9% | 52.8% | 47 |
+
+#### Refuted, undecided, and things that did not work
+
+Source: `research/where-it-works/results.md`, section "Refuted, undecided, and things that did not work".
+
+- **Refuted**: H12 as predicted (holidays have x0.34 the false alarms, not more); H16 as predicted (score against
+  logged duration, rank correlation 0.06; it does rank the later queue and the severity mix).
+- **Undecided after correction**: H4 lanes (+8.4 pts, raw p 0.026, Holm 0.13; the 2024 width proxy gives +7.3
+  pts as a secondary read); H6 rain on false alarms (x0.90 in 2024, x2.8 with a wide interval in 2026); H8 the
+  notification time is not a better clock (-0.7 pts, interval -1.4 to +0.1; it is a median 4 minutes later than
+  the recorded time and the spread of alarm delays is the same, interquartile range 15 min for both); H11
+  planned works (x1.72, raw p 0.012, Holm 0.07; live day with the closure list: x1.0 on 9 to 38 alarms); H17
+  the side of the sensor (+0.4 pts; what matters is having sensors on both sides, +13 pts); H22 spillback
+  (+3.5 pts in 2026, Holm 0.28; +3.4 pts in 2024 as a secondary read).
+- **Smaller than predicted**: H1 (dense flowing against all other states +8.2 pts, not +10, because already
+  congested traffic is found as often: the secondary prediction "dense above congested" fails in 2024, -6.5
+  pts); H9 (worst 5% of stations: 18% of the next period's false alarms in 2026, not 25%); H13 (x1.65, not x2);
+  H15 (x1.46, not x1.5); H18 (57% of misses invisible, not 60%).
+- **No fix beats the threshold.** Per-district thresholds, the bottleneck-hour gate, the congested-state gate,
+  showing only the strong domain, dropping the worst stations and requiring a neighbour all find fewer
+  collisions than the unchanged detector does when its threshold is moved to the same false-alarm rate (2026:
+  -1.5 to -10.7 pts). The only neutral one is to put the worst 5% of stations on the monthly threshold: 14%
+  (2026) to 21% (2024) fewer false alarms for -0.8 to -1.1 pts, as good as the threshold move (+0.3 / +0.4
+  pts). The neighbour rule raises event precision (6.0% to 10.0% in 2026, 8.8% to 14.4% in 2024). In 2026 the
+  plain score reaches the same precision at the same number of events (10.1% at 318 events a day, finding 24.4%
+  against 22.7% with the rule); in 2024 the rule is somewhat better than the plain score (14.4% at 318 events a
+  day finding 19.5%, against 14.5% at 269 a day finding 16.6%).
+- **The strong traffic domain does not raise precision**: inside it the events match a collision as rarely as
+  outside (5-6% weekly, 13% monthly in 2026).
+
+
+## 16. Camera model trained on roadside stills (`research/camera-model`)
+
+Stills of 335 Caltrans roadside cameras collected on 29 and 30 December 2026, labelled by the loop sensors within 1 km ("congested" or "free") and by the highway patrol log. Stage A: one still, congested or free. Stage B ("confirmer"): stills before and after, logged collision or calm moment. Stage C: does a sensor alarm that the camera confirms reach high precision? Frozen image models (DINOv2, ResNet18) with small trained heads, on a CPU. Split: later hours of the same day, and cameras never used in training ("held-out"). AUC = the chance that the model ranks a random positive above a random negative; 0.5 is a coin. **One day, daylight only, no still is published. The camera does not confirm collisions.** Checked by: the study's own scripts only.
+
+#### Short answers
+
+Source: `research/camera-model/results.md`, section "Short answers".
+
+- **Stage A, can one still tell congested from free?** Held-out cameras, later hours: AUC **0.72** (95% 0.40-0.99) on 717 stills of 44 cameras, 65 congested stills on 5 cameras. Seen cameras, later hours: AUC 0.96 (0.94-0.98). No-skill on the headline cell: shuffled labels 0.39, time of day 0.54, camera or route share 0.72, image statistics 0.71.
+- **Stage B, can stills before and after tell a logged collision from a calm moment?**
+  - **held-out cameras, collector sequences (headline)**: 26 test collisions against 32 twins: AUC 0.72 (95% 0.58-0.84); time of day only 0.58, 'congested' alone 0.71, shuffled 0.50. **Fewer than 30 test collisions: not settled by the plan's rule.**
+  - **seen cameras, collector sequences**: 59 test collisions against 76 twins: AUC 0.62 (95% 0.50-0.73); time of day only 0.69, 'congested' alone 0.74, shuffled 0.58. Count rule met (30 or more).
+  - **held-out cameras, monitor sequences**: 7 test collisions against 260 twins: AUC 0.62 (95% 0.41-0.80); time of day only 0.37, 'congested' alone 0.56, shuffled 0.35. **Fewer than 30 test collisions: not settled by the plan's rule.**
+  - **seen cameras, monitor sequences**: 26 test collisions against 635 twins: AUC 0.70 (95% 0.55-0.83); time of day only 0.48, 'congested' alone 0.74, shuffled 0.52. **Fewer than 30 test collisions: not settled by the plan's rule.**
+- **Stage C, does 'alarm AND camera confirms' reach 90%?** **Not reached.** Sensor alarm events of the test span with a scored camera: 61; logged collision for 30%, any incident for 38%. No pre-fixed camera threshold gave 90% on 20 or more kept events; the table below shows every threshold.
+
+#### Stage C, test span, alarms of the live product: every camera threshold
+
+Source: `research/camera-model/results.md`, the table under the line that starts "**test | all cameras**".
+
+| camera rule | events kept | with a logged collision | precision, collision (95%) | with any incident | precision, any incident (95%) |
+|---|---|---|---|---|---|
+| alarm alone (camera in reach, scored) | 61 | 18 | 30% (20%-42%) | 23 | 38% (27%-50%) |
+| confirmer score in the top 50% of calm twins | 54 | 14 | 26% (16%-39%) | 19 | 35% (24%-49%) |
+| confirmer score in the top 20% of calm twins | 31 | 12 | 39% (24%-56%) | 14 | 45% (29%-62%) |
+| confirmer score in the top 10% of calm twins | 20 | 9 | 45% (26%-66%) | 10 | 50% (30%-70%) |
+| confirmer score in the top 5% of calm twins | 8 | 4 | 50% (22%-78%) | 4 | 50% (22%-78%) |
+| confirmer score in the top 2% of calm twins | 5 | 3 | 60% (23%-88%) | 3 | 60% (23%-88%) |
+| stage A congested, highest still above recall50 | 39 | 13 | 33% (21%-49%) | 15 | 38% (25%-54%) |
+| stage A congested, highest still above recall80 | 51 | 17 | 33% (22%-47%) | 22 | 43% (31%-57%) |
+
+#### Reading of the numbers, in plain words
+
+Source: `research/camera-model/results.md`, section "Reading of the numbers, in plain words".
+
+- **Stage A works on cameras it has seen and is unproven on new ones.** Later hours, seen cameras: AUC 0.96, well above the camera's own usual share (0.92), time of day (0.53) and image statistics (0.66). Held-out cameras: 0.72 with an interval from 0.40 to 0.99, because only 5 of the 44 held-out cameras had any congestion in the 95 minutes of test; image statistics (0.71) and the route's share (0.72) do as well there. On held-out cameras in the training span (17 with congestion) it was 0.73 (0.60 to 0.86).
+- **The confirmer does not confirm collisions; it sees traffic.** Its AUC against calm twins (0.72 held-out, 0.62 and 0.70 seen) is matched or beaten by stage A's "congested" score alone (0.71, 0.74, 0.74), and against congestion without an incident it is at 0.41, chance or worse. The headline cell has 26 collisions, under the 30 of the count rule.
+- **Stage C: the camera lifts precision a little and far from 90%.** 61 alarm events with a camera: 30% had a logged collision. The strictest thresholds reach 45% on 20 events and 60% on 5; all intervals overlap the 30%.
+- **Reverse use**: a seen camera beats the estimated station (0.97 against 0.89); a new camera does not (0.72 against 0.89).
+- **Usable view**: the head's score did not rank held-out cameras (rank correlation 0.05, interval -0.29 to 0.38). By the head, 16 of 44 held-out and 75 of 151 training cameras with sensors count as usable; stage A was better on those (0.79 against 0.51 on held-out cameras).
+- The owner's expectation, "the camera can confirm if trained right", is **not supported by this day of stills with frozen backbones, and not refuted**: fine-tuning on a GPU, video, and more days are untested here.

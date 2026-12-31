@@ -1,0 +1,25 @@
+cache district 3 rows 74817 positive 1682 5 s
+cache district 4 rows 84482 positive 2933 2 s
+cache district 5 rows 42533 positive 777 1 s
+cache district 6 rows 47905 positive 913 1 s
+cache district 7 rows 24594 positive 1607 2 s
+cache district 8 rows 25960 positive 1093 2 s
+cache district 10 rows 67862 positive 1066 2 s
+cache district 11 rows 33192 positive 995 1 s
+cache district 12 rows 51439 positive 2079 2 s
+REFIT rows 913961 positive 54757 inputs 188
+REFIT fitted 241 s
+REFIT_DAYS rows 913961 positive 54757 inputs 188
+REFIT_DAYS fitted 67 s
+BIG21 rows 640912 positive 41612 inputs 188
+BIG21 fitted 174 s
+scoring ['REFIT', 'REFIT_DAYS', 'BIG21']
+scored district 3 125 s
+scored district 4 182 s
+scored district 5 53 s
+scored district 6 69 s
+scored district 7 40 s
+scored district 8 42 s
+scored district 10 97 s
+scored district 11 46 s
+scored district 12 59 s

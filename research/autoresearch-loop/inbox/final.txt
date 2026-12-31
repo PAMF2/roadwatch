@@ -1,0 +1,35 @@
+[   0.0 min] AR runner batch 99 device cuda torch 2.14.1+cu130 xgboost 3.4.1 FULL budget 360.0
+AR_GPU at start free=10.76GB total=14.56GB torch_allocated=2.87GB torch_reserved=3.65GB
+[   0.0 min] names of earlier runs released: 321
+AR_GPU after releasing earlier runs free=14.22GB total=14.56GB torch_allocated=0.02GB torch_reserved=0.19GB
+AR_EVAL_SHA 12820cfff4fb68bf
+AR_PREP timeline_A 0s
+AR_PREP ctx_train 6s
+AR_PREP ctx_val 1s
+AR_PREP events_val 1s
+[   0.2 min] PREPARED {"sensors": 8601, "measuring_half_of_train": 6889, "train_collisions_in_range": 13327, "val_collisions": 8023, "val_in_range": 4716, "val_sensor_days": 101798, "val_clear_sensor_days": 82172}
+AR_PREP store_A_on_device 9s
+AR_PREP found_val 0s
+AR_FINAL_AUTO auto4 -> e43_stack_203d (rule: highest confirmed M among that batch's gains whose confirmed interval is above 0)
+AR_GPU final, before e01_bar free=11.70GB total=14.56GB torch_allocated=2.54GB torch_reserved=2.71GB
+AR_PREP timeline_X_months_3_4_5_6_7_8 0s
+AR_PREP rows_x1 0s
+AR_PREP rows_x2 0s
+AR_GPU final, before e51_days203_big free=11.22GB total=14.56GB torch_allocated=2.99GB torch_reserved=3.18GB
+AR_PREP bags_extra 0s
+AR_PREP store_extra_on_device 9s
+AR_GPU extra-month store loaded free=6.30GB total=14.56GB torch_allocated=7.51GB torch_reserved=8.09GB
+AR_GPU final, before e43_stack_203d free=6.30GB total=14.56GB torch_allocated=7.51GB torch_reserved=8.09GB
+AR_FREEZE {"written":"2026-12-31 03:32:50","sha":"12820cfff4fb68bf","sealed_month":["2024-02-01","2024-03-01"],"models":{"e01_bar":{"levels":{"day":{"th":0.7460860190245779,"k":1},"week":{"th":1.6163517107426943,"k":1},"month":{"th":2.035008257365429,"k":2}},"P":{"5":{"th":5.378426551818848},"20":{"th":4.669294357299805}},"search_M":25.01},"e51_days203_big":{"levels":{"day":{"th":0.61622664115042,"k":1},"week":{"th":1.7144852982781833,"k":1},"month":{"th":2.2140843215639463,"k":2}},"P":{"5":{"th":5.835726261138916},"20":{"th":5.080543041229248}},"search_M":26.09},"e43_stack_203d":{"levels":{"day":{"th":2.2330605002233703,"k":1},"week":{"th":3.5635611753246925,"k":1},"month":{"th":4.4842696031412554,"k":1}},"P":{"5":{"th":7.463200569152832},"20":{"th":6.425708770751953}},"search_M":23.99}}}
+AR_GPU final, before the sealed month free=10.57GB total=14.56GB torch_allocated=3.27GB torch_reserved=3.82GB
+[   9.1 min] downloaded 2024_p01.npy 3.64 GB in 210 s
+[  12.4 min] downloaded 2024_p02.npy 3.40 GB in 197 s
+[  12.8 min] ARZ month 1 loaded; missing share 0.0004
+[  13.1 min] ARZ month 2 loaded; missing share 0.0005
+[  13.3 min] ARZ estimated steps set to missing: 0.1883
+[  14.2 min] ARZ profile built
+AR_PREP timeline_Z_sealed 514s
+AR_SEALED {"exp":"e01_bar","n":10161,"M":22.14,"a2":4.94,"skill":17.2,"share":{"day":31.4,"week":21.71,"month":13.31},"ci":{"day":[29.39,33.2],"week":[20.15,23.16],"month":[11.82,14.85]},"narrow":{"day":25.8,"week":19.22,"month":12.35},"a2_lv":{"day":10.6,"week":3.32,"month":0.92},"fa":{"day":0.5063,"week":0.1286,"month":0.0276},"strict":{"day":0.7615,"week":0.2288,"month":0.0614},"P":{"5":{"any":76.52,"col":63.64,"chance":20.34,"events":132,"per_day":4.55},"20":{"any":68.06,"col":54.99,"chance":17.86,"events":551,"per_day":19.0}},"dM":null,"dM_ci":null,"search_M":25.01}
+AR_SEALED {"exp":"e51_days203_big","n":10161,"M":23.77,"a2":5.24,"skill":18.53,"share":{"day":33.39,"week":23.42,"month":14.51},"ci":{"day":[31.74,34.8],"week":[21.85,24.83],"month":[12.93,16.08]},"narrow":{"day":27.01,"week":20.76,"month":13.49},"a2_lv":{"day":11.47,"week":3.29,"month":0.96},"fa":{"day":0.586,"week":0.1232,"month":0.0274},"strict":{"day":0.8748,"week":0.2279,"month":0.0632},"P":{"5":{"any":77.42,"col":73.39,"chance":20.87,"events":124,"per_day":4.28},"20":{"any":69.53,"col":55.87,"chance":19.14,"events":571,"per_day":19.69}},"dM":1.63,"dM_ci":[1.16,2.15],"search_M":26.09}
+AR_SEALED {"exp":"e43_stack_203d","n":10161,"M":21.63,"a2":6.37,"skill":15.25,"share":{"day":34.08,"week":18.94,"month":11.85},"ci":{"day":[31.94,35.94],"week":[17.04,20.72],"month":[10.43,13.35]},"narrow":{"day":26.72,"week":16.98,"month":10.97},"a2_lv":{"day":15.32,"week":2.94,"month":0.85},"fa":{"day":0.9022,"week":0.1401,"month":0.036},"strict":{"day":1.3017,"week":0.2326,"month":0.0699},"P":{"5":{"any":68.97,"col":60.92,"chance":17.07,"events":174,"per_day":6.0},"20":{"any":64.54,"col":52.61,"chance":17.81,"events":595,"per_day":20.52}},"dM":-0.52,"dM_ci":[-0.87,-0.18],"search_M":23.99}
+AR_BATCH_DONE 99

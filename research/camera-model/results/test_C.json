@@ -1,0 +1,2650 @@
+{
+ "dry": false,
+ "sha256": {
+  "stageA_B.pt": "6cd8f0ca8ca8776f92073ced1919a64cf5ad6fbd010259c224f61820336a78db",
+  "stageB.pkl": "e1789e97602b7ece5be9c00ede6d18e464fc624b44f21c6aeb4a9b5a0f63e604"
+ },
+ "sets": {
+  "product": {
+   "events": 1341,
+   "closed": 1171,
+   "with_monitored_camera_within_2km": 301,
+   "with_camera_score": 301,
+   "all_events_no_camera_needed": {
+    "train": [
+     {
+      "camera_rule": "every alarm event",
+      "kept": 819,
+      "collision": 145,
+      "precision_collision": 0.17704517704517705,
+      "ci_collision": [
+       0.15242818353638063,
+       0.20467772846417945
+      ],
+      "any_incident": 258,
+      "precision_incident": 0.315018315018315,
+      "ci_incident": [
+       0.28413030784788657,
+       0.34763356991424893
+      ]
+     }
+    ],
+    "test": [
+     {
+      "camera_rule": "every alarm event",
+      "kept": 352,
+      "collision": 93,
+      "precision_collision": 0.26420454545454547,
+      "ci_collision": [
+       0.2208677789509825,
+       0.3126325200584644
+      ],
+      "any_incident": 129,
+      "precision_incident": 0.3664772727272727,
+      "ci_incident": [
+       0.317833229020612,
+       0.4180042896955808
+      ]
+     }
+    ]
+   },
+   "train | all cameras": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 210,
+      "collision": 35,
+      "precision_collision": 0.16666666666666666,
+      "ci_collision": [
+       0.12234629176295744,
+       0.2229635076399651
+      ],
+      "any_incident": 62,
+      "precision_incident": 0.29523809523809524,
+      "ci_incident": [
+       0.23766715484828627,
+       0.36016600764208057
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 148,
+      "collision": 23,
+      "precision_collision": 0.1554054054054054,
+      "ci_collision": [
+       0.10584197847720209,
+       0.22240535295239297
+      ],
+      "any_incident": 44,
+      "precision_incident": 0.2972972972972973,
+      "ci_incident": [
+       0.22954376370104174,
+       0.37530760772813193
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 43,
+      "collision": 12,
+      "precision_collision": 0.27906976744186046,
+      "ci_collision": [
+       0.16746451821827155,
+       0.4269131290012939
+      ],
+      "any_incident": 20,
+      "precision_incident": 0.46511627906976744,
+      "ci_incident": [
+       0.3251082626391856,
+       0.6108461027112722
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 18,
+      "collision": 7,
+      "precision_collision": 0.3888888888888889,
+      "ci_collision": [
+       0.2030499192693116,
+       0.6138133141934383
+      ],
+      "any_incident": 10,
+      "precision_incident": 0.5555555555555556,
+      "ci_incident": [
+       0.33716069428251627,
+       0.7544076889861088
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 7,
+      "collision": 4,
+      "precision_collision": 0.5714285714285714,
+      "ci_collision": [
+       0.2504542304090258,
+       0.8417830777373732
+      ],
+      "any_incident": 5,
+      "precision_incident": 0.7142857142857143,
+      "ci_incident": [
+       0.35892909014821267,
+       0.9177828342909845
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 4,
+      "collision": 3,
+      "precision_collision": 0.75,
+      "ci_collision": [
+       0.30063605244263664,
+       0.9544139373553638
+      ],
+      "any_incident": 3,
+      "precision_incident": 0.75,
+      "ci_incident": [
+       0.30063605244263664,
+       0.9544139373553638
+      ]
+     }
+    ],
+    "stage_A_congested": [
+     {
+      "camera_rule": "stage A congested, highest still above recall50",
+      "kept": 128,
+      "collision": 25,
+      "precision_collision": 0.1953125,
+      "ci_collision": [
+       0.1359386913872761,
+       0.2724422748631335
+      ],
+      "any_incident": 44,
+      "precision_incident": 0.34375,
+      "ci_incident": [
+       0.2671002859293398,
+       0.42950533778881894
+      ]
+     },
+     {
+      "camera_rule": "stage A congested, highest still above recall80",
+      "kept": 193,
+      "collision": 32,
+      "precision_collision": 0.16580310880829016,
+      "ci_collision": [
+       0.1199624652802554,
+       0.2246882589568977
+      ],
+      "any_incident": 59,
+      "precision_incident": 0.30569948186528495,
+      "ci_incident": [
+       0.2450194785351442,
+       0.37396350067250284
+      ]
+     }
+    ]
+   },
+   "train | all cameras | tier month": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 27,
+      "collision": 9,
+      "precision_collision": 0.3333333333333333,
+      "ci_collision": [
+       0.1864305444359335,
+       0.521755801278945
+      ],
+      "any_incident": 14,
+      "precision_incident": 0.5185185185185185,
+      "ci_incident": [
+       0.33985324586210425,
+       0.6925704935029092
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 23,
+      "collision": 6,
+      "precision_collision": 0.2608695652173913,
+      "ci_collision": [
+       0.1254844588924897,
+       0.4647039054375056
+      ],
+      "any_incident": 10,
+      "precision_incident": 0.43478260869565216,
+      "ci_incident": [
+       0.25634368332198654,
+       0.6318895069498304
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 11,
+      "collision": 4,
+      "precision_collision": 0.36363636363636365,
+      "ci_collision": [
+       0.15166223614131386,
+       0.6462032231083628
+      ],
+      "any_incident": 6,
+      "precision_incident": 0.5454545454545454,
+      "ci_incident": [
+       0.2800877556899882,
+       0.7872904245601196
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 8,
+      "collision": 3,
+      "precision_collision": 0.375,
+      "ci_collision": [
+       0.13684175946152105,
+       0.6942621454161982
+      ],
+      "any_incident": 4,
+      "precision_incident": 0.5,
+      "ci_incident": [
+       0.2152125268244419,
+       0.7847874731755581
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 4,
+      "collision": 3,
+      "precision_collision": 0.75,
+      "ci_collision": [
+       0.30063605244263664,
+       0.9544139373553638
+      ],
+      "any_incident": 3,
+      "precision_incident": 0.75,
+      "ci_incident": [
+       0.30063605244263664,
+       0.9544139373553638
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 3,
+      "collision": 2,
+      "precision_collision": 0.6666666666666666,
+      "ci_collision": [
+       0.20765495512648788,
+       0.9385096847238393
+      ],
+      "any_incident": 2,
+      "precision_incident": 0.6666666666666666,
+      "ci_incident": [
+       0.20765495512648788,
+       0.9385096847238393
+      ]
+     }
+    ]
+   },
+   "train | all cameras | tier week": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 32,
+      "collision": 9,
+      "precision_collision": 0.28125,
+      "ci_collision": [
+       0.15564406845647866,
+       0.45374836938111784
+      ],
+      "any_incident": 12,
+      "precision_incident": 0.375,
+      "ci_incident": [
+       0.2293366846595921,
+       0.5474589941047487
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 24,
+      "collision": 6,
+      "precision_collision": 0.25,
+      "ci_collision": [
+       0.11999203479342334,
+       0.44899825312106445
+      ],
+      "any_incident": 9,
+      "precision_incident": 0.375,
+      "ci_incident": [
+       0.21159133433631455,
+       0.5729038096209293
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 10,
+      "collision": 3,
+      "precision_collision": 0.3,
+      "ci_collision": [
+       0.10778928748621182,
+       0.6032267800204347
+      ],
+      "any_incident": 5,
+      "precision_incident": 0.5,
+      "ci_incident": [
+       0.2365895936154873,
+       0.7634104063845127
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 5,
+      "collision": 3,
+      "precision_collision": 0.6,
+      "ci_collision": [
+       0.23071993220883702,
+       0.8823817688407467
+      ],
+      "any_incident": 3,
+      "precision_incident": 0.6,
+      "ci_incident": [
+       0.23071993220883702,
+       0.8823817688407467
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 1,
+      "collision": 0,
+      "precision_collision": 0.0,
+      "ci_collision": [
+       0.0,
+       0.7934567085261071
+      ],
+      "any_incident": 0,
+      "precision_incident": 0.0,
+      "ci_incident": [
+       0.0,
+       0.7934567085261071
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ]
+   },
+   "train | all cameras | tier day": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 151,
+      "collision": 17,
+      "precision_collision": 0.11258278145695365,
+      "ci_collision": [
+       0.07148865387297472,
+       0.17290045086373684
+      ],
+      "any_incident": 36,
+      "precision_incident": 0.23841059602649006,
+      "ci_incident": [
+       0.17747009296336713,
+       0.3123310974144124
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 101,
+      "collision": 11,
+      "precision_collision": 0.10891089108910891,
+      "ci_collision": [
+       0.061910643336842645,
+       0.1845716690277149
+      ],
+      "any_incident": 25,
+      "precision_incident": 0.24752475247524752,
+      "ci_incident": [
+       0.1736472685476873,
+       0.33990460399145733
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 22,
+      "collision": 5,
+      "precision_collision": 0.22727272727272727,
+      "ci_collision": [
+       0.10122890794820355,
+       0.4344035606295935
+      ],
+      "any_incident": 9,
+      "precision_incident": 0.4090909090909091,
+      "ci_incident": [
+       0.23255559668820378,
+       0.6126552261710619
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 5,
+      "collision": 1,
+      "precision_collision": 0.2,
+      "ci_collision": [
+       0.036223160969787456,
+       0.6244717358814612
+      ],
+      "any_incident": 3,
+      "precision_incident": 0.6,
+      "ci_incident": [
+       0.23071993220883702,
+       0.8823817688407467
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 2,
+      "collision": 1,
+      "precision_collision": 0.5,
+      "ci_collision": [
+       0.09452865480086611,
+       0.905471345199134
+      ],
+      "any_incident": 2,
+      "precision_incident": 1.0,
+      "ci_incident": [
+       0.3423719528896193,
+       1.0
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 1,
+      "collision": 1,
+      "precision_collision": 1.0,
+      "ci_collision": [
+       0.20654329147389294,
+       1.0
+      ],
+      "any_incident": 1,
+      "precision_incident": 1.0,
+      "ci_incident": [
+       0.20654329147389294,
+       1.0
+      ]
+     }
+    ]
+   },
+   "train | held-out cameras": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 68,
+      "collision": 18,
+      "precision_collision": 0.2647058823529412,
+      "ci_collision": [
+       0.17449602975254203,
+       0.3800795921712459
+      ],
+      "any_incident": 26,
+      "precision_incident": 0.38235294117647056,
+      "ci_incident": [
+       0.2760927529710457,
+       0.5011950579908482
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 40,
+      "collision": 9,
+      "precision_collision": 0.225,
+      "ci_collision": [
+       0.12315953254678531,
+       0.3750339640409305
+      ],
+      "any_incident": 15,
+      "precision_incident": 0.375,
+      "ci_incident": [
+       0.24222773535791722,
+       0.529678399454681
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 15,
+      "collision": 6,
+      "precision_collision": 0.4,
+      "ci_collision": [
+       0.19824228082594664,
+       0.6425355724349229
+      ],
+      "any_incident": 9,
+      "precision_incident": 0.6,
+      "ci_incident": [
+       0.357464427565077,
+       0.8017577191740534
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 10,
+      "collision": 6,
+      "precision_collision": 0.6,
+      "ci_collision": [
+       0.3126695474501863,
+       0.8318224187964901
+      ],
+      "any_incident": 7,
+      "precision_incident": 0.7,
+      "ci_incident": [
+       0.3967732199795652,
+       0.892210712513788
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 5,
+      "collision": 4,
+      "precision_collision": 0.8,
+      "ci_collision": [
+       0.37552826411853885,
+       0.9637768390302125
+      ],
+      "any_incident": 5,
+      "precision_incident": 1.0,
+      "ci_incident": [
+       0.565508505247919,
+       1.0000000000000002
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 3,
+      "collision": 3,
+      "precision_collision": 1.0,
+      "ci_collision": [
+       0.4384939195509822,
+       1.0
+      ],
+      "any_incident": 3,
+      "precision_incident": 1.0,
+      "ci_incident": [
+       0.4384939195509822,
+       1.0
+      ]
+     }
+    ],
+    "stage_A_congested": [
+     {
+      "camera_rule": "stage A congested, highest still above recall50",
+      "kept": 39,
+      "collision": 12,
+      "precision_collision": 0.3076923076923077,
+      "ci_collision": [
+       0.1856575344598306,
+       0.46421548615564595
+      ],
+      "any_incident": 17,
+      "precision_incident": 0.4358974358974359,
+      "ci_incident": [
+       0.2930452416170466,
+       0.5902457652547789
+      ]
+     },
+     {
+      "camera_rule": "stage A congested, highest still above recall80",
+      "kept": 62,
+      "collision": 16,
+      "precision_collision": 0.25806451612903225,
+      "ci_collision": [
+       0.16554737249309678,
+       0.3788136393899681
+      ],
+      "any_incident": 24,
+      "precision_incident": 0.3870967741935484,
+      "ci_incident": [
+       0.27584463426990685,
+       0.5115238379421901
+      ]
+     }
+    ]
+   },
+   "train | seen cameras": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 142,
+      "collision": 17,
+      "precision_collision": 0.11971830985915492,
+      "ci_collision": [
+       0.07610414474172278,
+       0.18336640412773555
+      ],
+      "any_incident": 36,
+      "precision_incident": 0.2535211267605634,
+      "ci_incident": [
+       0.18911141381614543,
+       0.33091579378442937
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 108,
+      "collision": 14,
+      "precision_collision": 0.12962962962962962,
+      "ci_collision": [
+       0.07881199094174575,
+       0.20589065995023
+      ],
+      "any_incident": 29,
+      "precision_incident": 0.26851851851851855,
+      "ci_incident": [
+       0.19394781819614243,
+       0.3589913386113424
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 28,
+      "collision": 6,
+      "precision_collision": 0.21428571428571427,
+      "ci_collision": [
+       0.10212321701189421,
+       0.39538947079273873
+      ],
+      "any_incident": 11,
+      "precision_incident": 0.39285714285714285,
+      "ci_incident": [
+       0.23565451827580033,
+       0.575912739650937
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 8,
+      "collision": 1,
+      "precision_collision": 0.125,
+      "ci_collision": [
+       0.02241690886329618,
+       0.4708948057698615
+      ],
+      "any_incident": 3,
+      "precision_incident": 0.375,
+      "ci_incident": [
+       0.13684175946152105,
+       0.6942621454161982
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 2,
+      "collision": 0,
+      "precision_collision": 0.0,
+      "ci_collision": [
+       0.0,
+       0.6576280471103807
+      ],
+      "any_incident": 0,
+      "precision_incident": 0.0,
+      "ci_incident": [
+       0.0,
+       0.6576280471103807
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 1,
+      "collision": 0,
+      "precision_collision": 0.0,
+      "ci_collision": [
+       0.0,
+       0.7934567085261071
+      ],
+      "any_incident": 0,
+      "precision_incident": 0.0,
+      "ci_incident": [
+       0.0,
+       0.7934567085261071
+      ]
+     }
+    ],
+    "stage_A_congested": [
+     {
+      "camera_rule": "stage A congested, highest still above recall50",
+      "kept": 89,
+      "collision": 13,
+      "precision_collision": 0.14606741573033707,
+      "ci_collision": [
+       0.08739377564182574,
+       0.2340311028609144
+      ],
+      "any_incident": 27,
+      "precision_incident": 0.30337078651685395,
+      "ci_incident": [
+       0.21764052928150573,
+       0.4053732921089055
+      ]
+     },
+     {
+      "camera_rule": "stage A congested, highest still above recall80",
+      "kept": 131,
+      "collision": 16,
+      "precision_collision": 0.12213740458015267,
+      "ci_collision": [
+       0.07659493510032421,
+       0.18921027634777488
+      ],
+      "any_incident": 35,
+      "precision_incident": 0.26717557251908397,
+      "ci_incident": [
+       0.1988281418105372,
+       0.34878921069788743
+      ]
+     }
+    ]
+   },
+   "test | all cameras": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 61,
+      "collision": 18,
+      "precision_collision": 0.29508196721311475,
+      "ci_collision": [
+       0.19554865403985322,
+       0.41889639358389447
+      ],
+      "any_incident": 23,
+      "precision_incident": 0.3770491803278688,
+      "ci_incident": [
+       0.26614330428367233,
+       0.5025237242905762
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 54,
+      "collision": 14,
+      "precision_collision": 0.25925925925925924,
+      "ci_collision": [
+       0.16118507964793902,
+       0.389311448802173
+      ],
+      "any_incident": 19,
+      "precision_incident": 0.35185185185185186,
+      "ci_incident": [
+       0.23822831722420018,
+       0.48515416182202264
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 31,
+      "collision": 12,
+      "precision_collision": 0.3870967741935484,
+      "ci_collision": [
+       0.23732875351271562,
+       0.5617619885886803
+      ],
+      "any_incident": 14,
+      "precision_incident": 0.45161290322580644,
+      "ci_incident": [
+       0.29161482836586106,
+       0.6222812039633085
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 20,
+      "collision": 9,
+      "precision_collision": 0.45,
+      "ci_collision": [
+       0.25819502085709295,
+       0.6579179916924003
+      ],
+      "any_incident": 10,
+      "precision_incident": 0.5,
+      "ci_incident": [
+       0.2992949144298199,
+       0.70070508557018
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 8,
+      "collision": 4,
+      "precision_collision": 0.5,
+      "ci_collision": [
+       0.2152125268244419,
+       0.7847874731755581
+      ],
+      "any_incident": 4,
+      "precision_incident": 0.5,
+      "ci_incident": [
+       0.2152125268244419,
+       0.7847874731755581
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 5,
+      "collision": 3,
+      "precision_collision": 0.6,
+      "ci_collision": [
+       0.23071993220883702,
+       0.8823817688407467
+      ],
+      "any_incident": 3,
+      "precision_incident": 0.6,
+      "ci_incident": [
+       0.23071993220883702,
+       0.8823817688407467
+      ]
+     }
+    ],
+    "stage_A_congested": [
+     {
+      "camera_rule": "stage A congested, highest still above recall50",
+      "kept": 39,
+      "collision": 13,
+      "precision_collision": 0.3333333333333333,
+      "ci_collision": [
+       0.2063276610691516,
+       0.4902289567975947
+      ],
+      "any_incident": 15,
+      "precision_incident": 0.38461538461538464,
+      "ci_incident": [
+       0.24891162547007062,
+       0.5410121868992154
+      ]
+     },
+     {
+      "camera_rule": "stage A congested, highest still above recall80",
+      "kept": 51,
+      "collision": 17,
+      "precision_collision": 0.3333333333333333,
+      "ci_collision": [
+       0.21969755762722826,
+       0.4703187803351943
+      ],
+      "any_incident": 22,
+      "precision_incident": 0.43137254901960786,
+      "ci_incident": [
+       0.30501028092334304,
+       0.5673493876494193
+      ]
+     }
+    ]
+   },
+   "test | all cameras | tier month": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 6,
+      "collision": 3,
+      "precision_collision": 0.5,
+      "ci_collision": [
+       0.1876128068994087,
+       0.8123871931005913
+      ],
+      "any_incident": 4,
+      "precision_incident": 0.6666666666666666,
+      "ci_incident": [
+       0.2999883213415286,
+       0.903230667440783
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 5,
+      "collision": 2,
+      "precision_collision": 0.4,
+      "ci_collision": [
+       0.11761823115925325,
+       0.769280067791163
+      ],
+      "any_incident": 3,
+      "precision_incident": 0.6,
+      "ci_incident": [
+       0.23071993220883702,
+       0.8823817688407467
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 5,
+      "collision": 2,
+      "precision_collision": 0.4,
+      "ci_collision": [
+       0.11761823115925325,
+       0.769280067791163
+      ],
+      "any_incident": 3,
+      "precision_incident": 0.6,
+      "ci_incident": [
+       0.23071993220883702,
+       0.8823817688407467
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 3,
+      "collision": 2,
+      "precision_collision": 0.6666666666666666,
+      "ci_collision": [
+       0.20765495512648788,
+       0.9385096847238393
+      ],
+      "any_incident": 2,
+      "precision_incident": 0.6666666666666666,
+      "ci_incident": [
+       0.20765495512648788,
+       0.9385096847238393
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ]
+   },
+   "test | all cameras | tier week": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 9,
+      "collision": 4,
+      "precision_collision": 0.4444444444444444,
+      "ci_collision": [
+       0.188775429471914,
+       0.7333526542559703
+      ],
+      "any_incident": 6,
+      "precision_incident": 0.6666666666666666,
+      "ci_incident": [
+       0.35419734749908977,
+       0.8794184013172571
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 8,
+      "collision": 3,
+      "precision_collision": 0.375,
+      "ci_collision": [
+       0.13684175946152105,
+       0.6942621454161982
+      ],
+      "any_incident": 5,
+      "precision_incident": 0.625,
+      "ci_incident": [
+       0.3057378545838018,
+       0.863158240538479
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 5,
+      "collision": 3,
+      "precision_collision": 0.6,
+      "ci_collision": [
+       0.23071993220883702,
+       0.8823817688407467
+      ],
+      "any_incident": 4,
+      "precision_incident": 0.8,
+      "ci_incident": [
+       0.37552826411853885,
+       0.9637768390302125
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 5,
+      "collision": 3,
+      "precision_collision": 0.6,
+      "ci_collision": [
+       0.23071993220883702,
+       0.8823817688407467
+      ],
+      "any_incident": 4,
+      "precision_incident": 0.8,
+      "ci_incident": [
+       0.37552826411853885,
+       0.9637768390302125
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 3,
+      "collision": 2,
+      "precision_collision": 0.6666666666666666,
+      "ci_collision": [
+       0.20765495512648788,
+       0.9385096847238393
+      ],
+      "any_incident": 2,
+      "precision_incident": 0.6666666666666666,
+      "ci_incident": [
+       0.20765495512648788,
+       0.9385096847238393
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 3,
+      "collision": 2,
+      "precision_collision": 0.6666666666666666,
+      "ci_collision": [
+       0.20765495512648788,
+       0.9385096847238393
+      ],
+      "any_incident": 2,
+      "precision_incident": 0.6666666666666666,
+      "ci_incident": [
+       0.20765495512648788,
+       0.9385096847238393
+      ]
+     }
+    ]
+   },
+   "test | all cameras | tier day": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 46,
+      "collision": 11,
+      "precision_collision": 0.2391304347826087,
+      "ci_collision": [
+       0.13912036561131397,
+       0.37935416169118025
+      ],
+      "any_incident": 13,
+      "precision_incident": 0.2826086956521739,
+      "ci_incident": [
+       0.1732404154491407,
+       0.42548835730293777
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 41,
+      "collision": 9,
+      "precision_collision": 0.21951219512195122,
+      "ci_collision": [
+       0.12003040155386345,
+       0.36705302098235293
+      ],
+      "any_incident": 11,
+      "precision_incident": 0.2682926829268293,
+      "ci_incident": [
+       0.15694805281336685,
+       0.41933825276002934
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 21,
+      "collision": 7,
+      "precision_collision": 0.3333333333333333,
+      "ci_collision": [
+       0.17194536432683688,
+       0.546269243427897
+      ],
+      "any_incident": 7,
+      "precision_incident": 0.3333333333333333,
+      "ci_incident": [
+       0.17194536432683688,
+       0.546269243427897
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 12,
+      "collision": 4,
+      "precision_collision": 0.3333333333333333,
+      "ci_collision": [
+       0.13811783989736134,
+       0.609382412602386
+      ],
+      "any_incident": 4,
+      "precision_incident": 0.3333333333333333,
+      "ci_incident": [
+       0.13811783989736134,
+       0.609382412602386
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 5,
+      "collision": 2,
+      "precision_collision": 0.4,
+      "ci_collision": [
+       0.11761823115925325,
+       0.769280067791163
+      ],
+      "any_incident": 2,
+      "precision_incident": 0.4,
+      "ci_incident": [
+       0.11761823115925325,
+       0.769280067791163
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 2,
+      "collision": 1,
+      "precision_collision": 0.5,
+      "ci_collision": [
+       0.09452865480086611,
+       0.905471345199134
+      ],
+      "any_incident": 1,
+      "precision_incident": 0.5,
+      "ci_incident": [
+       0.09452865480086611,
+       0.905471345199134
+      ]
+     }
+    ]
+   },
+   "test | held-out cameras": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 20,
+      "collision": 7,
+      "precision_collision": 0.35,
+      "ci_collision": [
+       0.1811895478679446,
+       0.5671494897805353
+      ],
+      "any_incident": 8,
+      "precision_incident": 0.4,
+      "ci_incident": [
+       0.21880396741419272,
+       0.613422057684794
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 19,
+      "collision": 7,
+      "precision_collision": 0.3684210526315789,
+      "ci_collision": [
+       0.1914927237627384,
+       0.5896084250184327
+      ],
+      "any_incident": 8,
+      "precision_incident": 0.42105263157894735,
+      "ci_incident": [
+       0.2314162039203038,
+       0.637244485348399
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 9,
+      "collision": 6,
+      "precision_collision": 0.6666666666666666,
+      "ci_collision": [
+       0.35419734749908977,
+       0.8794184013172571
+      ],
+      "any_incident": 6,
+      "precision_incident": 0.6666666666666666,
+      "ci_incident": [
+       0.35419734749908977,
+       0.8794184013172571
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 8,
+      "collision": 5,
+      "precision_collision": 0.625,
+      "ci_collision": [
+       0.3057378545838018,
+       0.863158240538479
+      ],
+      "any_incident": 5,
+      "precision_incident": 0.625,
+      "ci_incident": [
+       0.3057378545838018,
+       0.863158240538479
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 4,
+      "collision": 3,
+      "precision_collision": 0.75,
+      "ci_collision": [
+       0.30063605244263664,
+       0.9544139373553638
+      ],
+      "any_incident": 3,
+      "precision_incident": 0.75,
+      "ci_incident": [
+       0.30063605244263664,
+       0.9544139373553638
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 2,
+      "collision": 2,
+      "precision_collision": 1.0,
+      "ci_collision": [
+       0.3423719528896193,
+       1.0
+      ],
+      "any_incident": 2,
+      "precision_incident": 1.0,
+      "ci_incident": [
+       0.3423719528896193,
+       1.0
+      ]
+     }
+    ],
+    "stage_A_congested": [
+     {
+      "camera_rule": "stage A congested, highest still above recall50",
+      "kept": 10,
+      "collision": 6,
+      "precision_collision": 0.6,
+      "ci_collision": [
+       0.3126695474501863,
+       0.8318224187964901
+      ],
+      "any_incident": 6,
+      "precision_incident": 0.6,
+      "ci_incident": [
+       0.3126695474501863,
+       0.8318224187964901
+      ]
+     },
+     {
+      "camera_rule": "stage A congested, highest still above recall80",
+      "kept": 15,
+      "collision": 7,
+      "precision_collision": 0.4666666666666667,
+      "ci_collision": [
+       0.24809225259746442,
+       0.6988336984894922
+      ],
+      "any_incident": 8,
+      "precision_incident": 0.5333333333333333,
+      "ci_incident": [
+       0.3011663015105079,
+       0.7519077474025356
+      ]
+     }
+    ]
+   },
+   "test | seen cameras": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 41,
+      "collision": 11,
+      "precision_collision": 0.2682926829268293,
+      "ci_collision": [
+       0.15694805281336685,
+       0.41933825276002934
+      ],
+      "any_incident": 15,
+      "precision_incident": 0.36585365853658536,
+      "ci_incident": [
+       0.23589630416936813,
+       0.5187957674783876
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 35,
+      "collision": 7,
+      "precision_collision": 0.2,
+      "ci_collision": [
+       0.10042319445900805,
+       0.35891936609462516
+      ],
+      "any_incident": 11,
+      "precision_incident": 0.3142857142857143,
+      "ci_incident": [
+       0.18550658059782457,
+       0.47980071879251973
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 22,
+      "collision": 6,
+      "precision_collision": 0.2727272727272727,
+      "ci_collision": [
+       0.13150582015814438,
+       0.48152123699001975
+      ],
+      "any_incident": 8,
+      "precision_incident": 0.36363636363636365,
+      "ci_incident": [
+       0.19732972772607896,
+       0.5704865065628195
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 12,
+      "collision": 4,
+      "precision_collision": 0.3333333333333333,
+      "ci_collision": [
+       0.13811783989736134,
+       0.609382412602386
+      ],
+      "any_incident": 5,
+      "precision_incident": 0.4166666666666667,
+      "ci_incident": [
+       0.19325746190524656,
+       0.6804926643446271
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 4,
+      "collision": 1,
+      "precision_collision": 0.25,
+      "ci_collision": [
+       0.045586062644636216,
+       0.6993639475573634
+      ],
+      "any_incident": 1,
+      "precision_incident": 0.25,
+      "ci_incident": [
+       0.045586062644636216,
+       0.6993639475573634
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 3,
+      "collision": 1,
+      "precision_collision": 0.3333333333333333,
+      "ci_collision": [
+       0.061490315276160515,
+       0.7923450448735121
+      ],
+      "any_incident": 1,
+      "precision_incident": 0.3333333333333333,
+      "ci_incident": [
+       0.061490315276160515,
+       0.7923450448735121
+      ]
+     }
+    ],
+    "stage_A_congested": [
+     {
+      "camera_rule": "stage A congested, highest still above recall50",
+      "kept": 29,
+      "collision": 7,
+      "precision_collision": 0.2413793103448276,
+      "ci_collision": [
+       0.12218268185062132,
+       0.4210795221832869
+      ],
+      "any_incident": 9,
+      "precision_incident": 0.3103448275862069,
+      "ci_incident": [
+       0.17275424489768068,
+       0.49230470472718546
+      ]
+     },
+     {
+      "camera_rule": "stage A congested, highest still above recall80",
+      "kept": 36,
+      "collision": 10,
+      "precision_collision": 0.2777777777777778,
+      "ci_collision": [
+       0.15848170025813796,
+       0.43992800216345146
+      ],
+      "any_incident": 14,
+      "precision_incident": 0.3888888888888889,
+      "ci_incident": [
+       0.24784655417822946,
+       0.5513582970325652
+      ]
+     }
+    ]
+   },
+   "auc | train": {
+    "n": 210,
+    "collision": [
+     0.5325714285714286,
+     0.39862495633880135,
+     0.6900609080841636
+    ],
+    "incident": [
+     0.567131647776809,
+     0.4706936278037742,
+     0.6780294898999869
+    ],
+    "collision_by_stage_A_congested": 0.593469387755102,
+    "incident_by_stage_A_congested": 0.5978639930252834
+   },
+   "auc | test": {
+    "n": 61,
+    "collision": [
+     0.5981912144702842,
+     0.36857954545454547,
+     0.7534483512940959
+    ],
+    "incident": [
+     0.5846681922196796,
+     0.4049616878163789,
+     0.72225790513834
+    ],
+    "collision_by_stage_A_congested": 0.6750645994832042,
+    "incident_by_stage_A_congested": 0.601258581235698
+   }
+  },
+  "research": {
+   "events": 385,
+   "closed": 385,
+   "with_monitored_camera_within_2km": 104,
+   "with_camera_score": 104,
+   "all_events_no_camera_needed": {
+    "train": [
+     {
+      "camera_rule": "every alarm event",
+      "kept": 385,
+      "collision": 84,
+      "precision_collision": 0.21818181818181817,
+      "ci_collision": [
+       0.1798199911890101,
+       0.262112147759086
+      ],
+      "any_incident": 131,
+      "precision_incident": 0.34025974025974026,
+      "ci_incident": [
+       0.2947179181882339,
+       0.3889579025058481
+      ]
+     }
+    ],
+    "test": [
+     {
+      "camera_rule": "every alarm event",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ]
+   },
+   "train | all cameras": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 104,
+      "collision": 24,
+      "precision_collision": 0.23076923076923078,
+      "ci_collision": [
+       0.1602629748785753,
+       0.3204568957464896
+      ],
+      "any_incident": 36,
+      "precision_incident": 0.34615384615384615,
+      "ci_incident": [
+       0.2616756462128144,
+       0.4415928512872227
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 80,
+      "collision": 16,
+      "precision_collision": 0.2,
+      "ci_collision": [
+       0.1270273637929335,
+       0.3004644779658116
+      ],
+      "any_incident": 27,
+      "precision_incident": 0.3375,
+      "ci_incident": [
+       0.24345459812221978,
+       0.4464368161637671
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 26,
+      "collision": 6,
+      "precision_collision": 0.23076923076923078,
+      "ci_collision": [
+       0.11033699683676688,
+       0.42051925751956787
+      ],
+      "any_incident": 11,
+      "precision_incident": 0.4230769230769231,
+      "ci_incident": [
+       0.255441899027294,
+       0.6105170307888017
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 8,
+      "collision": 3,
+      "precision_collision": 0.375,
+      "ci_collision": [
+       0.13684175946152105,
+       0.6942621454161982
+      ],
+      "any_incident": 4,
+      "precision_incident": 0.5,
+      "ci_incident": [
+       0.2152125268244419,
+       0.7847874731755581
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 3,
+      "collision": 2,
+      "precision_collision": 0.6666666666666666,
+      "ci_collision": [
+       0.20765495512648788,
+       0.9385096847238393
+      ],
+      "any_incident": 2,
+      "precision_incident": 0.6666666666666666,
+      "ci_incident": [
+       0.20765495512648788,
+       0.9385096847238393
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ],
+    "stage_A_congested": [
+     {
+      "camera_rule": "stage A congested, highest still above recall50",
+      "kept": 73,
+      "collision": 19,
+      "precision_collision": 0.2602739726027397,
+      "ci_collision": [
+       0.17342050231153916,
+       0.37109705068059007
+      ],
+      "any_incident": 28,
+      "precision_incident": 0.3835616438356164,
+      "ci_incident": [
+       0.28050439402671845,
+       0.49826127456945857
+      ]
+     },
+     {
+      "camera_rule": "stage A congested, highest still above recall80",
+      "kept": 100,
+      "collision": 23,
+      "precision_collision": 0.23,
+      "ci_collision": [
+       0.15843154746876406,
+       0.321545648568277
+      ],
+      "any_incident": 35,
+      "precision_incident": 0.35,
+      "ci_incident": [
+       0.26364104653478027,
+       0.4474573957080203
+      ]
+     }
+    ]
+   },
+   "train | all cameras | tier month": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 16,
+      "collision": 5,
+      "precision_collision": 0.3125,
+      "ci_collision": [
+       0.14164435051961052,
+       0.5559606813326594
+      ],
+      "any_incident": 9,
+      "precision_incident": 0.5625,
+      "ci_incident": [
+       0.3317819560677652,
+       0.7690163666481449
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 14,
+      "collision": 4,
+      "precision_collision": 0.2857142857142857,
+      "ci_collision": [
+       0.11721187910109102,
+       0.546495411724844
+      ],
+      "any_incident": 8,
+      "precision_incident": 0.5714285714285714,
+      "ci_incident": [
+       0.3259026690286935,
+       0.7861949006959947
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 2,
+      "collision": 0,
+      "precision_collision": 0.0,
+      "ci_collision": [
+       0.0,
+       0.6576280471103807
+      ],
+      "any_incident": 1,
+      "precision_incident": 0.5,
+      "ci_incident": [
+       0.09452865480086611,
+       0.905471345199134
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 1,
+      "collision": 0,
+      "precision_collision": 0.0,
+      "ci_collision": [
+       0.0,
+       0.7934567085261071
+      ],
+      "any_incident": 0,
+      "precision_incident": 0.0,
+      "ci_incident": [
+       0.0,
+       0.7934567085261071
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ]
+   },
+   "train | all cameras | tier week": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 18,
+      "collision": 7,
+      "precision_collision": 0.3888888888888889,
+      "ci_collision": [
+       0.2030499192693116,
+       0.6138133141934383
+      ],
+      "any_incident": 8,
+      "precision_incident": 0.4444444444444444,
+      "ci_incident": [
+       0.24559231101389123,
+       0.6628393057174836
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 13,
+      "collision": 4,
+      "precision_collision": 0.3076923076923077,
+      "ci_collision": [
+       0.1268049716161809,
+       0.5763111218666236
+      ],
+      "any_incident": 5,
+      "precision_incident": 0.38461538461538464,
+      "ci_incident": [
+       0.17709446581236818,
+       0.6447751902773147
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 8,
+      "collision": 3,
+      "precision_collision": 0.375,
+      "ci_collision": [
+       0.13684175946152105,
+       0.6942621454161982
+      ],
+      "any_incident": 4,
+      "precision_incident": 0.5,
+      "ci_incident": [
+       0.2152125268244419,
+       0.7847874731755581
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 3,
+      "collision": 2,
+      "precision_collision": 0.6666666666666666,
+      "ci_collision": [
+       0.20765495512648788,
+       0.9385096847238393
+      ],
+      "any_incident": 2,
+      "precision_incident": 0.6666666666666666,
+      "ci_incident": [
+       0.20765495512648788,
+       0.9385096847238393
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 2,
+      "collision": 2,
+      "precision_collision": 1.0,
+      "ci_collision": [
+       0.3423719528896193,
+       1.0
+      ],
+      "any_incident": 2,
+      "precision_incident": 1.0,
+      "ci_incident": [
+       0.3423719528896193,
+       1.0
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ]
+   },
+   "train | all cameras | tier day": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 70,
+      "collision": 12,
+      "precision_collision": 0.17142857142857143,
+      "ci_collision": [
+       0.10087625712010549,
+       0.27616866064982365
+      ],
+      "any_incident": 19,
+      "precision_incident": 0.2714285714285714,
+      "ci_incident": [
+       0.18119460808784751,
+       0.3854453347086249
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 53,
+      "collision": 8,
+      "precision_collision": 0.1509433962264151,
+      "ci_collision": [
+       0.07852324257781651,
+       0.2705450454365954
+      ],
+      "any_incident": 14,
+      "precision_incident": 0.2641509433962264,
+      "ci_incident": [
+       0.16437206511316813,
+       0.3958092105722453
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 16,
+      "collision": 3,
+      "precision_collision": 0.1875,
+      "ci_collision": [
+       0.06591478773586763,
+       0.4300935986845823
+      ],
+      "any_incident": 6,
+      "precision_incident": 0.375,
+      "ci_incident": [
+       0.18480982554752803,
+       0.6135935290206519
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 4,
+      "collision": 1,
+      "precision_collision": 0.25,
+      "ci_collision": [
+       0.045586062644636216,
+       0.6993639475573634
+      ],
+      "any_incident": 2,
+      "precision_incident": 0.5,
+      "ci_incident": [
+       0.15003570882017145,
+       0.8499642911798285
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 1,
+      "collision": 0,
+      "precision_collision": 0.0,
+      "ci_collision": [
+       0.0,
+       0.7934567085261071
+      ],
+      "any_incident": 0,
+      "precision_incident": 0.0,
+      "ci_incident": [
+       0.0,
+       0.7934567085261071
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ]
+   },
+   "train | held-out cameras": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 35,
+      "collision": 11,
+      "precision_collision": 0.3142857142857143,
+      "ci_collision": [
+       0.18550658059782457,
+       0.47980071879251973
+      ],
+      "any_incident": 14,
+      "precision_incident": 0.4,
+      "ci_incident": [
+       0.25550504933307244,
+       0.5642758041848053
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 22,
+      "collision": 6,
+      "precision_collision": 0.2727272727272727,
+      "ci_collision": [
+       0.13150582015814438,
+       0.48152123699001975
+      ],
+      "any_incident": 9,
+      "precision_incident": 0.4090909090909091,
+      "ci_incident": [
+       0.23255559668820378,
+       0.6126552261710619
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 10,
+      "collision": 3,
+      "precision_collision": 0.3,
+      "ci_collision": [
+       0.10778928748621182,
+       0.6032267800204347
+      ],
+      "any_incident": 5,
+      "precision_incident": 0.5,
+      "ci_incident": [
+       0.2365895936154873,
+       0.7634104063845127
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 3,
+      "collision": 2,
+      "precision_collision": 0.6666666666666666,
+      "ci_collision": [
+       0.20765495512648788,
+       0.9385096847238393
+      ],
+      "any_incident": 2,
+      "precision_incident": 0.6666666666666666,
+      "ci_incident": [
+       0.20765495512648788,
+       0.9385096847238393
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 2,
+      "collision": 2,
+      "precision_collision": 1.0,
+      "ci_collision": [
+       0.3423719528896193,
+       1.0
+      ],
+      "any_incident": 2,
+      "precision_incident": 1.0,
+      "ci_incident": [
+       0.3423719528896193,
+       1.0
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ],
+    "stage_A_congested": [
+     {
+      "camera_rule": "stage A congested, highest still above recall50",
+      "kept": 23,
+      "collision": 9,
+      "precision_collision": 0.391304347826087,
+      "ci_collision": [
+       0.22157377982382145,
+       0.5921482039625401
+      ],
+      "any_incident": 11,
+      "precision_incident": 0.4782608695652174,
+      "ci_incident": [
+       0.29236869539945726,
+       0.6703757013578151
+      ]
+     },
+     {
+      "camera_rule": "stage A congested, highest still above recall80",
+      "kept": 34,
+      "collision": 11,
+      "precision_collision": 0.3235294117647059,
+      "ci_collision": [
+       0.19131451326458573,
+       0.49157415951880606
+      ],
+      "any_incident": 14,
+      "precision_incident": 0.4117647058823529,
+      "ci_incident": [
+       0.2636573778568886,
+       0.5777869585348073
+      ]
+     }
+    ]
+   },
+   "train | seen cameras": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 69,
+      "collision": 13,
+      "precision_collision": 0.18840579710144928,
+      "ci_collision": [
+       0.11354641477529213,
+       0.2961315714303925
+      ],
+      "any_incident": 22,
+      "precision_incident": 0.3188405797101449,
+      "ci_incident": [
+       0.2209460520472577,
+       0.4358434748165124
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 58,
+      "collision": 10,
+      "precision_collision": 0.1724137931034483,
+      "ci_collision": [
+       0.09644189395085108,
+       0.2890850005667552
+      ],
+      "any_incident": 18,
+      "precision_incident": 0.3103448275862069,
+      "ci_incident": [
+       0.20621934414805676,
+       0.4380330684673994
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 16,
+      "collision": 3,
+      "precision_collision": 0.1875,
+      "ci_collision": [
+       0.06591478773586763,
+       0.4300935986845823
+      ],
+      "any_incident": 6,
+      "precision_incident": 0.375,
+      "ci_incident": [
+       0.18480982554752803,
+       0.6135935290206519
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 5,
+      "collision": 1,
+      "precision_collision": 0.2,
+      "ci_collision": [
+       0.036223160969787456,
+       0.6244717358814612
+      ],
+      "any_incident": 2,
+      "precision_incident": 0.4,
+      "ci_incident": [
+       0.11761823115925325,
+       0.769280067791163
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 1,
+      "collision": 0,
+      "precision_collision": 0.0,
+      "ci_collision": [
+       0.0,
+       0.7934567085261071
+      ],
+      "any_incident": 0,
+      "precision_incident": 0.0,
+      "ci_incident": [
+       0.0,
+       0.7934567085261071
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ],
+    "stage_A_congested": [
+     {
+      "camera_rule": "stage A congested, highest still above recall50",
+      "kept": 50,
+      "collision": 10,
+      "precision_collision": 0.2,
+      "ci_collision": [
+       0.11243629945973886,
+       0.3303737210448524
+      ],
+      "any_incident": 17,
+      "precision_incident": 0.34,
+      "ci_incident": [
+       0.2243676963506106,
+       0.47846431458517147
+      ]
+     },
+     {
+      "camera_rule": "stage A congested, highest still above recall80",
+      "kept": 66,
+      "collision": 12,
+      "precision_collision": 0.18181818181818182,
+      "ci_collision": [
+       0.1071850142576424,
+       0.2914541921751999
+      ],
+      "any_incident": 21,
+      "precision_incident": 0.3181818181818182,
+      "ci_incident": [
+       0.21848849400185993,
+       0.43787676681690707
+      ]
+     }
+    ]
+   },
+   "test | all cameras": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ],
+    "stage_A_congested": [
+     {
+      "camera_rule": "stage A congested, highest still above recall50",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "stage A congested, highest still above recall80",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ]
+   },
+   "test | held-out cameras": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ],
+    "stage_A_congested": [
+     {
+      "camera_rule": "stage A congested, highest still above recall50",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "stage A congested, highest still above recall80",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ]
+   },
+   "test | seen cameras": {
+    "confirmer": [
+     {
+      "camera_rule": "alarm alone (camera in reach, scored)",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 50% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 20% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 10% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 5% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "confirmer score in the top 2% of calm twins",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ],
+    "stage_A_congested": [
+     {
+      "camera_rule": "stage A congested, highest still above recall50",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     },
+     {
+      "camera_rule": "stage A congested, highest still above recall80",
+      "kept": 0,
+      "collision": 0,
+      "precision_collision": NaN,
+      "ci_collision": [
+       NaN,
+       NaN
+      ],
+      "any_incident": 0,
+      "precision_incident": NaN,
+      "ci_incident": [
+       NaN,
+       NaN
+      ]
+     }
+    ]
+   },
+   "auc | train": {
+    "n": 104,
+    "collision": [
+     0.4505208333333333,
+     0.2770175994650758,
+     0.6172166375291376
+    ],
+    "incident": [
+     0.5138888888888888,
+     0.3758200550101959,
+     0.6676417901347478
+    ],
+    "collision_by_stage_A_congested": 0.5328125,
+    "incident_by_stage_A_congested": 0.548202614379085
+   }
+  }
+ }
+}

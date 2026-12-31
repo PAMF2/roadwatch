@@ -21,6 +21,13 @@ DATA = os.environ.get("ROADWATCH_DATA") or os.path.join(ROOT, "data")
 MODEL_DIR = os.environ.get("ROADWATCH_MODEL") or os.path.join(ROOT, "model")
 WEB = os.path.join(ROOT, "web")
 
+
+def manifest_file(model_dir=None):
+    """The manifest in use: `model/manifest.json`, or `model/manifest_<NAME>.json` when another model is
+    selected (`python run.py --model NAME`, or the environment variable ROADWATCH_MANIFEST=NAME)."""
+    name = os.environ.get("ROADWATCH_MANIFEST")
+    return os.path.join(model_dir or MODEL_DIR, f"manifest_{name}.json" if name else "manifest.json")
+
 USER_AGENT = "roadwatch research prototype (https://github.com/PAMF2)"
 FEED_5MIN = "https://pems.dot.ca.gov/feeds/D%d/Data/5min/"
 FEED_ARCHIVE = "https://pems.dot.ca.gov/feeds/clhouse/d%02d/%04d/%02d/text/station_5min/"

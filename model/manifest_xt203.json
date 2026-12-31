@@ -1,0 +1,517 @@
+{
+ "name": "xt203_e51_days203_big",
+ "description": "Research booster (XGBoost, 900 trees of up to 127 leaves) trained on 203 days of the XTraffic 2024 dataset. 127 inputs: 60 minutes of the station's speed, occupancy and flow, 30 minutes of the first station up- and downstream, the second ones, the clock, differences from a usual value (same weekday of the 6 weeks before). No station identity, no coordinates. Opt-in: python run.py --model xt203.",
+ "default": false,
+ "inputs": "xt127",
+ "file": "xt203_e51_days203_big.json",
+ "sha256": "95a6d707d9fa628bff0ef8b6ab38728fb66d9a0d5e5cd99a319f4f482ecda6b4",
+ "format": "XGBoost booster saved as JSON (no pickle); read by roadwatch/features_xt.py + xgboost",
+ "obtain": "the file is the research study's final_e51_days203_big_0.json (same sha256); it is not in the public repository because of its licence, see the README",
+ "requires": {
+  "python": "3.11",
+  "xgboost": "3.2.0",
+  "numpy": "2.4.6"
+ },
+ "licence": {
+  "training_data": "XTraffic (Kaggle gpxlcj/xtraffic), CC BY-NC 4.0",
+  "commercial_use": false,
+  "use": "Research and other non-commercial use only, with credit to the XTraffic authors. Do not use this model, or alarms made with it, in a paid product or service.",
+  "why_not_default": "The code of this repository is under the Apache License 2.0, which allows commercial use. A model fitted on non-commercial data cannot be offered under those terms, so it is never the default and is loaded only when asked for by name. (Whether a licence on data binds a model fitted on it is not settled; this is the careful reading, not legal advice.)"
+ },
+ "stations": {
+  "file": "stations_xt.csv",
+  "sha256": "1e87333424974711e11d30715e4ea54231ce81add3fc662b0f71fc44fbd244c6",
+  "note": "stations.csv plus x_up1, x_dn1, x_up2, x_dn2: the row numbers of the first and second station up- and downstream by the booster's own rule (next stations that measured on at least half of 1-21 Nov 2026; none when further than 3 miles for the first or 6 for the second)."
+ },
+ "training": {
+  "fit_period": "203 days of 2024, XTraffic dataset (8,601 mainline sensors)",
+  "threshold_period": "1 to 15 November 2024",
+  "districts": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   10,
+   12
+  ],
+  "labels": "California Highway Patrol dispatch log of 2024 as shipped with XTraffic: collisions within 800 m of a sensor on the same route and direction",
+  "frozen": "2026-12-31 03:32:50 (machine time of the research run)",
+  "source": "research/autoresearch-loop: results.md, product/freeze.json, product/sealed.json"
+ },
+ "research_test_2024": {
+  "period": "February 2024, opened once (2026-12-31 03:46:06, machine time of the research run)",
+  "collisions_in_range": 10161,
+  "definition": "another yardstick than the 2026 numbers: dispatch log instead of crash reports, found = an alarm from 15 minutes before to 30 minutes after the logged minute; thresholds set on 1-15 Nov 2024",
+  "this_model": {
+   "day": {
+    "found_share": 0.3339,
+    "interval": [
+     0.3174,
+     0.348
+    ],
+    "false_alarms_per_station_day": 0.586
+   },
+   "week": {
+    "found_share": 0.2342,
+    "interval": [
+     0.2185,
+     0.2483
+    ],
+    "false_alarms_per_station_day": 0.1232
+   },
+   "month": {
+    "found_share": 0.1451,
+    "interval": [
+     0.1293,
+     0.1608
+    ],
+    "false_alarms_per_station_day": 0.0274
+   }
+  },
+  "booster_on_40_days": {
+   "day": {
+    "found_share": 0.314,
+    "interval": [
+     0.2939,
+     0.332
+    ],
+    "false_alarms_per_station_day": 0.5063
+   },
+   "week": {
+    "found_share": 0.2171,
+    "interval": [
+     0.2015,
+     0.2316
+    ],
+    "false_alarms_per_station_day": 0.1286
+   },
+   "month": {
+    "found_share": 0.1331,
+    "interval": [
+     0.1182,
+     0.1485
+    ],
+    "false_alarms_per_station_day": 0.0276
+   }
+  },
+  "mean_gain_over_the_40_day_booster_points": 1.63,
+  "mean_gain_interval": [
+   1.16,
+   2.15
+  ],
+  "stack_with_corridor_network": {
+   "integrated": false,
+   "note": "The study's rule named the stack of a booster and a corridor network its winner on the search days. On the sealed month it was worse than the 40-day booster on the mean of the three levels and is not part of roadwatch.",
+   "mean_difference_points": -0.52,
+   "interval": [
+    -0.87,
+    -0.18
+   ],
+   "found_share": {
+    "day": 0.3408,
+    "week": 0.1894,
+    "month": 0.1185
+   },
+   "false_alarms_per_station_day": {
+    "day": 0.9022,
+    "week": 0.1401,
+    "month": 0.036
+   }
+  }
+ },
+ "holdout_2026": {
+  "period": "2026-12-01 to 2026-12-14",
+  "built_utc": "2026-12-31 05:39",
+  "source": "research/model-integration: plan.md (written first), measure.py, measure.json, measure.md",
+  "definition": "the default model's yardstick: crash reports (CCRS); found = an alarm on a measuring station within 800 m, same route, from 5 minutes before to 30 minutes after the recorded time; false alarm = no recorded collision within 3 km and 90 minutes; rate per measuring station per day; intervals by resampling the 14 days. Every model runs at the false-alarm rates that the reference model (manifest_r2.json, the default until 2026-12-31) obtained at its thresholds; 'diff' = share of collisions found, this model minus the reference",
+  "verdict": "Not better on 2026 data than the 2026 models: against the reference it finds fewer collisions at the daily level and shows no clear difference at the weekly and monthly levels; against the present default it is behind on the mean of the three levels. It is offered for research only.",
+  "nine_districts": {
+   "districts": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12
+   ],
+   "collisions_in_range": 1980,
+   "reference_model_r2_at_its_thresholds": {
+    "day": {
+     "found": 712,
+     "found_share": 0.36,
+     "interval": [
+      0.337,
+      0.381
+     ],
+     "false_alarms_per_station_day": 1.038,
+     "alarms": 82272,
+     "alarms_matching_a_collision": 956
+    },
+    "week": {
+     "found": 581,
+     "found_share": 0.293,
+     "interval": [
+      0.277,
+      0.31
+     ],
+     "false_alarms_per_station_day": 0.189,
+     "alarms": 17711,
+     "alarms_matching_a_collision": 831
+    },
+    "month": {
+     "found": 388,
+     "found_share": 0.196,
+     "interval": [
+      0.179,
+      0.213
+     ],
+     "false_alarms_per_station_day": 0.045,
+     "alarms": 4906,
+     "alarms_matching_a_collision": 544
+    }
+   },
+   "this_model_at_the_same_false_alarm_rates": {
+    "day": {
+     "found": 625,
+     "found_share": 0.316,
+     "interval": [
+      0.3,
+      0.333
+     ],
+     "false_alarms_per_station_day": 1.038,
+     "alarms": 81619,
+     "alarms_matching_a_collision": 856,
+     "diff": -0.044,
+     "diff_ci_day": [
+      -0.06,
+      -0.027
+     ]
+    },
+    "week": {
+     "found": 577,
+     "found_share": 0.291,
+     "interval": [
+      0.274,
+      0.31
+     ],
+     "false_alarms_per_station_day": 0.189,
+     "alarms": 17822,
+     "alarms_matching_a_collision": 845,
+     "diff": -0.002,
+     "diff_ci_day": [
+      -0.013,
+      0.009
+     ]
+    },
+    "month": {
+     "found": 381,
+     "found_share": 0.192,
+     "interval": [
+      0.176,
+      0.21
+     ],
+     "false_alarms_per_station_day": 0.045,
+     "alarms": 4979,
+     "alarms_matching_a_collision": 551,
+     "diff": -0.004,
+     "diff_ci_day": [
+      -0.023,
+      0.014
+     ]
+    },
+    "mean_difference_of_the_three_levels": -0.016,
+    "mean_difference_interval": [
+     -0.026,
+     -0.007
+    ]
+   },
+   "this_model_minus_the_default_model_at_those_rates": {
+    "day": {
+     "difference": -0.053,
+     "interval": [
+      -0.068,
+      -0.035
+     ]
+    },
+    "week": {
+     "difference": -0.011,
+     "interval": [
+      -0.022,
+      0.0
+     ]
+    },
+    "month": {
+     "difference": -0.019,
+     "interval": [
+      -0.033,
+      -0.005
+     ]
+    },
+    "mean_of_the_three": {
+     "difference": -0.027,
+     "interval": [
+      -0.035,
+      -0.019
+     ]
+    }
+   },
+   "this_model_at_the_thresholds_shipped_here": {
+    "day": {
+     "found": 704,
+     "found_share": 0.356,
+     "interval": [
+      0.33,
+      0.38
+     ],
+     "false_alarms_per_station_day": 0.622,
+     "alarms": 52308,
+     "alarms_matching_a_collision": 991
+    },
+    "week": {
+     "found": 547,
+     "found_share": 0.276,
+     "interval": [
+      0.26,
+      0.293
+     ],
+     "false_alarms_per_station_day": 0.149,
+     "alarms": 14419,
+     "alarms_matching_a_collision": 799
+    },
+    "month": {
+     "found": 342,
+     "found_share": 0.173,
+     "interval": [
+      0.154,
+      0.191
+     ],
+     "false_alarms_per_station_day": 0.038,
+     "alarms": 4458,
+     "alarms_matching_a_collision": 513
+    }
+   }
+  },
+  "six_districts_of_the_default_models_test": {
+   "districts": [
+    3,
+    5,
+    6,
+    8,
+    10,
+    11
+   ],
+   "collisions_in_range": 839,
+   "reference_model_r2_at_its_thresholds": {
+    "day": {
+     "found": 282,
+     "found_share": 0.336,
+     "interval": [
+      0.303,
+      0.366
+     ],
+     "false_alarms_per_station_day": 0.721,
+     "alarms": 34432,
+     "alarms_matching_a_collision": 388
+    },
+    "week": {
+     "found": 221,
+     "found_share": 0.263,
+     "interval": [
+      0.238,
+      0.289
+     ],
+     "false_alarms_per_station_day": 0.126,
+     "alarms": 6992,
+     "alarms_matching_a_collision": 323
+    },
+    "month": {
+     "found": 147,
+     "found_share": 0.175,
+     "interval": [
+      0.148,
+      0.201
+     ],
+     "false_alarms_per_station_day": 0.03,
+     "alarms": 1905,
+     "alarms_matching_a_collision": 214
+    }
+   },
+   "this_model_at_the_same_false_alarm_rates": {
+    "day": {
+     "found": 248,
+     "found_share": 0.296,
+     "interval": [
+      0.264,
+      0.329
+     ],
+     "false_alarms_per_station_day": 0.721,
+     "alarms": 34154,
+     "alarms_matching_a_collision": 341,
+     "diff": -0.041,
+     "diff_ci_day": [
+      -0.06,
+      -0.021
+     ]
+    },
+    "week": {
+     "found": 238,
+     "found_share": 0.284,
+     "interval": [
+      0.253,
+      0.314
+     ],
+     "false_alarms_per_station_day": 0.126,
+     "alarms": 7175,
+     "alarms_matching_a_collision": 341,
+     "diff": 0.02,
+     "diff_ci_day": [
+      -0.002,
+      0.042
+     ]
+    },
+    "month": {
+     "found": 152,
+     "found_share": 0.181,
+     "interval": [
+      0.15,
+      0.215
+     ],
+     "false_alarms_per_station_day": 0.03,
+     "alarms": 1982,
+     "alarms_matching_a_collision": 226,
+     "diff": 0.006,
+     "diff_ci_day": [
+      -0.019,
+      0.03
+     ]
+    },
+    "mean_difference_of_the_three_levels": -0.005,
+    "mean_difference_interval": [
+     -0.022,
+     0.011
+    ]
+   },
+   "this_model_minus_the_default_model_at_those_rates": {
+    "day": {
+     "difference": -0.061,
+     "interval": [
+      -0.076,
+      -0.043
+     ]
+    },
+    "week": {
+     "difference": 0.0,
+     "interval": [
+      -0.019,
+      0.02
+     ]
+    },
+    "month": {
+     "difference": -0.018,
+     "interval": [
+      -0.039,
+      0.003
+     ]
+    },
+    "mean_of_the_three": {
+     "difference": -0.026,
+     "interval": [
+      -0.04,
+      -0.014
+     ]
+    }
+   },
+   "this_model_at_the_thresholds_shipped_here": {
+    "day": {
+     "found": 273,
+     "found_share": 0.325,
+     "interval": [
+      0.286,
+      0.367
+     ],
+     "false_alarms_per_station_day": 0.406,
+     "alarms": 20547,
+     "alarms_matching_a_collision": 373
+    },
+    "week": {
+     "found": 220,
+     "found_share": 0.262,
+     "interval": [
+      0.236,
+      0.291
+     ],
+     "false_alarms_per_station_day": 0.098,
+     "alarms": 5684,
+     "alarms_matching_a_collision": 321
+    },
+    "month": {
+     "found": 139,
+     "found_share": 0.166,
+     "interval": [
+      0.134,
+      0.197
+     ],
+     "false_alarms_per_station_day": 0.026,
+     "alarms": 1782,
+     "alarms_matching_a_collision": 213
+    }
+   }
+  }
+ },
+ "budget_share": {
+  "levels": {
+   "month": 0.001289306,
+   "week": 0.0026573572,
+   "day": 0.0191258893
+  },
+  "note": "Share of scored station-steps at or over each level's threshold on 1-14 Dec 2026, nine districts (measure.json). Used by roadwatch/drift.py when enabled.",
+  "enabled": false,
+  "replay": "1-14 Dec 2026, nine districts, with the reference model's shares (manifest_r2.json) and the 7 days before as history: 0.732 / 0.158 / 0.040 false alarms per station per day (daily / weekly / monthly) against 0.622 / 0.149 / 0.038 with the fixed thresholds; allowed 1.000 / 0.143 / 0.033. The fixed thresholds are nearer at the weekly and monthly levels, so the tracker is off (measure.md)."
+ },
+ "tiers": [
+  {
+   "name": "confirmed",
+   "label": "Strictest level",
+   "min_score": 5.835726261138916,
+   "persist": 1,
+   "note": "Score only, no confirmation rules: the threshold that gave about 5 alarm events a day on 1-15 Nov 2024. On 1-14 Dec 2026 (nine districts) it raised 61 alarms, 35 of them (57%, interval 45 to 69%) with a recorded collision within 800 m, and found 35 of 1980 collisions. The reference model (manifest_r2.json) at a threshold with as many alarms: 28 of 61. \"Confirmed\" on the page means this strictest level, not a verified collision.",
+   "holdout_2026": {
+    "alarms": 61,
+    "alarms_matching_a_collision_800m": 35,
+    "share": 0.574,
+    "interval": [
+     0.449,
+     0.69
+    ],
+    "collisions_found": 35,
+    "collisions_in_range": 1980
+   }
+  },
+  {
+   "name": "month",
+   "label": "Monthly level",
+   "min_score": 2.2140843215639463,
+   "persist": 2,
+   "allowed_false_alarms_per_station_day": 0.033
+  },
+  {
+   "name": "week",
+   "label": "Weekly level",
+   "min_score": 1.7144852982781833,
+   "persist": 1,
+   "allowed_false_alarms_per_station_day": 0.143
+  },
+  {
+   "name": "day",
+   "label": "Daily level",
+   "min_score": 0.61622664115042,
+   "persist": 1,
+   "allowed_false_alarms_per_station_day": 1.0
+  }
+ ]
+}

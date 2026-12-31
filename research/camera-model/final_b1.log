@@ -1,0 +1,9 @@
+span           test      train     
+test_cam          0    1     0    1
+cons label                         
+B1   collision   77   33   132   62
+     twin       100   49   255   90
+B2   collision   26    7    65   27
+     hard        37   18    43   18
+     twin       645  261  1350  540
+day (sun up) by label: {('B1', 'collision', False): 2, ('B1', 'collision', True): 302, ('B1', 'twin', True): 494, ('B2', 'collision', False): 45, ('B2', 'collision', True): 80, ('B2', 'hard', True): 116, ('B2', 'twin', False): 401, ('B2', 'twin', True): 2395}

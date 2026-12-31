@@ -27,9 +27,27 @@ class TempData:
         shutil.rmtree(self.dir, ignore_errors=True)
 
 
-def equality_case(data_dir, S):
+class Selected:
+    """Select a model of model/ by name (manifest_<name>.json) for the length of a `with` block."""
+
+    def __init__(self, name):
+        self.name = name
+
+    def __enter__(self):
+        self.old = os.environ.get("ROADWATCH_MANIFEST")
+        os.environ["ROADWATCH_MANIFEST"] = self.name
+
+    def __exit__(self, *exc):
+        if self.old is None:
+            del os.environ["ROADWATCH_MANIFEST"]
+        else:
+            os.environ["ROADWATCH_MANIFEST"] = self.old
+
+
+def equality_case(data_dir, S, scores="expected.npz"):
     """Copy the saved live files into data_dir/live and return (day number, usual profile for that day as full
-    arrays, expected scores [rows, own stations], first row, own station columns)."""
+    arrays, expected scores [rows, own stations], first row, own station columns). `scores`: the file of the
+    expected scores (expected.npz: the model of manifest_r2.json; expected_r3.npz: the default model)."""
     import datetime as dt
     from roadwatch.common import DAY, day_of
     with np.load(os.path.join(FIXTURES, "equality", "expected.npz")) as f:
@@ -46,4 +64,7 @@ def equality_case(data_dir, S):
         a[r0:r0 + len(part), ext] = part
         usual[k] = a
     day = day_of(dt.datetime.strptime(str(z["date"]), "%Y%m%d"))
+    if scores != "expected.npz":
+        with np.load(os.path.join(FIXTURES, "equality", scores)) as f:
+            return day, usual, f["scores"], r0, own
     return day, usual, z["scores"], r0, own

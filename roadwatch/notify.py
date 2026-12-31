@@ -32,8 +32,8 @@ import os
 from . import evaluate, explain, fuse
 from .cameras import Cameras
 from .collect import incidents_path
-from .common import (MODEL_DIR, ROOT, Tail, append_jsonl, fmt, http_post_json, log, now_pacific, path, read_json,
-                     read_jsonl)
+from .common import (ROOT, Tail, append_jsonl, fmt, http_post_json, log, manifest_file, now_pacific, path,
+                     read_json, read_jsonl)
 from .detect import alarms_path
 
 NOTICE = "research prototype, unverified alarm"
@@ -165,7 +165,7 @@ class Notifier:
 
     def __init__(self):
         self.cfg = load_config()
-        self.tiers = [t["name"] for t in read_json(os.path.join(MODEL_DIR, "manifest.json"))["tiers"]]
+        self.tiers = [t["name"] for t in read_json(manifest_file())["tiers"]]
         self.alarms, self.incidents = Tail(alarms_path, "alarm_time", hours=3), Tail(incidents_path, "logged", hours=5)
         self.cameras = Cameras()
         self.log = read_jsonl(alerts_path())

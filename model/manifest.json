@@ -1,8 +1,8 @@
 {
- "name": "model_r2_noD_030405060708101112",
- "description": "Gradient boosting (scikit-learn HistGradientBoostingClassifier, 200 trees) on speed, flow, occupancy, the station's usual profile and three neighbours up- and downstream. No lane inputs, no station identity, no coordinates.",
- "file": "model_r2_noD_030405060708101112.pkl",
- "sha256": "36b80d58746070d9dcd0459bcc9ae48fa503f68bfe228b3ea69fc951d2ee98dc",
+ "name": "model_r3_noD_big_030405060708101112",
+ "description": "Gradient boosting (scikit-learn HistGradientBoostingClassifier, 600 trees of up to 63 leaves, learning rate 0.05) on speed, flow, occupancy, the station's usual profile and three neighbours up- and downstream. No lane inputs, no station identity, no coordinates. The same inputs and model type as the previous default (manifest_r2.json), fitted on 30 days instead of 21 and three times larger.",
+ "file": "model_r3_noD_big_030405060708101112.pkl",
+ "sha256": "33b43d7ee65da3b3279423b2d47ae4a48d095575c58dcff504a54a09bd8f2155",
  "format": "pickle of a dict: model (fitted classifier), inputs (names used), all_inputs (names in column order)",
  "requires": {
   "python": "3.11",
@@ -15,8 +15,8 @@
   "note": "10,081 mainline stations of districts 3-12 from the PeMS station table of 2026-12-30. dn1..up3 = row numbers of the next stations down- and upstream that measured on at least half of 1-21 Nov 2026 (-1 = none or more than 5 miles per hop)."
  },
  "training": {
-  "fit_period": "2026-11-01 to 2026-11-21",
-  "threshold_period": "22, 23, 24, 25 and 30 Nov 2026",
+  "fit_period": "2026-11-01 to 2026-11-30",
+  "threshold_period": "1 to 14 Dec 2026, without crash labels: each threshold flags the same share of scored station-steps as the previous model's threshold did on those days",
   "districts": [
    3,
    4,
@@ -29,44 +29,15 @@
    12
   ],
   "labels": "California Crash Reporting System (CCRS) 2026: collisions within 800 m of a station on the same route",
-  "frozen_utc": "2026-12-30 20:52"
- },
- "validation": {
-  "period": "22, 23, 24, 25 and 30 Nov 2026",
-  "districts": [
-   3,
-   4,
-   5,
-   6,
-   7,
-   8,
-   10,
-   11,
-   12
-  ],
-  "collisions_in_range": 717,
-  "note": "The thresholds were set on these days, so these numbers are optimistic.",
-  "levels": {
-   "day": {
-    "found_share": 0.344,
-    "false_alarms_per_station_day": 0.747,
-    "allowed": 1.0
-   },
-   "week": {
-    "found_share": 0.255,
-    "false_alarms_per_station_day": 0.134,
-    "allowed": 0.143
-   },
-   "month": {
-    "found_share": 0.17,
-    "false_alarms_per_station_day": 0.032,
-    "allowed": 0.033
-   }
-  }
+  "rows": 913961,
+  "positives": 54757,
+  "frozen_utc": "2026-12-31 05:38",
+  "source": "research/model-integration: plan.md (written before any score), refit.py, measure.py, measure.json, newdefault.py, newdefault.json"
  },
  "sealed_test": {
+  "sealed": false,
   "period": "2026-12-01 to 2026-12-14",
-  "opened_utc": "2026-12-30T20:53:47Z",
+  "opened_utc": "2026-12-31T05:38:00Z",
   "districts": [
    3,
    5,
@@ -77,9 +48,301 @@
   ],
   "collisions_in_range": 839,
   "collisions_near_a_station": 1275,
-  "note": "Six districts whose December had not been scored before. Their November was in the fit (1-21 Nov) and in the thresholds (22-25 and 30 Nov). The same fourteen days had been opened once for districts 4, 7, 12; the threshold days and the choice of no lane inputs came after that result. One opening mark; no version history.",
+  "note": "Hold-out of the refit: fourteen days the model was not fitted on, scored once under a rule written before. Three refits were scored there, one of them named in plan.md beforehand as the candidate; no setting was chosen on these days. The thresholds were placed on the scores of these days without crash labels (same share of flagged steps as the previous model, nine districts). The same fourteen days were the previous model's sealed test, so they had been looked at before with other models. Intervals: wider of resampling days and resampling stations.",
   "definition": "found = an alarm on a station within 800 m, same route, from 5 minutes before to 30 minutes after the recorded time; false alarm = no recorded collision within 3 km and 90 minutes; rate per measuring station per day",
   "levels": {
+   "day": {
+    "found": 301,
+    "found_share": 0.359,
+    "interval": [
+     0.325,
+     0.394
+    ],
+    "false_alarms_per_station_day": 0.726,
+    "allowed": 1.0,
+    "alarms": 34683,
+    "alarms_matching_a_collision": 416,
+    "median_delay_min": 9,
+    "no_skill_share": 0.1
+   },
+   "week": {
+    "found": 239,
+    "found_share": 0.285,
+    "interval": [
+     0.251,
+     0.318
+    ],
+    "false_alarms_per_station_day": 0.118,
+    "allowed": 0.143,
+    "alarms": 6686,
+    "alarms_matching_a_collision": 355,
+    "median_delay_min": 10,
+    "no_skill_share": 0.027
+   },
+   "month": {
+    "found": 163,
+    "found_share": 0.194,
+    "interval": [
+     0.165,
+     0.225
+    ],
+    "false_alarms_per_station_day": 0.029,
+    "allowed": 0.033,
+    "alarms": 1863,
+    "alarms_matching_a_collision": 236,
+    "median_delay_min": 13,
+    "no_skill_share": 0.008
+   }
+  },
+  "against_previous_default": {
+   "note": "Share of collisions found, this model minus the previous default (manifest_r2.json), paired over the same collisions; 95% intervals by resampling the 14 days. 'same_flagged_share' = both at the thresholds shipped; 'same_false_alarm_rate' = this model may not exceed the previous model's false-alarm rate (the comparison fixed in advance).",
+   "same_flagged_share": {
+    "day": {
+     "difference": 0.023,
+     "interval": [
+      0.007,
+      0.038
+     ],
+     "previous_found_share": 0.336,
+     "previous_false_alarms_per_station_day": 0.721
+    },
+    "week": {
+     "difference": 0.021,
+     "interval": [
+      0.011,
+      0.034
+     ],
+     "previous_found_share": 0.263,
+     "previous_false_alarms_per_station_day": 0.126
+    },
+    "month": {
+     "difference": 0.019,
+     "interval": [
+      0.014,
+      0.025
+     ],
+     "previous_found_share": 0.175,
+     "previous_false_alarms_per_station_day": 0.03
+    },
+    "mean_of_the_three": {
+     "difference": 0.021,
+     "interval": [
+      0.014,
+      0.029
+     ]
+    }
+   },
+   "same_false_alarm_rate": {
+    "day": {
+     "difference": 0.02,
+     "interval": [
+      0.004,
+      0.037
+     ],
+     "found_share": 0.356,
+     "false_alarms_per_station_day": 0.721
+    },
+    "week": {
+     "difference": 0.02,
+     "interval": [
+      0.01,
+      0.034
+     ],
+     "found_share": 0.284,
+     "false_alarms_per_station_day": 0.126
+    },
+    "month": {
+     "difference": 0.024,
+     "interval": [
+      0.014,
+      0.037
+     ],
+     "found_share": 0.199,
+     "false_alarms_per_station_day": 0.03
+    },
+    "mean_of_the_three": {
+     "difference": 0.021,
+     "interval": [
+      0.013,
+      0.03
+     ]
+    }
+   }
+  },
+  "all_nine_districts": {
+   "note": "the same days on all nine districts: the set the decision rule named in advance",
+   "collisions_in_range": 1980,
+   "levels": {
+    "day": {
+     "found": 727,
+     "found_share": 0.367,
+     "interval": [
+      0.344,
+      0.39
+     ],
+     "false_alarms_per_station_day": 1.053,
+     "allowed": 1.0,
+     "alarms": 83486,
+     "alarms_matching_a_collision": 975,
+     "median_delay_min": 10,
+     "no_skill_share": 0.123
+    },
+    "week": {
+     "found": 597,
+     "found_share": 0.302,
+     "interval": [
+      0.28,
+      0.324
+     ],
+     "false_alarms_per_station_day": 0.18,
+     "allowed": 0.143,
+     "alarms": 17106,
+     "alarms_matching_a_collision": 867,
+     "median_delay_min": 10,
+     "no_skill_share": 0.035
+    },
+    "month": {
+     "found": 411,
+     "found_share": 0.208,
+     "interval": [
+      0.188,
+      0.227
+     ],
+     "false_alarms_per_station_day": 0.043,
+     "allowed": 0.033,
+     "alarms": 4767,
+     "alarms_matching_a_collision": 584,
+     "median_delay_min": 13,
+     "no_skill_share": 0.008
+    }
+   },
+   "against_previous_default": {
+    "same_flagged_share": {
+     "day": {
+      "difference": 0.008,
+      "interval": [
+       -0.013,
+       0.026
+      ],
+      "previous_found_share": 0.36,
+      "previous_false_alarms_per_station_day": 1.038
+     },
+     "week": {
+      "difference": 0.008,
+      "interval": [
+       0.001,
+       0.015
+      ],
+      "previous_found_share": 0.293,
+      "previous_false_alarms_per_station_day": 0.189
+     },
+     "month": {
+      "difference": 0.012,
+      "interval": [
+       0.003,
+       0.02
+      ],
+      "previous_found_share": 0.196,
+      "previous_false_alarms_per_station_day": 0.045
+     },
+     "mean_of_the_three": {
+      "difference": 0.009,
+      "interval": [
+       0.003,
+       0.015
+      ]
+     }
+    },
+    "same_false_alarm_rate": {
+     "day": {
+      "difference": 0.009,
+      "interval": [
+       -0.011,
+       0.028
+      ],
+      "found_share": 0.368,
+      "false_alarms_per_station_day": 1.038
+     },
+     "week": {
+      "difference": 0.009,
+      "interval": [
+       0.001,
+       0.016
+      ],
+      "found_share": 0.302,
+      "false_alarms_per_station_day": 0.189
+     },
+     "month": {
+      "difference": 0.015,
+      "interval": [
+       0.005,
+       0.026
+      ],
+      "found_share": 0.211,
+      "false_alarms_per_station_day": 0.045
+     },
+     "mean_of_the_three": {
+      "difference": 0.011,
+      "interval": [
+       0.005,
+       0.017
+      ]
+     }
+    }
+   }
+  },
+  "what_helped": {
+   "note": "Mean of the three levels' differences against the previous default at its false-alarm rates, nine districts (six districts). More days alone and more size alone did not show a gain; both together did.",
+   "30_days_and_larger (this model)": [
+    {
+     "difference": 0.011,
+     "interval": [
+      0.005,
+      0.017
+     ]
+    },
+    {
+     "difference": 0.021,
+     "interval": [
+      0.013,
+      0.03
+     ]
+    }
+   ],
+   "30_days_old_size": [
+    {
+     "difference": -0.0,
+     "interval": [
+      -0.007,
+      0.007
+     ]
+    },
+    {
+     "difference": 0.004,
+     "interval": [
+      -0.003,
+      0.012
+     ]
+    }
+   ],
+   "21_days_larger": [
+    {
+     "difference": 0.001,
+     "interval": [
+      -0.009,
+      0.01
+     ]
+    },
+    {
+     "difference": 0.01,
+     "interval": [
+      0.001,
+      0.02
+     ]
+    }
+   ]
+  },
+  "previous_default_on_the_same_test": {
    "day": {
     "found": 282,
     "found_share": 0.336,
@@ -122,65 +385,29 @@
     "median_delay_min": 11,
     "no_skill_share": 0.008
    }
-  },
-  "comparators": {
-   "2017 model, thresholds set again": {
-    "day": 0.337,
-    "week": 0.199,
-    "month": 0.12
-   },
-   "classic rule (speed under usual)": {
-    "day": 0.305,
-    "week": 0.186,
-    "month": 0.091
-   }
-  },
-  "all_nine_districts": {
-   "note": "the same days on all nine districts; for districts 4, 7 and 12 the December days were seen by the earlier round, so this is a description, not a test",
-   "collisions_in_range": 1980,
-   "levels": {
-    "day": {
-     "found_share": 0.36,
-     "false_alarms_per_station_day": 1.038
-    },
-    "week": {
-     "found_share": 0.293,
-     "false_alarms_per_station_day": 0.189
-    },
-    "month": {
-     "found_share": 0.196,
-     "false_alarms_per_station_day": 0.045
-    }
-   }
   }
  },
  "budget_share": {
   "levels": {
-   "month": 0.0005387467,
-   "week": 0.0022838205,
-   "day": 0.0227867867
+   "month": 0.0006476622,
+   "week": 0.0027932902,
+   "day": 0.0330926878
   },
-  "note": "Share of scored station-steps at or over each level's threshold on the days the thresholds were set on (22, 23, 24, 25 and 30 Nov 2026, nine districts, 6,962,456 scored steps; from the research scores of this model). Used by roadwatch/drift.py.",
-  "enabled": false
+  "note": "Share of scored station-steps at or over each level's threshold on 1-14 Dec 2026, nine districts (19,477,747 scored steps): by construction the previous model's share on those days. Used by roadwatch/drift.py.",
+  "enabled": false,
+  "replay": "Not replayed for this model. For the previous model on 1-14 Dec 2026, nine districts, the tracker gave 0.948 / 0.185 / 0.045 false alarms per station per day (daily / weekly / monthly) against 1.038 / 0.189 / 0.045 with fixed thresholds; on the six test districts 0.874 / 0.187 / 0.050 against 0.721 / 0.126 / 0.030 (allowed 1.000 / 0.143 / 0.033): no clear gain, so it stays off (measure.md; docs/fusion.md)."
  },
  "tiers": [
   {
    "name": "confirmed",
    "label": "Confirmed",
-   "min_score": 3.7818656867298186,
+   "min_score": 4.018452167510986,
    "persist": 1,
    "confirm": {
     "speed_ratio_max": 0.6,
     "occupancy_step": 0.05
    },
-   "target_precision": 0.5,
-   "validation": {
-    "days": "22, 23, 24, 25 and 30 Nov 2026, nine districts",
-    "events": 32,
-    "with_collision_800m": 16,
-    "with_collision_3km": 23
-   },
-   "note": "The research study's high-precision level: score at least 3.78, speed at most 60% of usual, and an occupancy step of 0.05 against the next station up- or downstream. It was aimed at 50% of events being recorded collisions and reached that only on the days it was chosen on (16 of 32). On the sealed test (1-14 Dec 2026, six districts) 14 of 51 events had a recorded collision within 800 m and 30 minutes (27%), 23 of 51 within 3 km (45%), and it found 15 of 839 collisions. Settings aimed at 70, 80 and 90% were not reached.",
+   "note": "The previous model's strictest level carried over: the score threshold that flags as many steps as its 3.78 did, with the same two rules (speed at most 60% of usual, an occupancy step of 0.05 against the next station). The rules were chosen for the previous model on five days of November and were not chosen again. On 1-14 Dec 2026, six districts: 24 of 57 events had a recorded collision within 800 m and 30 minutes (42%), 31 of 57 within 3 km (54%), and it found 25 of 839 collisions. Nine districts: 61 of 153 (40%) and 98 of 153 (64%). \"Confirmed\" means the strictest sensor level, not a verified collision.",
    "test": {
     "period": "2026-12-01 to 2026-12-14",
     "districts": [
@@ -191,43 +418,56 @@
      10,
      11
     ],
-    "alarms": 55,
-    "events": 51,
-    "with_collision_800m": 14,
-    "share_800m": 0.275,
+    "alarms": 59,
+    "events": 57,
+    "with_collision_800m": 24,
+    "share_800m": 0.421,
     "interval_800m": [
-     0.159,
-     0.417
+     0.28,
+     0.559
     ],
-    "with_collision_3km": 23,
-    "share_3km": 0.451,
+    "with_collision_3km": 31,
+    "share_3km": 0.544,
     "interval_3km": [
-     0.283,
-     0.63
+     0.392,
+     0.682
     ],
-    "collisions_found": 15,
+    "collisions_found": 25,
     "collisions_in_range": 839,
-    "median_delay_min": 11
+    "median_delay_min": 15,
+    "nine_districts": {
+     "events": 153,
+     "with_collision_800m": 61,
+     "share_800m": 0.399,
+     "interval_800m": [
+      0.321,
+      0.481
+     ],
+     "with_collision_3km": 98,
+     "share_3km": 0.641,
+     "collisions_found": 64,
+     "collisions_in_range": 1980
+    }
    }
   },
   {
    "name": "month",
    "label": "Monthly level",
-   "min_score": 1.6443962834793975,
+   "min_score": 1.6757562160491943,
    "persist": 1,
    "allowed_false_alarms_per_station_day": 0.033
   },
   {
    "name": "week",
    "label": "Weekly level",
-   "min_score": 0.6019318322952733,
+   "min_score": 0.5640441179275513,
    "persist": 1,
    "allowed_false_alarms_per_station_day": 0.143
   },
   {
    "name": "day",
    "label": "Daily level",
-   "min_score": -0.8198870387168875,
+   "min_score": -0.9460505843162537,
    "persist": 1,
    "allowed_false_alarms_per_station_day": 1.0
   }

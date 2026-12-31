@@ -25,7 +25,7 @@ import numpy as np
 from . import detect, evaluate, explain, fuse
 from .cameras import Cameras
 from .collect import incidents_path
-from .common import DISTRICT_NAMES, DISTRICTS, MODEL_DIR, WEB, Tail, fmt, now_pacific, path, read_json
+from .common import DISTRICT_NAMES, DISTRICTS, WEB, Tail, fmt, manifest_file, now_pacific, path, read_json
 from .model import load_stations
 
 MAX_MINUTES = 24 * 60
@@ -37,7 +37,7 @@ class App:
     """Builds the JSON answers. One instance per server."""
 
     def __init__(self):
-        self.manifest = read_json(os.path.join(MODEL_DIR, "manifest.json"))
+        self.manifest = read_json(manifest_file())
         self.tiers = [t["name"] for t in self.manifest["tiers"]]
         self.alarms = Tail(detect.alarms_path, "alarm_time")
         self.incidents = Tail(incidents_path, "logged")

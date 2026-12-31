@@ -5,20 +5,28 @@
 # Declared on **2026-12-30**, before this file was run on a GPU and before any May 2024 value or incident was read
 # by anyone in this work. Research use only (CC BY-NC 4.0, Kaggle `gpxlcj/xtraffic`).
 #
-# `xt_gpu.py` froze a first network and opened July 2024 once. A changed network is a new candidate and needs a
-# month nobody scored: **May 2024** (April 2024 only as earlier weeks for the May profile). Same preparation, same
-# split (train 22 Sep - 31 Oct 2024, validation November 2024), same definitions, measures and precision tiers as
+# `xt_gpu.py` froze a first network and opened July 2024 once (network alone under the booster, stack +1.8 points
+# at the weekly level; its second mining round collapsed on November). A changed network is a new candidate and
+# needs a month nobody scored: **May 2024** (the file of April is loaded a second time, apart, as earlier weeks
+# for the May profile). Validation is November 2024 as before; same definitions, measures and precision tiers as
 # the first cell of `xt_gpu.py` (three levels; tiers `any`, `collision`, `strict`, `queue10` with the repaired
 # pairing; targets 90 / 80 / 70 / 50%). The May incident log is read only after `out3/freeze.json` is written.
+# July and August 2024 are not used for anything here.
 #
-# **What is new in the network (all fixed here, before any result of it):**
-# - bag loss = cross-entropy on the mean of the **three highest** rows of each bag (top-k multiple-instance) instead
-#   of noisy-or, which a bag of 20 rows satisfies with small probabilities;
-# - plus a small plain-label term (weight 0.2) on the bag rows whose alarm time is -5..+30 min of the log;
-# - output bias starts at -3; 4,000 steps per round instead of 3,000; the rest is unchanged (9 stations x 18 steps,
-#   8 channels, focal loss on negatives, three rounds with hard-negative mining, mixed precision).
-# - The booster is **the same frozen booster** of `xt_gpu.py` (read from `out/booster.json`); its May numbers are
-#   its first look at May too. The stack weight is chosen again on November with the new network.
+# **What is new (all fixed here, before any result of it):**
+# - **more training months**: 22 Jan - 30 Apr 2024 added to 22 Sep - 31 Oct 2024 (about 6 months instead of 2).
+#   Gradients are clipped at norm 1. A learning-curve line is printed: the same first round on the 2 months alone against the 6 months.
+# - **bigger corridor**: 13 consecutive stations (6 up, 6 down) x 24 steps (120 minutes), one more dilated layer.
+# - **loss**: cross-entropy on the mean of the three highest rows of each bag (top-k multiple-instance, bag = near
+#   sensors, alarm time -15..+30 min of the log) + 0.2 x plain-label term on the bag rows at -5..+30 min + focal
+#   loss on negatives; output bias starts at -3.
+# - **stable mining**: round 1 on random negatives (3,000 steps, peak learning rate 3e-3); later rounds 1,500 steps
+#   at 1e-3 with 25% mined negatives, mined on a random 30% of the train days as the top 1% of clear steps minus
+#   the very top 0.05% (likely unlogged incidents); after every round November decides: the best round is kept and
+#   training stops at the first round that does not improve the weekly level (at most 3 rounds).
+# - **three seeds**, their scores averaged.
+# - The booster is **the same frozen booster** of `xt_gpu.py` (`out/booster.json`); May is its first look at May
+#   too. Stack weight of the network chosen on November among 0.15, 0.25, 0.35, 0.5.
 #
 # Reuses from disk: the prepared September-November arrays, the booster and its November scores.
 
@@ -48,7 +56,7 @@ import torch
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
 log("device", DEV, torch.__version__, "SMOKE" if SMOKE else "FULL")
 
-MDAYS = {4: 30, 5: 31, 6: 30, 7: 31, 9: 30, 10: 31, 11: 30, 12: 31}
+MDAYS = {1: 31, 2: 29, 3: 31, 4: 30, 5: 31, 6: 30, 7: 31, 9: 30, 10: 31, 11: 30, 12: 31}
 B_MONTHS = [int(x) for x in os.environ.get("XT_LOCAL_B", "4,5").split(",")]   # local path test may use 11,12
 A_MONTHS = [10, 11] if SMOKE else [9, 10, 11]
 TESTM = B_MONTHS[-1]
@@ -60,7 +68,7 @@ else:
                   "test": (f"2024-{TESTM:02d}-01", f"2024-{TESTM:02d}-{MDAYS[TESTM]}")}
     SPAN_DATES["test"] = (SPAN_DATES["test"][0], str((pd.Timestamp(SPAN_DATES["test"][1]) + pd.Timedelta(days=1)).date()))
 SMOKE_DISTRICT = 7
-HIST, CH, WEEK, DAY = 12, 18, 2016, 288
+HIST, CH, WEEK, DAY = 12, 24, 2016, 288
 MAX_GAP_MI, PROF_WEEKS, PROF_MIN = 3.0, 6, 3
 R_EARTH = 6371008.8
 D_NEAR, D_ANY, PRE, POST, ANY_MIN, STRICT_MIN = 800.0, 3000.0, 15.0, 30.0, 90.0, 30.0
@@ -70,7 +78,10 @@ MIN_EVENTS = 20 if SMOKE else 100
 NB = 1000
 LAGS_V = list(range(12)); NB_LAGS = list(range(6)); PV_LAGS = (0, 1, 2, 3, 5, 8, 11); PO_LAGS = (0, 1, 2, 5)
 COR_LAGS = (0, 1, 2, 3, 5)
-KNB = 4                                    # neighbours each way: 9 consecutive stations
+KNB = 6                                    # neighbours each way: 13 consecutive stations
+NST = 2 * KNB + 1
+E_MONTHS = [int(x) for x in os.environ.get("XT_LOCAL_E", "4" if SMOKE else "1,2,3,4").split(",")]   # extra train months
+SEEDS = (1, 2) if SMOKE else (1, 2, 3)
 SEED = 1
 
 # %%
@@ -703,6 +714,18 @@ if not is_done("A_profile"):
     mark("A_profile")
 INC_A = read_incidents(A_MONTHS, A)
 CT, CV = make_ctx(A, "train", INC_A, S, train=True), make_ctx(A, "val", INC_A, S)
+E = TL("E", E_MONTHS, N)
+if not is_done("E_loaded"):
+    load_months(E, S)
+    clean(E)
+    profile(E)
+    mark("E_loaded")
+e0 = pd.Timestamp(f"2024-{E_MONTHS[0]:02d}-22")
+SPAN_DATES["trainE"] = (str(e0.date()), str((e0 + pd.Timedelta(days=3)).date()) if SMOKE else
+                        str((E.epoch + pd.Timedelta(minutes=5 * E.T)).date()))
+INC_E = read_incidents(E_MONTHS, E)
+CE = make_ctx(E, "trainE", INC_E, S, train=True)
+log("extra train span", SPAN_DATES["trainE"], "collisions in range", int(CE.inr.sum()), "sensor-days", round(float(CE.rep_day.sum())))
 prep = {"sensors": int(N), "measuring_half_of_train": int(alive.sum()),
         "train": {"collisions_in_range": int(CT.inr.sum()), "sensor_days": float(CT.rep_day.sum())},
         "val": {"collisions_logged": int(len(CV.ev)), "collisions_in_range": int(CV.inr.sum()),
@@ -1103,27 +1126,28 @@ def channels(x):
 
 
 class Net(nn.Module):
-    """Temporal convolution over (station, time); no padding in time, receptive field exactly 18 steps."""
+    """Temporal convolution over (station, time); no padding in time, receptive field exactly CH = 24 steps."""
 
     def __init__(self):
         super().__init__()
         self.c1 = nn.Conv2d(8, 48, 3, padding=(1, 0))
         self.c2 = nn.Conv2d(48, 64, 3, padding=(1, 0), dilation=(1, 2))
         self.c3 = nn.Conv2d(64, 96, 3, padding=(1, 0), dilation=(1, 4))
-        self.c4 = nn.Conv2d(96, 96, (1, 4))
-        self.head = nn.Sequential(nn.Linear(96 * 9 + 5, 128), nn.GELU(), nn.Linear(128, 1))
+        self.c3b = nn.Conv2d(96, 96, 3, padding=(1, 0), dilation=(1, 3))
+        self.c4 = nn.Conv2d(96, 96, (1, 4))                 # 1 + 2 (1 + 2 + 4 + 3) + 3 = 24 steps
+        self.head = nn.Sequential(nn.Linear(96 * NST + 5, 128), nn.GELU(), nn.Linear(128, 1))
         self.act = nn.GELU()
-        nn.init.constant_(self.head[2].bias, -3.0)        # start with low probabilities: the bag loss then has a gradient
+        nn.init.constant_(self.head[2].bias, -3.0)
 
     def body(self, x):
-        for c in (self.c1, self.c2, self.c3, self.c4):
+        for c in (self.c1, self.c2, self.c3, self.c3b, self.c4):
             x = self.act(c(x))
-        return x                                          # (B, 96, 9, L - 17)
+        return x                                          # (B, 96, NST, L - (CH - 1))
 
-    def forward(self, x, side):                           # windows: x (B, 8, 9, 18), side (B, 5)
+    def forward(self, x, side):                           # windows: x (B, 8, NST, CH), side (B, 5)
         return self.head(torch.cat([self.body(x).flatten(1), side], 1)).squeeze(1)
 
-    def seq(self, x, side):                               # x (S, 8, 9, L), side (S, L - 17, 5) -> (S, L - 17)
+    def seq(self, x, side):                               # x (S, 8, NST, L), side (S, L - CH + 1, 5)
         h = self.body(x).permute(0, 3, 1, 2).flatten(2)
         return self.head(torch.cat([h, side], 2)).squeeze(2)
 
@@ -1141,35 +1165,40 @@ def gather(D, t, s):
     return D[:, tt, ss].permute(1, 0, 2, 3)
 
 
+def seq_scores(net, D, tl, g0, a, b):
+    """Scores (b - a, N) float32 on the device for steps a..b-1 of a span starting at g0; D from to_gpu."""
+    SB = 600 if DEV == "cuda" else 25
+    tod, dow = clock(tl, np.arange(g0 + a, g0 + b))
+    st = torch.from_numpy(np.stack([np.sin(2 * np.pi * tod / 288), np.cos(2 * np.pi * tod / 288), (dow >= 5).astype(float)], 1).astype(np.float32)).to(DEV)
+    z = torch.empty((b - a, tl.n), dtype=torch.float32, device=DEV)
+    with torch.no_grad():
+        for s0 in range(0, tl.n, SB):
+            s1 = min(s0 + SB, tl.n)
+            x = D[:, a:b + CH - 1][:, :, COR_T[s0:s1]].permute(2, 0, 3, 1)              # (S, 6, NST, L)
+            side = torch.cat([st[None].expand(s1 - s0, -1, -1), SIDE_S[s0:s1, None, :].expand(-1, b - a, -1)], 2)
+            with torch.autocast(device_type=DEV, dtype=torch.float16, enabled=AMP):
+                y = net.seq(channels(x), side)
+            z[:, s0:s1] = y.float().T
+    return z
+
+
 def score_span(net, tl, c, tag, cache=False):
     """Scores of every measured step of a span, fully convolutional in time (no window copies)."""
+    path = os.path.join(WORKD, f"score_cnn_{tag}.npy")
     if cache and is_done(f"score_cnn_{tag}"):
-        return np.load(os.path.join(WORKD, f"score_cnn_{tag}.npy"), mmap_mode="r")
+        return np.load(path, mmap_mode="r")
+    if os.path.exists(path) and not cache:
+        path = os.path.join(WORKD, f"score_cnn_{tag}_{int(time.time() * 1000)}.npy")
     net.eval()
     D = to_gpu(tl, c.g0, c.g1)
-    path = os.path.join(WORKD, f"score_cnn_{tag}.npy")
-    if os.path.exists(path) and not cache:                         # a mapped file is not reopened: new name
-        path = os.path.join(WORKD, f"score_cnn_{tag}_{int(time.time() * 1000)}.npy")
     out = np.lib.format.open_memmap(path, "w+", np.float16, (c.T, tl.n))
-    SB, TC = (1500, 288) if DEV == "cuda" else (400, 288)
     t0 = time.time()
-    with torch.no_grad():
-        for a in range(0, c.T, TC):
-            b = min(a + TC, c.T)
-            tod, dow = clock(tl, np.arange(c.g0 + a, c.g0 + b))
-            st = torch.from_numpy(np.stack([np.sin(2 * np.pi * tod / 288), np.cos(2 * np.pi * tod / 288), (dow >= 5).astype(float)], 1).astype(np.float32)).to(DEV)
-            z = np.empty((b - a, tl.n), np.float32)
-            for s0 in range(0, tl.n, SB):
-                s1 = min(s0 + SB, tl.n)
-                x = D[:, a:b + CH - 1][:, :, COR_T[s0:s1]].permute(2, 0, 3, 1)          # (S, 6, 9, L)
-                side = torch.cat([st[None].expand(s1 - s0, -1, -1), SIDE_S[s0:s1, None, :].expand(-1, b - a, -1)], 2)
-                with torch.autocast(device_type=DEV, dtype=torch.float16, enabled=AMP):
-                    y = net.seq(channels(x), side)
-                z[:, s0:s1] = y.float().cpu().numpy().T
-            z[~c.rep[a:b]] = np.nan
-            out[a:b] = z
-            if (a // TC) % 10 == 0:
-                log("network scoring", tag, f"day {a // TC} of {c.T // TC}", f"{time.time() - t0:.0f} s")
+    for a in range(0, c.T, 288):
+        b = min(a + 288, c.T)
+        z = seq_scores(net, D, tl, c.g0, a, b).cpu().numpy()
+        z[~c.rep[a:b]] = np.nan
+        out[a:b] = z
+    log("network scored", tag, f"{c.T // 288} days in {time.time() - t0:.0f} s")
     del D
     if DEV == "cuda":
         torch.cuda.empty_cache()
@@ -1179,117 +1208,175 @@ def score_span(net, tl, c, tag, cache=False):
     return out
 
 
-def train_net(tl, c, rounds=3, steps=3000, n_bags=64, n_neg=1536):
-    rng = np.random.default_rng(SEED)
-    D = to_gpu(tl, c.g0, c.g1)
-    # bags: all (near sensor, step) rows of a collision with alarm time -15..+30 min, measured steps only
+LM = 24
+
+
+def make_part(tl, c):
+    """A train span on the device: values, bags (near sensors, alarm time -15..+30 min), clear steps."""
     order = np.argsort(c.pe, kind="stable")
     pe, ps, lo, hi = c.pe[order], c.ps[order], c.lo[order], c.hi[order]
-    LM = 24
     bag_ids = np.unique(pe)
     BT, BS = np.zeros((len(bag_ids), LM), np.int64), np.zeros((len(bag_ids), LM), np.int64)
-    BM = np.zeros((len(bag_ids), LM), bool)
-    BP = np.zeros((len(bag_ids), LM), bool)                 # rows in the plain window (-5..+30 min of the log)
+    BM, BP = np.zeros((len(bag_ids), LM), bool), np.zeros((len(bag_ids), LM), bool)
     starts = np.searchsorted(pe, bag_ids)
     ends = np.r_[starts[1:], len(pe)]
     for i, (a, b) in enumerate(zip(starts, ends)):
-        tt = np.concatenate([np.arange(max(lo[j], 0), min(hi[j], c.T - 1) + 1) for j in range(a, b)])
-        ss = np.concatenate([np.full(min(hi[j], c.T - 1) - max(lo[j], 0) + 1, ps[j]) for j in range(a, b)])
-        pl = np.concatenate([np.arange(max(lo[j], 0), min(hi[j], c.T - 1) + 1) >= lo[j] + 2 for j in range(a, b)])
+        rng_ = [np.arange(max(lo[j], 0), min(hi[j], c.T - 1) + 1) for j in range(a, b)]
+        tt = np.concatenate(rng_)
+        ss = np.concatenate([np.full(len(r), ps[j]) for r, j in zip(rng_, range(a, b))])
+        pl = np.concatenate([r >= lo[j] + 2 for r, j in zip(rng_, range(a, b))])    # alarm time >= log - 5 min
         ok = c.rep[tt, ss]
         tt, ss, pl = tt[ok][:LM], ss[ok][:LM], pl[ok][:LM]
         BT[i, :len(tt)], BS[i, :len(tt)], BM[i, :len(tt)], BP[i, :len(tt)] = tt, ss, True, pl
     good = BM.any(1)
-    BT, BS, BM, BP = (torch.from_numpy(x[good]).to(DEV) for x in (BT, BS, BM, BP))
     clear = torch.from_numpy(c.rep & ~c.busy).to(DEV)
-    cl_idx = torch.nonzero(clear.flatten()).squeeze(1)
-    log("bags", int(good.sum()), "clear steps", int(len(cl_idx)))
-    net = Net().to(DEV)
-    opt = torch.optim.AdamW(net.parameters(), 2e-3, weight_decay=1e-4)
+    p = {"tl": tl, "c": c, "D": to_gpu(tl, c.g0, c.g1), "clear": clear,
+         "cl": torch.nonzero(clear.flatten()).squeeze(1), "hard": None}
+    p["BT"], p["BS"], p["BM"], p["BP"] = (torch.from_numpy(x[good]).to(DEV) for x in (BT, BS, BM, BP))
+    log("train part", tl.name, "bags", int(good.sum()), "clear steps", int(len(p["cl"])))
+    return p
+
+
+def mine(net, p, gen, frac=0.3):
+    """Hard negatives: on a random 30% of the days, the top 1% of clear steps by score minus the very top 0.05%."""
+    net.eval()
+    c, tl = p["c"], p["tl"]
+    nd = c.T // 288
+    days = torch.randperm(nd, generator=gen)[:max(1, int(round(nd * frac)))].tolist()
+    vals, idxs = [], []
+    for d in days:
+        a, b = d * 288, (d + 1) * 288
+        z = torch.nan_to_num(seq_scores(net, p["D"], tl, c.g0, a, b), nan=-1e4)
+        m = p["clear"][a:b]
+        zz = z[m]
+        ii = torch.nonzero(m.flatten()).squeeze(1) + a * c.N
+        if len(zz):
+            top = torch.topk(zz, max(int(0.02 * len(zz)), 1))
+            vals.append(top.values)
+            idxs.append(ii[top.indices])
+    v, i = torch.cat(vals), torch.cat(idxs)
+    o = torch.argsort(v, descending=True)
+    p["hard"] = i[o[int(0.025 * len(v)):max(int(0.5 * len(v)), int(0.025 * len(v)) + 1)]]
+    return len(p["hard"])
+
+
+def run_round(net, parts, steps, lr, hard_share, n_bags, n_neg, label):
+    net.train()
+    opt = torch.optim.AdamW(net.parameters(), lr / 10, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=steps)
     scaler = torch.amp.GradScaler("cuda", enabled=AMP)
-    hard = None
-    states = []
-    for rd in range(rounds):
-        net.train()
-        sched = torch.optim.lr_scheduler.OneCycleLR(opt, 3e-3 if rd == 0 else 1.5e-3, total_steps=steps)
-        t0 = time.time()
-        tot = [0.0, 0.0]
-        for it in range(steps):
-            bi = torch.randint(0, len(BT), (n_bags,), device=DEV)
-            bt, bs, bm, bp = BT[bi], BS[bi], BM[bi], BP[bi]
-            nh = n_neg // 2 if hard is not None else 0
-            ni = cl_idx[torch.randint(0, len(cl_idx), (n_neg - nh,), device=DEV)]
-            if nh:
-                ni = torch.cat([ni, hard[torch.randint(0, len(hard), (nh,), device=DEV)]])
-            nt, ns = ni // c.N, ni % c.N
-            t_all = torch.cat([bt.flatten(), nt])
-            s_all = torch.cat([bs.flatten(), ns])
-            tod, dow = clock(tl, c.g0 + t_all.cpu().numpy())
-            side = torch.cat([torch.from_numpy(np.stack([np.sin(2 * np.pi * tod / 288), np.cos(2 * np.pi * tod / 288), (dow >= 5).astype(float)], 1).astype(np.float32)).to(DEV), SIDE_S[s_all]], 1)
-            with torch.autocast(device_type=DEV, dtype=torch.float16, enabled=AMP):
-                z = net(channels(gather(D, t_all, s_all)), side).float()
-            zb, zn = z[:n_bags * LM].view(n_bags, LM), z[n_bags * LM:]
-            top = torch.topk(zb.masked_fill(~bm, -1e4), 3, dim=1).values            # top-k multiple-instance
-            nv = bm.sum(1).clamp(max=3)
-            mt = torch.arange(3, device=DEV)[None, :] < nv[:, None]
-            l_bag = torch.nn.functional.softplus(-(top * mt).sum(1) / nv.clamp(min=1)).mean()
-            l_bag = l_bag + 0.2 * (torch.nn.functional.softplus(-zb) * bp).sum() / bp.sum().clamp(min=1)
-            p = torch.sigmoid(zn)
-            l_neg = (p.pow(2) * torch.nn.functional.softplus(zn)).mean() * 4.0        # focal, gamma 2
-            loss = l_bag + l_neg
-            opt.zero_grad(set_to_none=True)
-            scaler.scale(loss).backward()
-            scaler.step(opt)
-            scaler.update()
-            sched.step()
-            tot[0] += l_bag.item(); tot[1] += l_neg.item()
-            if (it + 1) % max(steps // 5, 1) == 0:
-                log(f"round {rd + 1} step {it + 1}/{steps} bag loss {tot[0] / (it + 1):.4f} negative loss {tot[1] / (it + 1):.4f} {time.time() - t0:.0f} s")
-        states.append({k: v.detach().cpu().clone() for k, v in net.state_dict().items()})
-        if rd < rounds - 1:                                # hard-negative mining: top clear train steps by score
-            Sc = score_span(net, tl, c, "train_mine")
-            x = torch.from_numpy(np.asarray(Sc, np.float32)).to(DEV).flatten()
-            x[~clear.flatten()] = float("-inf")
-            x = torch.nan_to_num(x, nan=float("-inf"))
-            k = max(int(0.005 * len(cl_idx)), 1000)
-            hard = torch.topk(x, min(k, len(cl_idx))).indices
-            del x, Sc
-            log(f"round {rd + 1}: mined {len(hard)} hard negatives")
-    del D
-    return net, states
+    probs = torch.tensor([float(len(p["BT"])) for p in parts])
+    probs = probs / probs.sum()
+    sp = torch.nn.functional.softplus
+    t0, tot = time.time(), [0.0, 0.0]
+    for it in range(steps):
+        p = parts[int(torch.multinomial(probs, 1))]
+        c, tl = p["c"], p["tl"]
+        bi = torch.randint(0, len(p["BT"]), (n_bags,), device=DEV)
+        bt, bs, bm, bp = p["BT"][bi], p["BS"][bi], p["BM"][bi], p["BP"][bi]
+        nh = int(n_neg * hard_share) if p["hard"] is not None and len(p["hard"]) else 0
+        ni = p["cl"][torch.randint(0, len(p["cl"]), (n_neg - nh,), device=DEV)]
+        if nh:
+            ni = torch.cat([ni, p["hard"][torch.randint(0, len(p["hard"]), (nh,), device=DEV)]])
+        t_all = torch.cat([bt.flatten(), ni // c.N])
+        s_all = torch.cat([bs.flatten(), ni % c.N])
+        tod, dow = clock(tl, c.g0 + t_all.cpu().numpy())
+        side = torch.cat([torch.from_numpy(np.stack([np.sin(2 * np.pi * tod / 288), np.cos(2 * np.pi * tod / 288), (dow >= 5).astype(float)], 1).astype(np.float32)).to(DEV), SIDE_S[s_all]], 1)
+        with torch.autocast(device_type=DEV, dtype=torch.float16, enabled=AMP):
+            z = net(channels(gather(p["D"], t_all, s_all)), side).float()
+        zb, zn = z[:n_bags * LM].view(n_bags, LM), z[n_bags * LM:]
+        top = torch.topk(zb.masked_fill(~bm, -1e4), 3, dim=1).values                # top-k multiple-instance
+        nv = bm.sum(1).clamp(max=3)
+        mt = torch.arange(3, device=DEV)[None, :] < nv[:, None]
+        l_bag = sp(-(top * mt).sum(1) / nv.clamp(min=1)).mean() + 0.2 * (sp(-zb) * bp).sum() / bp.sum().clamp(min=1)
+        l_neg = (torch.sigmoid(zn).pow(2) * sp(zn)).mean() * 4.0                    # focal, gamma 2
+        loss = l_bag + l_neg
+        opt.zero_grad(set_to_none=True)
+        scaler.scale(loss).backward()
+        scaler.unscale_(opt)
+        torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)          # keeps the first steps from overshooting
+        scaler.step(opt)
+        scaler.update()
+        sched.step()
+        tot[0] += l_bag.item(); tot[1] += l_neg.item()
+        if (it + 1) % max(steps // 4, 1) == 0:
+            log(f"{label} step {it + 1}/{steps} bag loss {tot[0] / (it + 1):.4f} negative loss {tot[1] / (it + 1):.4f} {time.time() - t0:.0f} s")
+
+
+S1, S2 = (40, 20) if SMOKE else (3000, 1500)
+NBAG, NNEG = (16, 384) if SMOKE else (64, 1536)
+
+
+def val_weekly(net, tag):
+    Sc = score_span(net, A, CV, tag)
+    lv_ = choose_levels(level_curve(Sc, CV)[0])
+    return lv_.get("week", {}).get("val_share", -1), lv_, Sc
+
+
+def train_seed(parts, seed):
+    torch.manual_seed(seed)
+    gen = torch.Generator().manual_seed(seed)
+    net = Net().to(DEV)
+    best = None
+    for rd in range(3):
+        if rd == 0:
+            run_round(net, parts, S1, 3e-3, 0.0, NBAG, NNEG, f"seed {seed} round 1")
+        else:
+            log(f"seed {seed}: mined hard negatives", [mine(net, p, gen) for p in parts])
+            run_round(net, parts, S2, 1e-3, 0.25, NBAG, NNEG, f"seed {seed} round {rd + 1}")
+        w, lv_, Sc = val_weekly(net, f"val_s{seed}_r{rd}")
+        log(f"NOVEMBER, network seed {seed} after round {rd + 1}: found at day/week/month level:",
+            {k: round(100 * v["val_share"], 1) for k, v in lv_.items()})
+        if best is None or w > best["w"]:
+            best = {"w": w, "round": rd + 1, "state": {k: v.detach().cpu().clone() for k, v in net.state_dict().items()},
+                    "score": np.asarray(Sc, np.float32)}
+        else:
+            log(f"seed {seed}: round {rd + 1} did not improve November; stop, round {best['round']} kept")
+            break
+    return best
 
 
 def network_stage():
-    pw, pb = os.path.join(OUT, "corridor_net.pt"), os.path.join(WORKD, "network3_best.json")
-    net = Net().to(DEV)
-    if os.path.exists(pw) and os.path.exists(pb) and os.path.exists(os.path.join(WORKD, "score_cnn3_valbest.npy")):
-        net.load_state_dict(torch.load(pw, map_location=DEV))
-        b = json.load(open(pb))
-        return net, b["round"], b["levels"]
-    net, states = train_net(A, CT, rounds=3, steps=40 if SMOKE else 4000, n_bags=16 if SMOKE else 64,
-                            n_neg=384 if SMOKE else 1536)
-    best = None
-    for rd, st in enumerate(states):                      # November decides which round is kept
-        net.load_state_dict(st)
-        Sc = score_span(net, A, CV, "val")
-        lv_ = choose_levels(level_curve(Sc, CV)[0])
-        w = lv_.get("week", {}).get("val_share", -1)
-        log(f"NOVEMBER, network after round {rd + 1}: found at day/week/month level:",
-            {k: round(100 * v["val_share"], 1) for k, v in lv_.items()})
-        if best is None or w > best[0]:
-            best = (w, rd, lv_)
-            np.save(os.path.join(WORKD, "score_cnn3_valbest.npy"), np.asarray(Sc))
-    net.load_state_dict(states[best[1]])
-    torch.save(states[best[1]], pw)
-    json.dump({"round": best[1], "levels": best[2]}, open(pb, "w"))
-    return net, best[1], best[2]
+    pb, pv = os.path.join(WORKD, "network3_best.json"), os.path.join(WORKD, "score_cnn3_valbest.npy")
+    pws = [os.path.join(OUT, f"corridor_net_seed{sd}.pt") for sd in SEEDS]
+    nets = [Net().to(DEV) for _ in SEEDS]
+    if os.path.exists(pb) and os.path.exists(pv) and all(os.path.exists(x) for x in pws):
+        for n_, x in zip(nets, pws):
+            n_.load_state_dict(torch.load(x, map_location=DEV))
+        return nets, json.load(open(pb))
+    pA = make_part(A, CT)
+    torch.manual_seed(SEEDS[0])                              # learning curve: the same first round on 2 months alone
+    n2 = Net().to(DEV)
+    run_round(n2, [pA], S1, 3e-3, 0.0, NBAG, NNEG, "2 months only, round 1")
+    w2, lv2, _ = val_weekly(n2, "val_lc2")
+    del n2
+    parts = [pA, make_part(E, CE)]
+    info = {"learning_curve": {"2_months_round1": {k: v["val_share"] for k, v in lv2.items()}}, "seeds": {}}
+    acc = None
+    for sd, n_, x in zip(SEEDS, nets, pws):
+        b = train_seed(parts, sd)
+        n_.load_state_dict(b["state"])
+        torch.save(b["state"], x)
+        info["seeds"][str(sd)] = {"round_kept": b["round"], "val_weekly": b["w"]}
+        acc = b["score"] if acc is None else acc + b["score"]
+        del b
+    np.save(pv, (acc / len(SEEDS)).astype(np.float16))
+    json.dump(info, open(pb, "w"), default=float)
+    del parts, pA
+    if DEV == "cuda":
+        torch.cuda.empty_cache()
+    return nets, info
 
 
-NET, _rd, LV_CNN = network_stage()
-best = (None, _rd, LV_CNN)
+NETS, NETINFO = network_stage()
 S_CNN_V = np.load(os.path.join(WORKD, "score_cnn3_valbest.npy"), mmap_mode="r")
+LV_CNN = choose_levels(level_curve(S_CNN_V, CV)[0])
+print("\nLEARNING CURVE and seeds (November, share found; thresholds per model):")
+print("  first round on 2 months only (22 Sep-31 Oct):", {k: round(100 * v, 1) for k, v in NETINFO["learning_curve"]["2_months_round1"].items()})
+print("  6 months, per seed (round kept, weekly level):", {k: (v["round_kept"], round(100 * v["val_weekly"], 1)) for k, v in NETINFO["seeds"].items()})
+print("  6 months, seeds averaged:", {k: round(100 * v["val_share"], 1) for k, v in LV_CNN.items()})
 tab_cnn_val, _ = level_table(S_CNN_V, CV, LV_CNN)
-show_levels(f"NOVEMBER, corridor network (round {best[1] + 1} kept)", {"network": tab_cnn_val})
+show_levels("NOVEMBER, corridor network (seeds averaged)", {"network": tab_cnn_val})
 
 # %%
 def zstats(Sc):
@@ -1308,7 +1395,7 @@ def stack_score(Sg, Sn, zg, zn, w, tag):
 
 ZG, ZN = zstats(S_GB_V), zstats(S_CNN_V)
 bw = None
-for w in (0.25, 0.5, 0.75):
+for w in (0.15, 0.25, 0.35, 0.5):
     Ss = stack_score(S_GB_V, S_CNN_V, ZG, ZN, w, "val")
     lv_ = choose_levels(level_curve(Ss, CV)[0])
     sh = lv_.get("week", {}).get("val_share", -1)
@@ -1339,7 +1426,7 @@ print(pd.DataFrame(rows).to_string(index=False))
 
 FREEZE = {"frozen_at_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()), "smoke": SMOKE, "headline": HEAD,
           "levels": {"booster": LV_GB, "network": LV_CNN, "stack": LV_ST}, "stack": {"w_network": W_STACK, "z_booster": ZG, "z_network": ZN},
-          "network_round": best[1] + 1, "tiers": TIERS, "val_weekly_share": VAL_W, "prep": prep, "sources": SOURCES,
+          "network": NETINFO, "tiers": TIERS, "val_weekly_share": VAL_W, "prep": prep, "sources": SOURCES,
           "sha256": {f: sha256(os.path.join(OUT, f)) for f in os.listdir(OUT) if f.startswith(("booster", "corridor_net"))}}
 json.dump(FREEZE, open(os.path.join(OUT, "freeze.json"), "w"), indent=1, default=float)
 json.dump({"levels_val": {"booster": tab_gb_val, "network": tab_cnn_val, "stack": tab_st_val}, "tier_grids": GRIDS},
@@ -1359,7 +1446,13 @@ if not is_done("C_loaded"):
 INC_B = read_incidents(B_MONTHS, B)                         # first time any incident of the sealed month is read
 CX = make_ctx(B, "test", INC_B, S)
 S_GB_X = gb_score(B, CX, GBM, "may")
-S_CNN_X = score_span(NET, B, CX, "may3", cache=True)
+_acc = None
+for sd, n_ in zip(SEEDS, NETS):
+    z_ = np.asarray(score_span(n_, B, CX, f"may3_seed{sd}", cache=True), np.float32)
+    _acc = z_ if _acc is None else _acc + z_
+S_CNN_X = np.lib.format.open_memmap(os.path.join(WORKD, "score_cnn_may3_mean.npy"), "w+", np.float16, _acc.shape)
+S_CNN_X[:] = _acc / len(SEEDS)
+del _acc, z_
 S_ST_X = stack_score(S_GB_X, S_CNN_X, ZG, ZN, W_STACK, "may3")
 SCX = {"booster": S_GB_X, "network": S_CNN_X, "stack": S_ST_X}
 RES = {"candidate": "network 3 (top-k bags + plain term)", "sealed_month": SPAN_DATES["test"], "opened_at_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()),

@@ -6,3 +6,8 @@ __pycache__/
 *.tmp
 *.part
 .DS_Store
+# the research booster was fitted on CC BY-NC data: kept out of the Apache-licensed repository (see the README)
+model/xt203_e51_days203_big.json
+# outputs of that booster, used by two tests that are skipped without them
+tests/fixtures/xt/booster_scores.npz
+tests/fixtures/xt/live_expected.npz

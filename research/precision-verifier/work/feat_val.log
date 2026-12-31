@@ -1,0 +1,7 @@
+val day 0 rows 18225 25 s
+val day 5 rows 110757 50 s
+val day 10 rows 197330 87 s
+val day 15 rows 329599 125 s
+val day 20 rows 456268 158 s
+val day 25 rows 561162 188 s
+val candidate steps 598069 inputs 189 share (a) 0.3024 (b) 0.1875 (c) 0.0326 (d) 0.4405 seconds 255

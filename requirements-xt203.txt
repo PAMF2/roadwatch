@@ -1,0 +1,5 @@
+# Optional: only for the opt-in research model (python run.py --model xt203). The default model does not need it,
+# and `pip install -r requirements.txt` does not install it.
+# 3.2.0 is the version the product was run and tested with; the booster itself was trained with xgboost 3.4.1
+# (printed by the training runs, research/autoresearch-loop/inbox/). Its file is JSON and loads in both.
+xgboost==3.2.0

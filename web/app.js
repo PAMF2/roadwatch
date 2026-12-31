@@ -318,12 +318,14 @@
     var live = sb.live, sealed = sb.sealed_test || {};
     var hasSealed = !!(sealed.levels && Object.keys(sealed.levels).length);
     var ref = hasSealed ? sealed : (sb.validation || {}), sl = ref.levels || {};
-    var refName = hasSealed ? "Sealed test, police reports" : "Validation days, police reports (optimistic)";
+    // a manifest says "sealed": false when its test days had been scored before or its thresholds were placed on them
+    var testWord = sealed.sealed === false ? "Hold-out test (not sealed)" : "Sealed test";
+    var refName = hasSealed ? testWord + ", police reports" : "Validation days, police reports (optimistic)";
     var refText = hasSealed
-      ? "Sealed test: " + sealed.period + ", " + sealed.collisions_in_range.toLocaleString("en-US") + " collisions, districts " +
+      ? testWord + ": " + sealed.period + ", " + sealed.collisions_in_range.toLocaleString("en-US") + " collisions, districts " +
         (sealed.districts || []).join(", ") + "."
       : (ref.period ? "Validation: " + ref.period + ", " + ref.collisions_in_range + " collisions; the thresholds were set on these days, so its numbers are optimistic. " : "") +
-        (sealed.period ? "The sealed test of this model (" + sealed.period + ", districts " + (sealed.districts || []).join(", ") +
+        (sealed.period ? "The hold-out test of this model (" + sealed.period + ", districts " + (sealed.districts || []).join(", ") +
           ") is not entered here yet." : "");
     $("score-period").textContent = (live && live.period
       ? "Live: measured by this installation from " + live.period.from + " to " + live.period.to + " Pacific, " +
@@ -476,7 +478,8 @@
     }
     var txt = "Collisions found, at false alarms per station per day: ";
     if (rates(sl)) {
-      txt += rates(sl) + (hasSealed ? " (sealed test, " : " (validation days, optimistic, ") + ref.period + ", " +
+      txt += rates(sl) + (hasSealed ? " (" + (sealed.sealed === false ? "hold-out test, not sealed, " : "sealed test, ")
+                                    : " (validation days, optimistic, ") + ref.period + ", " +
         ref.collisions_in_range.toLocaleString("en-US") + " collisions)." + unmatched(sl.week) + " ";
     }
     var em = sb.earlier_model;
@@ -580,7 +583,7 @@
       (tr.districts || []).join(", ") + ")" + (nd && nd < 9 ? "; the other districts are scored with the same model and were not in its test." : ".");
     var c = (mf.tiers || []).filter(function (t) { return t.name === "confirmed"; })[0];
     $("tier-hint").textContent = "Confirmed = the strictest tier: a high score plus confirmation rules" +
-      (c && c.test ? ". On its sealed test " + c.test.with_collision_800m + " of " + c.test.events +
+      (c && c.test ? ". On its hold-out test " + c.test.with_collision_800m + " of " + c.test.events +
         " events had a recorded collision within 800 m, " + c.test.with_collision_3km + " within 3 km" : "") +
       " (details in the scoreboard). The other levels allow about one false alarm per station per month, week or day.";
   });

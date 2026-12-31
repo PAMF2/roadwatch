@@ -1,0 +1,24 @@
+{
+ "closures": 471,
+ "closures_active_in_alarm_span": 89,
+ "alarm_span": [
+  "2026-12-30 09:35:00",
+  "2026-12-30 15:15:00"
+ ],
+ "levels": {
+  "all levels": {
+   "alarms": 3462,
+   "near_active_closure": 38,
+   "share": 0.01097631426920855,
+   "share_of_stations_near_a_closure_at_the_same_hours": 0.010273441213464084,
+   "ratio": 1.0684165160572778
+  },
+  "weekly or stronger": {
+   "alarms": 882,
+   "near_active_closure": 9,
+   "share": 0.01020408163265306,
+   "share_of_stations_near_a_closure_at_the_same_hours": 0.01033975035161744,
+   "ratio": 0.9868789173480231
+  }
+ }
+}

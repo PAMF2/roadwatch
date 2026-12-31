@@ -1,0 +1,7 @@
+{
+ "variant": "ctx",
+ "a": "ver_a_j",
+ "val_a": "vs_val_a_j.npy",
+ "oof_a": "vs_train_oof_a_j.npy",
+ "synthetic": false
+}

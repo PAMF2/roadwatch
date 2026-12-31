@@ -1,0 +1,13 @@
+  zipped 3000 of 38165 seconds 59
+  zipped 6000 of 38165 seconds 108
+  zipped 9000 of 38165 seconds 158
+  zipped 12000 of 38165 seconds 203
+  zipped 15000 of 38165 seconds 250
+  zipped 18000 of 38165 seconds 301
+  zipped 21000 of 38165 seconds 342
+  zipped 24000 of 38165 seconds 384
+  zipped 27000 of 38165 seconds 427
+  zipped 30000 of 38165 seconds 469
+  zipped 33000 of 38165 seconds 507
+  zipped 36000 of 38165 seconds 542
+./colab/dataset.zip stills 38165 of 38165 | MB 1150.6 | stage A stills 12732 + extra 6509 | sequences 3835 | test-span stage A stills so far 3391

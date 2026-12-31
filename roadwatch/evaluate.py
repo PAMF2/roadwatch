@@ -146,13 +146,13 @@ def _scored_days():
     return out
 
 
-def scoreboard(manifest=None, S=None, seed=0):
-    from .common import MODEL_DIR
-    manifest = manifest or read_json(os.path.join(MODEL_DIR, "manifest.json"))
+def scoreboard(manifest=None, S=None, seed=0, alarms=None):
+    from .common import manifest_file
+    manifest = manifest or read_json(manifest_file())
     S = load_stations() if S is None else S
     tiers = [t["name"] for t in manifest["tiers"]]
     rng = np.random.default_rng(seed)
-    alarms = read_jsonl(alarms_path())
+    alarms = read_jsonl(alarms_path()) if alarms is None else alarms
     incidents = load_incidents()
     scored = _scored_days()
     cams = Cameras()

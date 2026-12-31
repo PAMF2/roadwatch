@@ -27,7 +27,7 @@ import os
 
 import numpy as np
 
-from . import profile
+from . import features_xt, profile
 from .common import DAY, DISTRICTS, HIST, date_of, day_of, log, now_pacific, path, state_dir
 
 EDGES = np.linspace(-20.0, 15.0, 7001)       # score bins of 0.005
@@ -107,6 +107,9 @@ def score_archive_day(M, archive, date, download=False):
     U = [profile.build(day - 1, S, archive, download=download)[0] if A[0]["obs"].any()
          else {k: np.full((DAY, len(S)), np.nan, np.float32) for k in profile.KEYS},
          profile.build(day, S, archive, download=download)[0]]
+    if M.kind == "xt127":
+        for u, d in zip(U, (day - 1, day)):
+            u.update(features_xt.build_usual(d, S, archive, download)[0])
     g0 = day * DAY - HIST
     rows = lambda k: np.concatenate([A[0][k][DAY - HIST:], A[1][k]], 0)
     usual = lambda k: np.concatenate([U[0][k][DAY - HIST:], U[1][k]], 0)

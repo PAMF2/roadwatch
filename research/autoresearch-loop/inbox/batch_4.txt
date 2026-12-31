@@ -1,0 +1,100 @@
+[2]
+1 h
+
+[   0.1 min] AR runner batch 4 device cuda torch 2.14.1+cu130 xgboost 3.4.1 FULL budget 360.0
+AR_GPU at start free=14.46GB total=14.56GB torch_allocated=0.00GB torch_reserved=0.00GB
+[   0.2 min] names of earlier runs released: 0
+AR_GPU after releasing earlier runs free=14.46GB total=14.56GB torch_allocated=0.00GB torch_reserved=0.00GB
+AR_EVAL_SHA 12820cfff4fb68bf
+[   0.5 min] A month 9 loaded; missing share 0.002
+[   0.8 min] A month 10 loaded; missing share 0.0025
+[   1.1 min] A month 11 loaded; missing share 0.0047
+[   1.3 min] A estimated steps set to missing: 0.2005
+[   3.0 min] A profile built
+AR_PREP timeline_A 170s
+AR_PREP ctx_train 6s
+AR_PREP ctx_val 1s
+AR_PREP events_val 1s
+[   3.2 min] PREPARED {"sensors": 8601, "measuring_half_of_train": 6889, "train_collisions_in_range": 13327, "val_collisions": 8023, "val_in_range": 4716, "val_sensor_days": 101798, "val_clear_sensor_days": 82172}
+AR_PREP store_A_on_device 1s
+AR_PREP found_val 0s
+AR_MEMPLAN {"store_A": 2.52, "extra_month_store": 4.52, "network_203d_peak": 10.04, "days488_peak": 9.1, "jepa_finetune_peak": 6.77} GB; device 14.56 GB
+AR_GPU before e01_bar free=11.92GB total=14.56GB torch_allocated=2.52GB torch_reserved=2.52GB
+[   3.2 min] START e01_bar | the booster bar refit: same inputs, labels, sample rate, 300 rounds
+AR_RESULT {"b":4,"exp":"e01_bar","family":"control","status":"ok","sec":30.3,"sha":"12820cfff4fb68bf","M":25.01,"day":34.75,"week":25.02,"month":15.25,"a2":7.17,"skill":17.84,"narrow":[27.78,22.14,14.21],"fa":[0.5578,0.1421,0.0301],"strict":[0.8386,0.2573,0.0665],"k":[1,1,2],"th":[0.746,1.616,2.035],"P5":81.33,"P5c":73.33,"P5ch":21.51,"P5n":75,"P5th":5.378,"P20":71.67,"P20c":57.33,"P20ch":18.93,"P20n":300,"P20th":4.669,"eq":[34.75,25.02,15.25],"Meq":25.01,"PF2":77.42,"PF2c":67.74,"PF2n":8.3,"PF5":70.99,"PF5c":56.49,"PF5n":26.2,"x":{"rows":861467,"pos":168314,"inputs":127,"rounds":300}}
+[   7.7 min] downloaded 2024_p03.npy 3.64 GB in 230 s
+[  11.5 min] downloaded 2024_p04.npy 3.52 GB in 228 s
+[  15.3 min] downloaded 2024_p05.npy 3.64 GB in 229 s
+[  15.6 min] ARX month 3 loaded; missing share 0.0026
+[  15.9 min] ARX month 4 loaded; missing share 0.0008
+[  16.3 min] ARX month 5 loaded; missing share 0.0008
+[  16.7 min] ARX month 6 loaded; missing share 0.0004
+[  17.0 min] ARX month 7 loaded; missing share 0.0014
+[  17.3 min] ARX month 8 loaded; missing share 0.0018
+[  17.6 min] ARX estimated steps set to missing: 0.1824
+[  21.6 min] ARX profile built
+AR_PREP timeline_X_months_3_4_5_6_7_8 1063s
+AR_PREP rows_x1 15s
+AR_PREP rows_x2 16s
+AR_PREP bags_extra 26s
+AR_PREP store_extra_on_device 2s
+AR_GPU extra-month store loaded free=6.97GB total=14.56GB torch_allocated=7.36GB torch_reserved=7.46GB
+AR_GPU before e42_cnn13_203d free=6.97GB total=14.56GB torch_allocated=7.36GB torch_reserved=7.46GB
+[  22.5 min] START e42_cnn13_203d | the same network and training time on 203 days (train span + 22 Mar - 31 Aug)
+AR_RESULT {"b":4,"exp":"e42_cnn13_203d","family":"seed network","status":"ok","sec":250.6,"sha":"12820cfff4fb68bf","M":28.49,"day":46.01,"week":24.47,"month":14.99,"a2":9.55,"skill":18.94,"narrow":[37.26,21.44,13.91],"fa":[0.9646,0.1353,0.0283],"strict":[1.4462,0.2381,0.0634],"k":[1,2,2],"th":[1.841,2.062,3.445],"P5":74.67,"P5c":65.33,"P5ch":17.22,"P5n":75,"P5th":11.586,"P20":70.0,"P20c":56.67,"P20ch":19.3,"P20n":300,"P20th":9.133,"dM":3.48,"dM_ci":[2.64,4.3],"eq":[39.29,25.76,15.29],"Meq":26.78,"PF2":71.43,"PF2c":59.09,"PF2n":10.3,"PF5":67.63,"PF5c":54.44,"PF5n":27.8,"x":{"net_steps":2826,"bag_loss":0.6348,"neg_loss":0.2181,"bags":[13327,49691],"windows_seen":8681472}}
+AR_GPU before e43_stack_203d free=6.82GB total=14.56GB torch_allocated=7.38GB torch_reserved=7.59GB
+[  26.8 min] START e43_stack_203d | stack: mean of the standardized scores of the 203-day network (shorter training) and the bar booster; each alone as variant
+AR_RESULT {"b":4,"exp":"e43_stack_203d","family":"seed network","status":"ok","sec":202.0,"sha":"12820cfff4fb68bf","M":28.3,"day":44.19,"week":25.21,"month":15.5,"a2":10.04,"skill":18.26,"narrow":[34.9,22.16,14.08],"fa":[0.9986,0.1271,0.0284],"strict":[1.4913,0.2403,0.0646],"k":[1,1,1],"th":[2.502,3.909,5.056],"P5":82.67,"P5c":68.0,"P5ch":17.92,"P5n":75,"P5th":9.407,"P20":67.0,"P20c":55.33,"P20ch":19.7,"P20n":300,"P20th":7.93,"dM":3.29,"dM_ci":[2.59,4.0],"eq":[37.66,25.61,15.5],"Meq":26.26,"PF2":71.05,"PF2c":58.55,"PF2n":10.1,"PF5":69.77,"PF5c":57.36,"PF5n":25.8,"x":{"net_steps":1874,"bag_loss":0.5965,"neg_loss":0.2608,"bags":[13327,49691],"windows_seen":5756928,"rows":861467,"pos":168314,"inputs":127,"rounds":300,"var_network_alone":{"M":27.01,"skill":18.63,"dM":2.0,"lv":[42.77,23.9,14.36],"P5":80.0,"P20":67.33,"eq":[37.4,24.47,14.67],"Meq":25.52,"PF2":67.08,"PF2c":54.04,"PF2n":10.7,"PF5":64.8,"PF5c":52.21,"PF5n":28.6},"var_booster_alone":{"M":25.01,"skill":17.84,"dM":0.0,"lv":[34.75,25.02,15.25],"P5":81.33,"P20":71.67,"eq":[34.75,25.02,15.25],"Meq":25.01,"PF2":77.42,"PF2c":67.74,"PF2n":8.3,"PF5":70.99,"PF5c":56.49,"PF5n":26.2}}}
+AR_GPU before e45_verifier_net203 free=6.81GB total=14.56GB torch_allocated=7.38GB torch_reserved=7.59GB
+[  30.6 min] START e45_verifier_net203 | the verifier on the candidates of the 203-day corridor network (the first stage nobody has verified yet)
+AR_RESULT {"b":4,"exp":"e45_verifier_net203","family":"verifier","status":"ok","sec":224.9,"sha":"12820cfff4fb68bf","M":27.16,"day":43.51,"week":23.56,"month":14.4,"a2":8.34,"skill":18.81,"narrow":[34.82,20.76,12.85],"fa":[0.984,0.1176,0.0284],"strict":[1.4007,0.2327,0.0723],"k":[2,2,1],"th":[0.607,4.894,6.011],"P5":80.0,"P5c":70.67,"P5ch":19.39,"P5n":75,"P5th":7.754,"P20":74.33,"P20c":59.33,"P20ch":21.74,"P20n":300,"P20th":7.289,"dM":2.15,"dM_ci":[1.2,3.09],"eq":[36.73,24.79,14.4],"Meq":25.3,"PF2":80.31,"PF2c":66.14,"PF2n":8.5,"PF5":71.43,"PF5c":57.14,"PF5n":25.7,"x":{"net_steps":1999,"bag_loss":0.5112,"candidates":326716,"share_any":0.249,"share_true":0.0264,"tau":1.378,"verifier_inputs":178,"var_head_collision_window":{"M":28.46,"skill":19.85,"dM":3.46,"lv":[43.53,25.19,16.67],"P5":72.0,"P20":72.67,"eq":[37.62,25.49,16.18],"Meq":26.43,"PF2":74.8,"PF2c":67.48,"PF2n":8.2,"PF5":71.35,"PF5c":58.09,"PF5n":25.1},"var_first_stage_plain":{"M":28.27,"skill":18.57,"dM":3.26,"lv":[46.27,23.77,14.76],"P5":80.0,"P20":66.0,"eq":[39.55,25.61,14.74],"Meq":26.63,"PF2":72.0,"PF2c":62.0,"PF2n":10.0,"PF5":66.51,"PF5c":54.1,"PF5n":28.5}}}
+AR_GPU before e46_cnn13_shape_203d free=6.81GB total=14.56GB torch_allocated=7.41GB torch_reserved=7.59GB
+[  34.7 min] START e46_cnn13_shape_203d | the 203-day corridor network with the verifier's queue / recurrence / health summary added to its head
+AR_RESULT {"b":4,"exp":"e46_cnn13_shape_203d","family":"verifier","status":"ok","sec":224.4,"sha":"12820cfff4fb68bf","M":27.69,"day":43.36,"week":24.26,"month":15.46,"a2":8.74,"skill":18.95,"narrow":[34.78,21.5,14.16],"fa":[0.9541,0.1276,0.032],"strict":[1.3833,0.2287,0.0703],"k":[2,2,1],"th":[0.605,1.974,4.723],"P5":73.33,"P5c":57.33,"P5ch":17.54,"P5n":75,"P5th":11.258,"P20":67.67,"P20c":54.33,"P20ch":17.64,"P20n":300,"P20th":8.734,"dM":2.69,"dM_ci":[2.07,3.29],"eq":[37.34,24.83,15.12],"Meq":25.76,"PF2":69.08,"PF2c":56.58,"PF2n":10.1,"PF5":68.29,"PF5c":55.61,"PF5n":27.3,"x":{"net_steps":1893,"bag_loss":0.5069,"neg_loss":0.2767,"bags":[13327,49691],"windows_seen":5815296}}
+AR_GPU before e38_jepa_finetune free=11.32GB total=14.56GB torch_allocated=2.89GB torch_reserved=3.07GB
+[  38.6 min] START e38_jepa_finetune | JEPA (c): the pretrained encoder fine-tuned on the labels, against the same encoder trained on the labels from scratch for the same time (networks alone)
+AR_RESULT {"b":4,"exp":"e38_jepa_finetune","family":"representation","status":"ok","sec":227.7,"sha":"12820cfff4fb68bf","M":22.71,"day":36.68,"week":21.14,"month":10.31,"a2":8.1,"skill":14.61,"narrow":[29.71,18.55,9.48],"fa":[0.8952,0.1412,0.0319],"strict":[1.2275,0.2258,0.0561],"k":[2,1,1],"th":[2.168,4.621,6.559],"P5":26.67,"P5c":17.33,"P5ch":16.23,"P5n":75,"P5th":16.016,"P20":33.0,"P20c":22.33,"P20ch":15.66,"P20n":300,"P20th":11.766,"dM":-2.3,"dM_ci":[-3.16,-1.46],"eq":[32.76,21.14,10.07],"Meq":21.32,"PF2":31.82,"PF2c":22.01,"PF2n":27.9,"PF5":36.6,"PF5c":25.55,"PF5n":63.9,"x":{"pretrain_steps":8819,"pretrain_loss":0.3858,"finetune_steps":20906,"scratch_steps":21037,"var_from_scratch_same_time":{"M":22.6,"skill":14.13,"dM":-2.41,"lv":[38.87,19.23,9.69],"P5":36.0,"P20":39.33,"eq":[32.49,19.23,9.73],"Meq":20.48,"PF2":39.68,"PF2c":29.52,"PF2n":21.0,"PF5":35.74,"PF5c":26.34,"PF5n":61.0}}}
+[  44.5 min] downloaded 2023_p03.npy 1.82 GB in 116 s
+[  44.8 min] ARY month 3 loaded; missing share 0.0019
+[  46.7 min] downloaded 2023_p04.npy 1.76 GB in 113 s
+[  46.9 min] ARY month 4 loaded; missing share 0.0005
+[  48.8 min] downloaded 2023_p05.npy 1.82 GB in 117 s
+[  49.0 min] ARY month 5 loaded; missing share 0.0003
+[  51.0 min] downloaded 2023_p06.npy 1.76 GB in 117 s
+[  51.2 min] ARY month 6 loaded; missing share 0.0003
+[  53.0 min] downloaded 2023_p07.npy 1.82 GB in 107 s
+[  53.2 min] ARY month 7 loaded; missing share 0.0003
+[  55.4 min] downloaded 2023_p08.npy 1.82 GB in 128 s
+[  55.6 min] ARY month 8 loaded; missing share 0.0003
+[  57.5 min] downloaded 2023_p09.npy 1.76 GB in 113 s
+[  57.7 min] ARY month 9 loaded; missing share 0.0003
+[  59.6 min] downloaded 2023_p10.npy 1.82 GB in 117 s
+[  59.9 min] ARY month 10 loaded; missing share 0.0005
+[  61.6 min] downloaded 2023_p11.npy 1.76 GB in 105 s
+[  61.8 min] ARY month 11 loaded; missing share 0.0004
+[  63.5 min] downloaded 2023_p12.npy 1.82 GB in 106 s
+[  63.7 min] ARY month 12 loaded; missing share 0.033
+[  64.4 min] ARY estimated steps set to missing: 0.178
+[  71.4 min] ARY profile built
+AR_PREP timeline_Y_2023_months_3_4_5_6_7_8_9_10_11_12 1730s
+[  71.5 min] downloaded incidents_y2023.csv 0.06 GB in 8 s
+AR_PREP rows_y 59s
+AR_GPU before e53_days488 free=11.32GB total=14.56GB torch_allocated=2.89GB torch_reserved=3.07GB
+[  72.4 min] START e53_days488 | learning curve further: train span + 22 Mar - 31 Aug 2024 + 22 Mar - 31 Dec 2023 (488 days); 2023 files downloaded and removed month by month
+AR_RESULT {"b":4,"exp":"e53_days488","family":"data size","status":"ok","sec":166.2,"sha":"12820cfff4fb68bf","M":25.65,"day":35.79,"week":25.53,"month":15.63,"a2":7.51,"skill":18.14,"narrow":[27.88,22.29,14.57],"fa":[0.7479,0.1354,0.0306],"strict":[1.0666,0.2458,0.0665],"k":[1,1,2],"th":[0.515,1.751,2.232],"P5":80.0,"P5c":66.67,"P5ch":21.08,"P5n":75,"P5th":5.768,"P20":70.0,"P20c":56.33,"P20ch":18.45,"P20n":300,"P20th":5.078,"dM":0.64,"dM_ci":[0.01,1.24],"eq":[35.05,26.06,15.16],"Meq":25.42,"PF2":77.69,"PF2c":66.92,"PF2n":8.7,"PF5":69.62,"PF5c":56.46,"PF5n":26.3,"x":{"rows":10639751,"pos":1934314,"batches":17,"rounds":300}}
+
+AR_TABLE batch 4 (shares and precisions in %, dM = M minus the bar, interval by day bootstrap)
+                 exp status   sec     M    dM          dM_ci   day  week  month    a2  skill    P5   P5c   P20  P20c   Meq   PF2   PF5  PF5n
+             e01_bar     ok  30.3 25.01   NaN           None 34.75 25.02  15.25  7.17  17.84 81.33 73.33 71.67 57.33 25.01 77.42 70.99  26.2
+      e42_cnn13_203d     ok 250.6 28.49  3.48    [2.64, 4.3] 46.01 24.47  14.99  9.55  18.94 74.67 65.33 70.00 56.67 26.78 71.43 67.63  27.8
+      e43_stack_203d     ok 202.0 28.30  3.29    [2.59, 4.0] 44.19 25.21  15.50 10.04  18.26 82.67 68.00 67.00 55.33 26.26 71.05 69.77  25.8
+ e45_verifier_net203     ok 224.9 27.16  2.15    [1.2, 3.09] 43.51 23.56  14.40  8.34  18.81 80.00 70.67 74.33 59.33 25.30 80.31 71.43  25.7
+e46_cnn13_shape_203d     ok 224.4 27.69  2.69   [2.07, 3.29] 43.36 24.26  15.46  8.74  18.95 73.33 57.33 67.67 54.33 25.76 69.08 68.29  27.3
+   e38_jepa_finetune     ok 227.7 22.71 -2.30 [-3.16, -1.46] 36.68 21.14  10.31  8.10  14.61 26.67 17.33 33.00 22.33 21.32 31.82 36.60  63.9
+         e53_days488     ok 166.2 25.65  0.64   [0.01, 1.24] 35.79 25.53  15.63  7.51  18.14 80.00 66.67 70.00 56.33 25.42 77.69 69.62  26.3
+AR_KEEP noise_floor=0.30 bar_M=25.01 gains=['e42_cnn13_203d', 'e43_stack_203d', 'e46_cnn13_shape_203d', 'e45_verifier_net203', 'e53_days488']
+AR_CONFIRM {"exp":"e01_bar","M":21.46,"day":29.89,"week":21.49,"month":12.99,"a2":4.69,"skill":16.77,"fa":[0.4803,0.1197,0.0238],"n":4844,"P5":81.97,"P5n":61,"P20":76.28,"P20n":253,"dM":null,"dM_ci":null}
+AR_CONFIRM {"exp":"e42_cnn13_203d","M":24.24,"day":39.86,"week":19.9,"month":12.94,"a2":6.05,"skill":18.18,"fa":[0.8515,0.1129,0.0222],"n":4844,"P5":77.78,"P5n":63,"P20":74.58,"P20n":236,"dM":2.78,"dM_ci":[2.26,3.23]}
+AR_CONFIRM {"exp":"e43_stack_203d","M":24.99,"day":39.62,"week":21.86,"month":13.48,"a2":6.6,"skill":18.38,"fa":[0.9268,0.1201,0.0263],"n":4844,"P5":80.0,"P5n":85,"P20":74.31,"P20n":288,"dM":3.53,"dM_ci":[2.85,4.14]}
+AR_PREP confirmation 132s
+AR_BATCH_DONE 4

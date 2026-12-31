@@ -6,6 +6,7 @@
   python run.py --archive DIR         read archive days from DIR instead of downloading them
   python run.py --once                one cycle (collect, detect, scoreboard), then stop; no page
   python run.py --port 8080           another port
+  python run.py --model NAME          another model of model/ (manifest_NAME.json) instead of the default one
   python run.py --test-alert          send one test message to the channel set in config.json, then stop
 
 Every 4 minutes: fetch the new sensor files, the incident feed and the message signs, score the new 5-minute
@@ -44,9 +45,13 @@ def main():
     ap.add_argument("--no-collect", action="store_true", help="do not fetch anything; work on the files on disk")
     ap.add_argument("--keep-days", type=int, default=14)
     ap.add_argument("--test-alert", action="store_true")
+    ap.add_argument("--model", metavar="NAME",
+                    help="use model/manifest_NAME.json instead of model/manifest.json (see the README)")
     ap.add_argument("--fixed-thresholds", action="store_true",
                     help="keep the model's fixed level thresholds even when the manifest turns the budget tracker on")
     a = ap.parse_args()
+    if a.model:
+        os.environ["ROADWATCH_MANIFEST"] = a.model
     if a.test_alert:
         notify.test_alert()
         return

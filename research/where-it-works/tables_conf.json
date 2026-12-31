@@ -1,0 +1,2432 @@
+{
+ "H1": {
+  "B": {
+   "title": "traffic state before the crash",
+   "groups": [
+    {
+     "group": "sparse",
+     "n": 1236,
+     "share": 0.052588996763754045,
+     "lo": 0.037550889586603874,
+     "hi": 0.06888110244097637,
+     "no_skill": 0.0021574973031283705,
+     "found_day": 0.10679611650485436,
+     "found_month": 0.021035598705501618
+    },
+    {
+     "group": "free",
+     "n": 2737,
+     "share": 0.12641578370478626,
+     "lo": 0.1115724851322145,
+     "hi": 0.13995771843547333,
+     "no_skill": 0.008799171842650104,
+     "found_day": 0.21081476068688346,
+     "found_month": 0.07855316039459262
+    },
+    {
+     "group": "dense flowing",
+     "n": 3219,
+     "share": 0.2802112457284871,
+     "lo": 0.2611513846786797,
+     "hi": 0.2989588243926448,
+     "no_skill": 0.034715750232991616,
+     "found_day": 0.4159676918297608,
+     "found_month": 0.19074246660453556
+    },
+    {
+     "group": "congested",
+     "n": 2581,
+     "share": 0.3448275862068966,
+     "lo": 0.32069368659327435,
+     "hi": 0.3699707505710741,
+     "no_skill": 0.06602737956864264,
+     "found_day": 0.3959705540488183,
+     "found_month": 0.23324292909724914
+    }
+   ],
+   "primary": {
+    "label": "dense minus other states",
+    "est": 0.0817065157925701,
+    "lo": 0.05817070348264744,
+    "hi": 0.10461775703837033,
+    "p": 9.329550584971522e-08,
+    "unit": "pts",
+    "n1": 3219,
+    "n2": 6554
+   },
+   "secondary": [
+    {
+     "label": "dense minus free",
+     "est": 0.15379546202370084,
+     "lo": 0.13339872268616607,
+     "hi": 0.17685912745015706,
+     "p": 2.3736304297977684e-14,
+     "unit": "pts",
+     "n1": 3219,
+     "n2": 2737
+    },
+    {
+     "label": "dense minus sparse",
+     "est": 0.22762224896473304,
+     "lo": 0.20366535557271795,
+     "hi": 0.2501919580451128,
+     "p": 3.1752982135035043e-18,
+     "unit": "pts",
+     "n1": 3219,
+     "n2": 1236
+    },
+    {
+     "label": "dense minus congested",
+     "est": -0.06461634047840947,
+     "lo": -0.09268929965463944,
+     "hi": -0.03727969177339965,
+     "p": 9.844053412755294e-05,
+     "unit": "pts",
+     "n1": 3219,
+     "n2": 2581
+    },
+    {
+     "label": "free minus sparse",
+     "est": 0.07382678694103222,
+     "lo": 0.05045579122543238,
+     "hi": 0.09469195153380881,
+     "p": 3.9146308586572374e-07,
+     "unit": "pts",
+     "n1": 2737,
+     "n2": 1236
+    },
+    {
+     "label": "dense minus other states, found share above no-skill",
+     "est": 0.07707417518220078,
+     "lo": 0.055646314341006184,
+     "hi": 0.09719099832522689,
+     "p": 3.5086086003058115e-08,
+     "unit": "pts",
+     "n1": 3219,
+     "n2": 6554
+    }
+   ],
+   "note": null,
+   "role": "primary"
+  },
+  "A": {
+   "title": "traffic state before the crash",
+   "groups": [
+    {
+     "group": "sparse",
+     "n": 214,
+     "share": 0.13551401869158877,
+     "lo": 0.06700969269471711,
+     "hi": 0.20652696488294311,
+     "no_skill": 0.0049261083743842365,
+     "found_day": 0.21495327102803738,
+     "found_month": 0.09813084112149532
+    },
+    {
+     "group": "free",
+     "n": 477,
+     "share": 0.20545073375262055,
+     "lo": 0.17155307532165048,
+     "hi": 0.24318335380835382,
+     "no_skill": 0.015283842794759825,
+     "found_day": 0.2976939203354298,
+     "found_month": 0.13836477987421383
+    },
+    {
+     "group": "dense flowing",
+     "n": 663,
+     "share": 0.3695324283559578,
+     "lo": 0.33234365079722444,
+     "hi": 0.4113163434785828,
+     "no_skill": 0.021207177814029365,
+     "found_day": 0.5294117647058824,
+     "found_month": 0.2594268476621418
+    },
+    {
+     "group": "congested",
+     "n": 623,
+     "share": 0.33547351524879615,
+     "lo": 0.31274808452434766,
+     "hi": 0.3600073529411764,
+     "no_skill": 0.06484641638225255,
+     "found_day": 0.27768860353130015,
+     "found_month": 0.20706260032102727
+    }
+   ],
+   "primary": {
+    "label": "dense minus other states",
+    "est": 0.11382466579888018,
+    "lo": 0.0680332981941528,
+    "hi": 0.16209447185502635,
+    "p": 0.0003964741027891259,
+    "unit": "pts",
+    "n1": 663,
+    "n2": 1314
+   },
+   "secondary": [
+    {
+     "label": "dense minus free",
+     "est": 0.16408169460333724,
+     "lo": 0.10824882317216639,
+     "hi": 0.21857228633513023,
+     "p": 6.163680778080911e-05,
+     "unit": "pts",
+     "n1": 663,
+     "n2": 477
+    },
+    {
+     "label": "dense minus sparse",
+     "est": 0.23401840966436901,
+     "lo": 0.1554367692893978,
+     "hi": 0.3198502744281947,
+     "p": 0.00010021110695132179,
+     "unit": "pts",
+     "n1": 663,
+     "n2": 214
+    },
+    {
+     "label": "dense minus congested",
+     "est": 0.03405891310716164,
+     "lo": -0.014336906707382427,
+     "hi": 0.08207805473494795,
+     "p": 0.18887007793163507,
+     "unit": "pts",
+     "n1": 663,
+     "n2": 623
+    },
+    {
+     "label": "free minus sparse",
+     "est": 0.06993671506103177,
+     "lo": -0.013581360598539387,
+     "hi": 0.15449918413251507,
+     "p": 0.1207272662934497,
+     "unit": "pts",
+     "n1": 477,
+     "n2": 214
+    },
+    {
+     "label": "dense minus other states, found share above no-skill",
+     "est": 0.12922443301170133,
+     "lo": 0.07498262862010656,
+     "hi": 0.1883899175529576,
+     "p": 0.0006494398855313654,
+     "unit": "pts",
+     "n1": 663,
+     "n2": 1314
+    }
+   ],
+   "note": null,
+   "role": "secondary"
+  }
+ },
+ "H2": {
+  "B": {
+   "title": "severity",
+   "groups": [
+    {
+     "group": "1179 ambulance en route",
+     "n": 1785,
+     "share": 0.34285714285714286,
+     "lo": 0.30060559141872545,
+     "hi": 0.3842161122144985
+    },
+    {
+     "group": "1183 unknown injury",
+     "n": 3945,
+     "share": 0.23878326996197718,
+     "lo": 0.2124585041412365,
+     "hi": 0.2650297779223829
+    },
+    {
+     "group": "1182 no injury",
+     "n": 2895,
+     "share": 0.17374784110535405,
+     "lo": 0.15703987624376398,
+     "hi": 0.1902800781872742
+    },
+    {
+     "group": "hit and run",
+     "n": 1140,
+     "share": 0.12456140350877193,
+     "lo": 0.101857902889529,
+     "hi": 0.1462814156486608
+    },
+    {
+     "group": "duration <= 18 min",
+     "n": 3245,
+     "share": 0.15624036979969183,
+     "lo": 0.1396520889266478,
+     "hi": 0.17351226567945283
+    },
+    {
+     "group": "duration 18-46 min",
+     "n": 3232,
+     "share": 0.24133663366336633,
+     "lo": 0.22004073540838245,
+     "hi": 0.2622014377865282
+    },
+    {
+     "group": "duration > 46 min",
+     "n": 3136,
+     "share": 0.2809311224489796,
+     "lo": 0.2534395050184833,
+     "hi": 0.3091352526717185
+    },
+    {
+     "group": "SIG alert or traffic break near, after",
+     "n": 77,
+     "share": 0.44155844155844154,
+     "lo": 0.297029702970297,
+     "hi": 0.578125
+    },
+    {
+     "group": "no SIG alert or break",
+     "n": 9697,
+     "share": 0.22367742600804372,
+     "lo": 0.20538501608201173,
+     "hi": 0.24120381212465214
+    }
+   ],
+   "primary": {
+    "label": "ambulance en route minus no injury",
+    "est": 0.16910930175178882,
+    "lo": 0.12831985169313917,
+    "hi": 0.2095524065776923,
+    "p": 4.8257499886493865e-09,
+    "unit": "pts",
+    "n1": 1785,
+    "n2": 2895
+   },
+   "secondary": [
+    {
+     "label": "longest third of durations minus shortest",
+     "est": 0.12469075264928778,
+     "lo": 0.10150892283710206,
+     "hi": 0.14781817917369522,
+     "p": 1.1196004483978334e-11,
+     "unit": "pts",
+     "n1": 3136,
+     "n2": 3245
+    },
+    {
+     "label": "SIG alert or break minus none",
+     "est": 0.21788101555039782,
+     "lo": 0.079458589803004,
+     "hi": 0.3537729135515779,
+     "p": 0.003965121715961981,
+     "unit": "pts",
+     "n1": 77,
+     "n2": 9697
+    },
+    {
+     "label": "ambulance en route minus all other collisions",
+     "est": 0.14370831321638683,
+     "lo": 0.10515719322011874,
+     "hi": 0.1833152833997511,
+     "p": 2.876171493058856e-08,
+     "unit": "pts",
+     "n1": 1785,
+     "n2": 7989
+    }
+   ],
+   "note": null,
+   "role": "primary"
+  },
+  "A": {
+   "title": "severity",
+   "groups": [
+    {
+     "group": "injured or killed",
+     "n": 728,
+     "share": 0.4107142857142857,
+     "lo": 0.37285688782950643,
+     "hi": 0.44499911102832856
+    },
+    {
+     "group": "no injury",
+     "n": 1252,
+     "share": 0.22523961661341854,
+     "lo": 0.20894210298314664,
+     "hi": 0.24388274561761109
+    },
+    {
+     "group": "tow away",
+     "n": 617,
+     "share": 0.4392220421393841,
+     "lo": 0.3970804036021984,
+     "hi": 0.4937717634622559
+    },
+    {
+     "group": "no tow",
+     "n": 1363,
+     "share": 0.22743947175348497,
+     "lo": 0.20706701631701632,
+     "hi": 0.2481485555917365
+    },
+    {
+     "group": "hit and run",
+     "n": 335,
+     "share": 0.18208955223880596,
+     "lo": 0.13527298850574712,
+     "hi": 0.23440205159279764
+    },
+    {
+     "group": "not hit and run",
+     "n": 1645,
+     "share": 0.3161094224924012,
+     "lo": 0.29608578585393097,
+     "hi": 0.33763982130577397
+    },
+    {
+     "group": "injury and tow away",
+     "n": 346,
+     "share": 0.4884393063583815,
+     "lo": 0.41984987353477116,
+     "hi": 0.5635381545612129
+    },
+    {
+     "group": "neither",
+     "n": 981,
+     "share": 0.1834862385321101,
+     "lo": 0.16155121186277477,
+     "hi": 0.2062030505728307
+    }
+   ],
+   "primary": {
+    "label": "injured or killed minus none",
+    "est": 0.18547466910086716,
+    "lo": 0.14376103766208745,
+    "hi": 0.22320102310445203,
+    "p": 5.236152282082595e-07,
+    "unit": "pts",
+    "n1": 728,
+    "n2": 1252
+   },
+   "secondary": [
+    {
+     "label": "tow away minus no tow",
+     "est": 0.21178257038589912,
+     "lo": 0.16422006307732998,
+     "hi": 0.2741665115735931,
+     "p": 6.393853904384285e-06,
+     "unit": "pts",
+     "n1": 617,
+     "n2": 1363
+    },
+    {
+     "label": "hit and run minus not",
+     "est": -0.13401987025359524,
+     "lo": -0.18843599691763074,
+     "hi": -0.06733156784085491,
+     "p": 0.0007599560795909709,
+     "unit": "pts",
+     "n1": 335,
+     "n2": 1645
+    },
+    {
+     "label": "injury and tow minus neither",
+     "est": 0.3049530678262714,
+     "lo": 0.23644645511941423,
+     "hi": 0.3794649086274255,
+     "p": 1.5611103996050548e-06,
+     "unit": "pts",
+     "n1": 346,
+     "n2": 981
+    }
+   ],
+   "note": null,
+   "role": "secondary"
+  }
+ },
+ "H3": {
+  "B": {
+   "title": "distance to the nearest measuring station",
+   "groups": [
+    {
+     "group": "0-200 m",
+     "n": 4286,
+     "share": 0.24778348110125992,
+     "lo": 0.22602627671995043,
+     "hi": 0.2690375913047939
+    },
+    {
+     "group": "200-400 m",
+     "n": 3172,
+     "share": 0.23486759142496846,
+     "lo": 0.2068261003006288,
+     "hi": 0.26187318035479873
+    },
+    {
+     "group": "400-600 m",
+     "n": 1587,
+     "share": 0.19848771266540643,
+     "lo": 0.17904941526574084,
+     "hi": 0.21656421038312582
+    },
+    {
+     "group": "600-800 m",
+     "n": 729,
+     "share": 0.1111111111111111,
+     "lo": 0.0864009840049871,
+     "hi": 0.1379854961952388
+    }
+   ],
+   "primary": {
+    "label": "slope of found share per 100 m (0-800 m)",
+    "est": -0.016779346707586698,
+    "lo": -0.02166520098685012,
+    "hi": -0.011795008958904387,
+    "p": 2.3049925307918913e-07,
+    "unit": "share per 100 m"
+   },
+   "secondary": [
+    {
+     "label": "0-200 m minus 600-800 m",
+     "est": 0.1366723699901488,
+     "lo": 0.10387160096784068,
+     "hi": 0.16710478298180317,
+     "p": 1.8386667430764985e-09,
+     "unit": "pts",
+     "n1": 4286,
+     "n2": 729
+    }
+   ],
+   "note": null,
+   "role": "primary"
+  },
+  "A": {
+   "title": "distance to the nearest measuring station",
+   "groups": [
+    {
+     "group": "0-200 m",
+     "n": 737,
+     "share": 0.3093622795115332,
+     "lo": 0.2852811086468945,
+     "hi": 0.33244028997766445
+    },
+    {
+     "group": "200-400 m",
+     "n": 582,
+     "share": 0.30412371134020616,
+     "lo": 0.28104515528839275,
+     "hi": 0.3275100437275922
+    },
+    {
+     "group": "400-600 m",
+     "n": 374,
+     "share": 0.3181818181818182,
+     "lo": 0.25994293778377714,
+     "hi": 0.36908020291569366
+    },
+    {
+     "group": "600-800 m",
+     "n": 287,
+     "share": 0.1986062717770035,
+     "lo": 0.15647968160276968,
+     "hi": 0.2434231886534518
+    },
+    {
+     "group": "800-1500 m (nearest measuring station of the route; outside the 800 m rule)",
+     "n": 502,
+     "share": 0.14940239043824702,
+     "lo": 0.10771844136921024,
+     "hi": 0.1893037846589759
+    },
+    {
+     "group": "1500-3000 m (nearest measuring station of the route; outside the 800 m rule)",
+     "n": 437,
+     "share": 0.10526315789473684,
+     "lo": 0.06693419859601238,
+     "hi": 0.14829704352525275
+    }
+   ],
+   "primary": {
+    "label": "slope of found share per 100 m (0-800 m)",
+    "est": -0.0119713200709575,
+    "lo": -0.02186250333563571,
+    "hi": -0.0019627089911590755,
+    "p": 0.03606331139834163,
+    "unit": "share per 100 m"
+   },
+   "secondary": [
+    {
+     "label": "0-200 m minus 600-800 m",
+     "est": 0.11075600773452973,
+     "lo": 0.0558943113594271,
+     "hi": 0.16344629077752562,
+     "p": 0.0016827453120905422,
+     "unit": "pts",
+     "n1": 737,
+     "n2": 287
+    },
+    {
+     "label": "slope per 100 m over 0-3000 m",
+     "est": -0.011066395494061826,
+     "lo": -0.013004340934548107,
+     "hi": -0.009155415331682112,
+     "p": 4.485489875999003e-08,
+     "unit": "share per 100 m"
+    }
+   ],
+   "note": null,
+   "role": "secondary"
+  }
+ },
+ "H4": {
+  "B": {
+   "title": "road type",
+   "groups": [
+    {
+     "group": "urbanized",
+     "n": 8256,
+     "share": 0.23800872093023256,
+     "lo": 0.22054500708332164,
+     "hi": 0.25542969674304755
+    },
+    {
+     "group": "not urbanized (, Rural, Urban)",
+     "n": 1518,
+     "share": 0.15678524374176547,
+     "lo": 0.12543858465309338,
+     "hi": 0.18763888058843808
+    },
+    {
+     "group": "road width / lane width <= 3",
+     "n": 3538,
+     "share": 0.17806670435274166,
+     "lo": 0.15546259567254733,
+     "hi": 0.19817946411191248
+    },
+    {
+     "group": "road width / lane width >= 4",
+     "n": 5769,
+     "share": 0.2515167273357601,
+     "lo": 0.2333719748862825,
+     "hi": 0.27083387870855147
+    }
+   ],
+   "primary": {
+    "label": "urbanized minus not",
+    "est": 0.08122347718846709,
+    "lo": 0.05320836395098602,
+    "hi": 0.10753596660408717,
+    "p": 2.1987738903299333e-06,
+    "unit": "pts",
+    "n1": 8256,
+    "n2": 1518
+   },
+   "secondary": [
+    {
+     "label": "4+ lanes (width ratio) minus up to 3",
+     "est": 0.07345002298301842,
+     "lo": 0.05463381452266534,
+     "hi": 0.09143939740986913,
+     "p": 7.440818866088559e-09,
+     "unit": "pts",
+     "n1": 5769,
+     "n2": 3538
+    }
+   ],
+   "note": null,
+   "role": "secondary"
+  },
+  "A": {
+   "title": "lanes at the nearest station",
+   "groups": [
+    {
+     "group": "2 lanes",
+     "n": 203,
+     "share": 0.13793103448275862,
+     "lo": 0.08733307098608713,
+     "hi": 0.18981944444444443
+    },
+    {
+     "group": "3 lanes",
+     "n": 481,
+     "share": 0.28482328482328484,
+     "lo": 0.24279743737798676,
+     "hi": 0.3333492366412213
+    },
+    {
+     "group": "4 lanes",
+     "n": 848,
+     "share": 0.33372641509433965,
+     "lo": 0.2913984941438929,
+     "hi": 0.3751400092369402
+    },
+    {
+     "group": "5 lanes",
+     "n": 331,
+     "share": 0.32326283987915405,
+     "lo": 0.2822822822822823,
+     "hi": 0.3707173056138343
+    },
+    {
+     "group": "6+ lanes",
+     "n": 101,
+     "share": 0.25742574257425743,
+     "lo": 0.18604651162790697,
+     "hi": 0.3364485981308411
+    }
+   ],
+   "primary": {
+    "label": "4+ lanes minus 2-3 lanes",
+    "est": 0.08377192982456141,
+    "lo": 0.015554884965141994,
+    "hi": 0.1486056433911114,
+    "p": 0.025804518643802992,
+    "unit": "pts",
+    "n1": 1280,
+    "n2": 684
+   },
+   "secondary": [
+    {
+     "label": "5+ lanes minus up to 3",
+     "est": 0.07215608465608464,
+     "lo": 0.02174638849646942,
+     "hi": 0.13018874023108787,
+     "p": 0.01989309401947532,
+     "unit": "pts",
+     "n1": 432,
+     "n2": 700
+    }
+   ],
+   "note": null,
+   "role": "primary"
+  }
+ },
+ "H5": {
+  "B": {
+   "title": "clock",
+   "groups": [
+    {
+     "group": "rush hour",
+     "n": 3992,
+     "share": 0.2843186372745491,
+     "lo": 0.25912824729149464,
+     "hi": 0.30941507954439734,
+     "no_skill": 0.049473947895791584
+    },
+    {
+     "group": "other hours",
+     "n": 5782,
+     "share": 0.18471117260463507,
+     "lo": 0.17219636032818034,
+     "hi": 0.19862245338966228,
+     "no_skill": 0.01926957223567393
+    },
+    {
+     "group": "daylight",
+     "n": 4758,
+     "share": 0.2671290458175704,
+     "lo": 0.2452679547100599,
+     "hi": 0.28814472212195874
+    },
+    {
+     "group": "night",
+     "n": 5016,
+     "share": 0.18580542264752792,
+     "lo": 0.16775473692490053,
+     "hi": 0.203149720675868
+    },
+    {
+     "group": "00-05 h",
+     "n": 870,
+     "share": 0.07241379310344828,
+     "lo": 0.04516035122317697,
+     "hi": 0.09818789587292946
+    },
+    {
+     "group": "05-10 h",
+     "n": 2304,
+     "share": 0.23567708333333334,
+     "lo": 0.19597686453767416,
+     "hi": 0.2738403763992987
+    },
+    {
+     "group": "10-15 h",
+     "n": 2349,
+     "share": 0.2652192422307365,
+     "lo": 0.24842704311526773,
+     "hi": 0.2809080031160112
+    },
+    {
+     "group": "15-19 h",
+     "n": 2881,
+     "share": 0.27906976744186046,
+     "lo": 0.2520815840860767,
+     "hi": 0.3036518900955433
+    },
+    {
+     "group": "19-24 h",
+     "n": 1370,
+     "share": 0.12408759124087591,
+     "lo": 0.10884641154425401,
+     "hi": 0.13938222202424552
+    }
+   ],
+   "primary": {
+    "label": "rush hour minus other hours",
+    "est": 0.09960746466991402,
+    "lo": 0.071890932642415,
+    "hi": 0.12755248870388602,
+    "p": 7.492657075806808e-08,
+    "unit": "pts",
+    "n1": 3992,
+    "n2": 5782
+   },
+   "secondary": [
+    {
+     "label": "daylight minus night",
+     "est": 0.08132362317004249,
+     "lo": 0.06257210057667277,
+     "hi": 0.09891449437856091,
+     "p": 1.4795496721071246e-09,
+     "unit": "pts",
+     "n1": 4758,
+     "n2": 5016
+    },
+    {
+     "label": "rush minus other, found share above no-skill",
+     "est": 0.06940308900979633,
+     "lo": 0.040724498188710725,
+     "hi": 0.09784271402882033,
+     "p": 4.661804480575791e-05,
+     "unit": "pts",
+     "n1": 3992,
+     "n2": 5782
+    }
+   ],
+   "note": null,
+   "role": "primary"
+  },
+  "A": {
+   "title": "clock",
+   "groups": [
+    {
+     "group": "rush hour",
+     "n": 953,
+     "share": 0.33683105981112277,
+     "lo": 0.304106341271038,
+     "hi": 0.37124042541466906,
+     "no_skill": 0.04525386313465784
+    },
+    {
+     "group": "other hours",
+     "n": 1027,
+     "share": 0.25316455696202533,
+     "lo": 0.23051802932133222,
+     "hi": 0.27418068258751377,
+     "no_skill": 0.01882845188284519
+    },
+    {
+     "group": "daylight",
+     "n": 1048,
+     "share": 0.29866412213740456,
+     "lo": 0.2786729619422697,
+     "hi": 0.31703306872866366
+    },
+    {
+     "group": "night",
+     "n": 932,
+     "share": 0.2875536480686695,
+     "lo": 0.259132627452855,
+     "hi": 0.31818291400017534
+    },
+    {
+     "group": "00-05 h",
+     "n": 125,
+     "share": 0.2,
+     "lo": 0.07766781051221962,
+     "hi": 0.3357169509594882
+    },
+    {
+     "group": "05-10 h",
+     "n": 556,
+     "share": 0.31654676258992803,
+     "lo": 0.2805568981099454,
+     "hi": 0.35087791554669207
+    },
+    {
+     "group": "10-15 h",
+     "n": 418,
+     "share": 0.2751196172248804,
+     "lo": 0.24886825698021145,
+     "hi": 0.2983303291775845
+    },
+    {
+     "group": "15-19 h",
+     "n": 607,
+     "share": 0.3393739703459638,
+     "lo": 0.3016109111391988,
+     "hi": 0.37522069679433867
+    },
+    {
+     "group": "19-24 h",
+     "n": 274,
+     "share": 0.21532846715328466,
+     "lo": 0.17154773539382465,
+     "hi": 0.2594095968267124
+    }
+   ],
+   "primary": {
+    "label": "rush hour minus other hours",
+    "est": 0.08366650284909743,
+    "lo": 0.0365892830657627,
+    "hi": 0.12750585022048985,
+    "p": 0.0027571902871560507,
+    "unit": "pts",
+    "n1": 953,
+    "n2": 1027
+   },
+   "secondary": [
+    {
+     "label": "daylight minus night",
+     "est": 0.011110474068735054,
+     "lo": -0.024839115307573982,
+     "hi": 0.044764593435692404,
+     "p": 0.5499611012831077,
+     "unit": "pts",
+     "n1": 1048,
+     "n2": 932
+    },
+    {
+     "label": "rush minus other, found share above no-skill",
+     "est": 0.05817124419273528,
+     "lo": 0.004521201280790781,
+     "hi": 0.11004226613972917,
+     "p": 0.04887725987092015,
+     "unit": "pts",
+     "n1": 953,
+     "n2": 1027
+    }
+   ],
+   "note": null,
+   "role": "secondary"
+  }
+ },
+ "H6": {
+  "B": {
+   "title": "weather",
+   "groups": [
+    {
+     "group": "collisions in wet hours (archive rain)",
+     "n": 1593,
+     "share": 0.18141870684243566,
+     "lo": 0.14057759502171177,
+     "hi": 0.22326962388239055
+    },
+    {
+     "group": "collisions in dry hours",
+     "n": 8181,
+     "share": 0.23395672900623396,
+     "lo": 0.21710471351986438,
+     "hi": 0.24972502492506995
+    }
+   ],
+   "primary": {
+    "label": "false-alarm rate, wet hours / dry hours",
+    "est": 0.9031416445839178,
+    "lo": 0.4927577900436717,
+    "hi": 1.3475629361206416,
+    "p": 0.6953080337510725,
+    "unit": "ratio",
+    "rate1": 0.10214169889366063,
+    "rate0": 0.11309599054168061,
+    "n1": 2211.0,
+    "n0": 16803.0
+   },
+   "secondary": [
+    {
+     "label": "found share, wet minus dry (archive rain)",
+     "est": -0.0525380221637983,
+     "lo": -0.09306281078267303,
+     "hi": -0.013723788633501495,
+     "p": 0.017125889664657615,
+     "unit": "pts",
+     "n1": 1593,
+     "n2": 8181
+    }
+   ],
+   "note": "wet share of clear station time 0.127",
+   "role": "primary"
+  },
+  "A": {
+   "title": "weather",
+   "groups": [
+    {
+     "group": "collisions in wet hours (archive rain)",
+     "n": 357,
+     "share": 0.31932773109243695,
+     "lo": 0.20253164556962025,
+     "hi": 0.43333333333333335
+    },
+    {
+     "group": "collisions in dry hours",
+     "n": 1623,
+     "share": 0.28773875539125077,
+     "lo": 0.26140919363559595,
+     "hi": 0.30906110581880475
+    },
+    {
+     "group": "report: raining or wet surface",
+     "n": 308,
+     "share": 0.2727272727272727,
+     "lo": 0.10526315789473684,
+     "hi": 0.30026407489402257
+    },
+    {
+     "group": "report: dry",
+     "n": 1672,
+     "share": 0.2972488038277512,
+     "lo": 0.275177066971298,
+     "hi": 0.31733150219580497
+    }
+   ],
+   "primary": {
+    "label": "false-alarm rate, wet hours / dry hours",
+    "est": 2.8186935352342974,
+    "lo": 0.5979477733652457,
+    "hi": 4.061207155416448,
+    "p": 0.03785269355455099,
+    "unit": "ratio",
+    "rate1": 0.434713584799525,
+    "rate0": 0.1542252037568144,
+    "n1": 3381.0,
+    "n0": 8480.0
+   },
+   "secondary": [
+    {
+     "label": "found share, wet minus dry (archive rain)",
+     "est": 0.031588975701186184,
+     "lo": -0.09269959202243237,
+     "hi": 0.13457097491773304,
+     "p": 0.6431932224107355,
+     "unit": "pts",
+     "n1": 357,
+     "n2": 1623
+    },
+    {
+     "label": "found share, report wet minus dry",
+     "est": -0.0245215311004785,
+     "lo": -0.1982797777184155,
+     "hi": 0.01948948266644716,
+     "p": 0.6559695397853258,
+     "unit": "pts",
+     "n1": 308,
+     "n2": 1672
+    }
+   ],
+   "note": "wet share of clear station time 0.124",
+   "role": "secondary"
+  }
+ },
+ "H9": {
+  "B": {
+   "title": "station identity",
+   "groups": [
+    {
+     "group": "worst 5% of discovery",
+     "n": 350,
+     "share": 0.2737456610918271,
+     "lo": 0.2613506054300356,
+     "hi": 0.28724308239422014,
+     "extra": "their share of clear station-days 0.044; rate 0.702 against 0.085 per day elsewhere"
+    },
+    {
+     "group": "same-period concentration: top 1% / 5% / 10% / 20% of stations",
+     "n": 6958,
+     "share": 0.3380666877037972,
+     "lo": 0.12033238666245924,
+     "hi": 0.5052592826338488,
+     "extra": "top 20%: 0.720; stations with no false alarm: 0.428"
+    }
+   ],
+   "primary": {
+    "label": "share of false alarms from the discovery worst 5% of stations",
+    "est": 0.2737456610918271,
+    "lo": 0.2613506054300356,
+    "hi": 0.28724308239422014,
+    "p": 1.7253722739702978e-25,
+    "unit": "share",
+    "null": 0.043540583675144566
+   },
+   "secondary": [],
+   "note": null,
+   "role": "secondary"
+  },
+  "A": {
+   "title": "station identity",
+   "groups": [
+    {
+     "group": "worst 5% of discovery",
+     "n": 266,
+     "share": 0.1776410083466824,
+     "lo": 0.16347460452614948,
+     "hi": 0.1935776940311892,
+     "extra": "their share of clear station-days 0.047; rate 0.718 against 0.163 per day elsewhere"
+    },
+    {
+     "group": "same-period concentration: top 1% / 5% / 10% / 20% of stations",
+     "n": 5495,
+     "share": 0.3063822611921423,
+     "lo": 0.09560745299721778,
+     "hi": 0.47668830621364133,
+     "extra": "top 20%: 0.708; stations with no false alarm: 0.469"
+    }
+   ],
+   "primary": {
+    "label": "share of false alarms from the discovery worst 5% of stations",
+    "est": 0.1776410083466824,
+    "lo": 0.16347460452614948,
+    "hi": 0.1935776940311892,
+    "p": 4.279736342592522e-10,
+    "unit": "share",
+    "null": 0.046728124529403774
+   },
+   "secondary": [],
+   "note": null,
+   "role": "primary"
+  }
+ },
+ "H10": {
+  "B": {
+   "title": "recurring bottleneck hours",
+   "groups": [
+    {
+     "group": "collisions in a bottleneck hour: found share",
+     "n": 2378,
+     "share": 0.3246425567703953,
+     "lo": 0.3024960143093044,
+     "hi": 0.3495539966839707
+    },
+    {
+     "group": "collisions elsewhere: found share",
+     "n": 7396,
+     "share": 0.19348296376419685,
+     "lo": 0.1780777012154019,
+     "hi": 0.2095126416813263
+    }
+   ],
+   "primary": {
+    "label": "false-alarm rate, bottleneck hours / elsewhere",
+    "est": 12.758315274125165,
+    "lo": 11.523662019608006,
+    "hi": 14.271721779288226,
+    "p": 2.0487010622227523e-29,
+    "unit": "ratio",
+    "rate1": 0.8964227707077599,
+    "rate0": 0.07026184503574492,
+    "n1": 7654.0,
+    "n0": 11360.0
+   },
+   "secondary": [],
+   "note": "bottleneck hours are 0.050 of clear station time and hold 0.403 of the false alarms",
+   "role": "secondary"
+  },
+  "A": {
+   "title": "recurring bottleneck hours",
+   "groups": [
+    {
+     "group": "collisions in a bottleneck hour: found share",
+     "n": 486,
+     "share": 0.31275720164609055,
+     "lo": 0.2866085280428753,
+     "hi": 0.33395881270133454
+    },
+    {
+     "group": "collisions elsewhere: found share",
+     "n": 1494,
+     "share": 0.28714859437751006,
+     "lo": 0.26729057608732815,
+     "hi": 0.30894613603523613
+    }
+   ],
+   "primary": {
+    "label": "false-alarm rate, bottleneck hours / elsewhere",
+    "est": 7.247243695844424,
+    "lo": 5.990004717432555,
+    "hi": 8.785206147497009,
+    "p": 3.934049574825914e-11,
+    "unit": "ratio",
+    "rate1": 1.067610231948938,
+    "rate0": 0.1473125890000231,
+    "n1": 3034.0,
+    "n0": 8827.0
+   },
+   "secondary": [],
+   "note": "bottleneck hours are 0.045 of clear station time and hold 0.256 of the false alarms",
+   "role": "primary"
+  }
+ },
+ "H12": {
+  "B": {
+   "title": "holidays",
+   "groups": [
+    {
+     "group": "collisions on holiday days: found share",
+     "n": 839,
+     "share": 0.1632896305125149,
+     "lo": 0.12307692307692308,
+     "hi": 0.2073170731707317
+    },
+    {
+     "group": "collisions on other weekdays: found share",
+     "n": 6662,
+     "share": 0.2535274692284599,
+     "lo": 0.2402258539627434,
+     "hi": 0.26821864818876323
+    },
+    {
+     "group": "day 24 of the period (holiday)",
+     "n": 332,
+     "share": 0.06036847651295275,
+     "lo": NaN,
+     "hi": NaN
+    },
+    {
+     "group": "day 25 of the period (holiday)",
+     "n": 232,
+     "share": 0.03914659761016864,
+     "lo": NaN,
+     "hi": NaN
+    },
+    {
+     "group": "day 26 of the period (holiday)",
+     "n": 330,
+     "share": 0.05973533926077518,
+     "lo": NaN,
+     "hi": NaN
+    },
+    {
+     "group": "day 31 of the period (holiday)",
+     "n": 289,
+     "share": 0.04998489619209882,
+     "lo": NaN,
+     "hi": NaN
+    },
+    {
+     "group": "weekend days (rate)",
+     "n": 3119,
+     "share": 0.06147165386144078,
+     "lo": NaN,
+     "hi": NaN
+    }
+   ],
+   "primary": {
+    "label": "false-alarm rate, holiday days / other weekdays",
+    "est": 0.3422289881804574,
+    "lo": 0.27855808876644317,
+    "hi": 0.4104134481351908,
+    "p": 8.769289718090063e-10,
+    "unit": "ratio",
+    "rate1": 0.05204091311713467,
+    "rate0": 0.15206459684734097,
+    "n1": 1183.0,
+    "n0": 14712.0
+   },
+   "secondary": [],
+   "note": null,
+   "role": "primary"
+  },
+  "A": {
+   "title": "holidays",
+   "groups": [],
+   "primary": null,
+   "secondary": [],
+   "note": "no holiday in this period",
+   "role": "secondary"
+  }
+ },
+ "H13": {
+  "B": {
+   "title": "sensor health (neighbours only; no percent observed in this base)",
+   "groups": [
+    {
+     "group": "alarms with both neighbours not slow",
+     "n": 10865,
+     "share": 0.06249424758398527,
+     "lo": NaN,
+     "hi": NaN
+    },
+    {
+     "group": "alarms with a neighbour slow",
+     "n": 34960,
+     "share": 0.07116704805491991,
+     "lo": NaN,
+     "hi": NaN
+    }
+   ],
+   "primary": {
+    "label": "share of alarms matching a collision: neighbours not slow / a neighbour slow",
+    "est": 0.8781346043151628,
+    "lo": 0.7951749774173315,
+    "hi": 0.9670941759946875,
+    "p": 0.011726719040751564,
+    "unit": "ratio",
+    "rate1": 0.06249424758398527,
+    "rate0": 0.07116704805491991,
+    "n1": 679.0,
+    "n0": 2488.0
+   },
+   "secondary": [],
+   "note": null,
+   "role": "secondary"
+  },
+  "A": {
+   "title": "sensor health",
+   "groups": [
+    {
+     "group": "alarms with both neighbours not slow",
+     "n": 3888,
+     "share": 0.04063786008230453,
+     "lo": NaN,
+     "hi": NaN
+    },
+    {
+     "group": "alarms with a neighbour slow",
+     "n": 13605,
+     "share": 0.04909959573686145,
+     "lo": NaN,
+     "hi": NaN
+    }
+   ],
+   "primary": {
+    "label": "false-alarm rate, 50-99% observed / 100% observed",
+    "est": 1.6539936162992162,
+    "lo": 1.5785697981615436,
+    "hi": 1.7529047187151379,
+    "p": 8.062543929193736e-11,
+    "unit": "ratio",
+    "rate1": 0.285693523103595,
+    "rate0": 0.1727295198048162,
+    "n1": 2580.0,
+    "n0": 9281.0
+   },
+   "secondary": [
+    {
+     "label": "share of alarms matching a collision: neighbours not slow / a neighbour slow",
+     "est": 0.8276618060175944,
+     "lo": 0.7301506017454966,
+     "hi": 0.9256773515665869,
+     "p": 0.008547567385055257,
+     "unit": "ratio",
+     "rate1": 0.04063786008230453,
+     "rate0": 0.04909959573686145,
+     "n1": 158.0,
+     "n0": 668.0
+    }
+   ],
+   "note": "partly observed steps are 0.144 of clear station time",
+   "role": "primary"
+  }
+ },
+ "H14": {
+  "B": {
+   "title": "secondary crashes upstream",
+   "groups": [
+    {
+     "group": "collisions 0.5-5 mi upstream, 30-60 min after an alarm / same place and clock in other weeks",
+     "n": 1596,
+     "share": 0.03482815057283142,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "3.48 per 100 alarms against 2.21 in other weeks"
+    },
+    {
+     "group": "same, alarms with no recorded collision near them",
+     "n": 1451,
+     "share": 0.03401472174035351,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "3.40 per 100 alarms against 2.21 in other weeks"
+    },
+    {
+     "group": "same, alarms that match a collision",
+     "n": 145,
+     "share": 0.04578465424692137,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "4.58 per 100 alarms against 2.19 in other weeks"
+    },
+    {
+     "group": "10-30 min after, all alarms",
+     "n": 1305,
+     "share": 0.028477905073649758,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "2.85 per 100 alarms against 1.55 in other weeks"
+    },
+    {
+     "group": "10-30 min after, alarms with no recorded collision near",
+     "n": 1148,
+     "share": 0.026911716442402363,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "2.69 per 100 alarms against 1.55 in other weeks"
+    }
+   ],
+   "primary": {
+    "label": "collisions 0.5-5 mi upstream, 30-60 min after an alarm / same place and clock in other weeks",
+    "est": 1.5785759768052725,
+    "lo": 1.343760393698636,
+    "hi": 1.8152221953243006,
+    "p": 1.4183421458632237e-06,
+    "unit": "ratio",
+    "rate1": 0.03482815057283142,
+    "rate0": 0.02206301824212272,
+    "n1": 1596.0,
+    "n0": 3326.0,
+    "per100": 3.4828150572831422,
+    "per100_ref": 2.206301824212272
+   },
+   "secondary": [
+    {
+     "label": "same, alarms with no recorded collision near them",
+     "est": 1.540785645986859,
+     "lo": 1.3125693785105759,
+     "hi": 1.7581381691701754,
+     "p": 1.9077641144229776e-06,
+     "unit": "ratio",
+     "rate1": 0.03401472174035351,
+     "rate0": 0.022076219251489327,
+     "n1": 1451.0,
+     "n0": 3098.0,
+     "per100": 3.401472174035351,
+     "per100_ref": 2.2076219251489326
+    },
+    {
+     "label": "same, alarms that match a collision",
+     "est": 2.09203740326503,
+     "lo": 1.2826336623985926,
+     "hi": 3.2363574048000947,
+     "p": 0.004211908562803354,
+     "unit": "ratio",
+     "rate1": 0.04578465424692137,
+     "rate0": 0.021885198694567096,
+     "n1": 145.0,
+     "n0": 228.0,
+     "per100": 4.578465424692137,
+     "per100_ref": 2.1885198694567096
+    },
+    {
+     "label": "10-30 min after, all alarms",
+     "est": 1.8346342691678208,
+     "lo": 1.5245085994080265,
+     "hi": 2.163801035461653,
+     "p": 1.507537291861827e-07,
+     "unit": "ratio",
+     "rate1": 0.028477905073649754,
+     "rate0": 0.015522388059701492,
+     "n1": 1305.0,
+     "n0": 2340.0,
+     "per100": 2.8477905073649756,
+     "per100_ref": 1.5522388059701493
+    },
+    {
+     "label": "10-30 min after, alarms with no recorded collision near",
+     "est": 1.7395555005965952,
+     "lo": 1.4349417050234454,
+     "hi": 2.053654917885572,
+     "p": 1.6713278257005579e-06,
+     "unit": "ratio",
+     "rate1": 0.026911716442402363,
+     "rate0": 0.015470455776301913,
+     "n1": 1148.0,
+     "n0": 2171.0,
+     "per100": 2.6911716442402365,
+     "per100_ref": 1.5470455776301912
+    }
+   ],
+   "note": null,
+   "role": "primary"
+  },
+  "A": {
+   "title": "secondary crashes upstream",
+   "groups": [
+    {
+     "group": "collisions 0.5-5 mi upstream, 30-60 min after an alarm / same place and clock in other weeks",
+     "n": 295,
+     "share": 0.016655374887082203,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "1.67 per 100 alarms against 1.37 in other weeks"
+    },
+    {
+     "group": "same, alarms with no recorded collision near them",
+     "n": 285,
+     "share": 0.016882886084947573,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "1.69 per 100 alarms against 1.37 in other weeks"
+    },
+    {
+     "group": "same, alarms that match a collision",
+     "n": 10,
+     "share": 0.012033694344163659,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "1.20 per 100 alarms against 1.20 in other weeks"
+    },
+    {
+     "group": "10-30 min after, all alarms",
+     "n": 233,
+     "share": 0.013154923215898826,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "1.32 per 100 alarms against 1.00 in other weeks"
+    },
+    {
+     "group": "10-30 min after, alarms with no recorded collision near",
+     "n": 229,
+     "share": 0.01356554706474735,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "1.36 per 100 alarms against 0.97 in other weeks"
+    }
+   ],
+   "primary": {
+    "label": "collisions 0.5-5 mi upstream, 30-60 min after an alarm / same place and clock in other weeks",
+    "est": 1.2187329690101307,
+    "lo": 0.8573875726951987,
+    "hi": 2.008635806054929,
+    "p": 0.3923171456231937,
+    "unit": "ratio",
+    "rate1": 0.016655374887082203,
+    "rate0": 0.013666139597921843,
+    "n1": 295.0,
+    "n0": 242.0,
+    "per100": 1.6655374887082204,
+    "per100_ref": 1.3666139597921843
+   },
+   "secondary": [
+    {
+     "label": "same, alarms with no recorded collision near them",
+     "est": 1.2281571916192249,
+     "lo": 0.8637469201254072,
+     "hi": 2.017076815232206,
+     "p": 0.3685131197094676,
+     "unit": "ratio",
+     "rate1": 0.016882886084947573,
+     "rate0": 0.013746518931089649,
+     "n1": 285.0,
+     "n0": 232.0,
+     "per100": 1.6882886084947573,
+     "per100_ref": 1.3746518931089649
+    },
+    {
+     "label": "same, alarms that match a collision",
+     "est": 1.0,
+     "lo": 0.25,
+     "hi": 5.5,
+     "p": 1.0,
+     "unit": "ratio",
+     "rate1": 0.012033694344163659,
+     "rate0": 0.012033694344163659,
+     "n1": 10.0,
+     "n0": 10.0,
+     "per100": 1.203369434416366,
+     "per100_ref": 1.203369434416366
+    },
+    {
+     "label": "10-30 min after, all alarms",
+     "est": 1.3160868943906012,
+     "lo": 1.0050491641890482,
+     "hi": 1.6624424416225063,
+     "p": 0.05390968460264799,
+     "unit": "ratio",
+     "rate1": 0.013154923215898826,
+     "rate0": 0.009995482267901513,
+     "n1": 233.0,
+     "n0": 177.0,
+     "per100": 1.3154923215898826,
+     "per100_ref": 0.9995482267901513
+    },
+    {
+     "label": "10-30 min after, alarms with no recorded collision near",
+     "est": 1.3960105964130551,
+     "lo": 1.0881022385849464,
+     "hi": 1.7149090695084315,
+     "p": 0.014001209043231171,
+     "unit": "ratio",
+     "rate1": 0.013565547064747349,
+     "rate0": 0.009717366830597854,
+     "n1": 229.0,
+     "n0": 164.0,
+     "per100": 1.356554706474735,
+     "per100_ref": 0.9717366830597854
+    }
+   ],
+   "note": null,
+   "role": "secondary"
+  }
+ },
+ "H15": {
+  "B": {
+   "title": "alarms with nothing logged before",
+   "groups": [
+    {
+     "group": "weekly alarms with no incident within 3 km in the 90 min before",
+     "n": 25792,
+     "share": 0.19393610421836227,
+     "lo": 0.18121615737257535,
+     "hi": 0.20770526901135822,
+     "extra": "other weeks 0.1330; share of all weekly alarms 0.563"
+    },
+    {
+     "group": "of them, followed by a logged collision",
+     "n": 2832,
+     "share": 0.1098014888337469,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "other weeks 0.0638"
+    },
+    {
+     "group": "minutes from alarm to the log, quartiles 25 / 50 / 75",
+     "n": 5002,
+     "share": 24.0,
+     "lo": 11.0,
+     "hi": 41.0,
+     "extra": "other weeks [14.0, 28.0, 44.0]; logged within 15 min: 0.342 against 0.274"
+    }
+   ],
+   "primary": {
+    "label": "alarms with nothing logged before: followed by a logged incident within 3 km and 60 min / other weeks",
+    "est": 1.4586011204640934,
+    "lo": 1.3629338964766589,
+    "hi": 1.562159554185673,
+    "p": 5.989465897446281e-12,
+    "unit": "ratio",
+    "rate1": 0.19393610421836227,
+    "rate0": 0.13296034227414844,
+    "n1": 5002.0,
+    "n0": 8888.0
+   },
+   "secondary": [
+    {
+     "label": "same, followed by a logged collision",
+     "est": 1.7197516691821646,
+     "lo": 1.5436838649074438,
+     "hi": 1.9234925410180383,
+     "p": 9.656985560199806e-11,
+     "unit": "ratio",
+     "rate1": 0.1098014888337469,
+     "rate0": 0.06384729307223959,
+     "n1": 2832.0,
+     "n0": 4268.0
+    }
+   ],
+   "note": null,
+   "role": "primary"
+  }
+ },
+ "H16": {
+  "B": {
+   "title": "score as a measure of impact",
+   "groups": [
+    {
+     "group": "score lowest quarter",
+     "n": 2753,
+     "share": 30.0,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "median duration (min); later queue: mean slow steps per station 0.27 of 18; ambulance en route 0.172"
+    },
+    {
+     "group": "score second quarter",
+     "n": 2413,
+     "share": 27.0,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "median duration (min); later queue: mean slow steps per station 1.07 of 18; ambulance en route 0.155"
+    },
+    {
+     "group": "score third quarter",
+     "n": 2285,
+     "share": 27.0,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "median duration (min); later queue: mean slow steps per station 2.78 of 18; ambulance en route 0.137"
+    },
+    {
+     "group": "score 75-90%",
+     "n": 1319,
+     "share": 34.0,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "median duration (min); later queue: mean slow steps per station 4.29 of 18; ambulance en route 0.223"
+    },
+    {
+     "group": "score top 10%",
+     "n": 1004,
+     "share": 43.0,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "median duration (min); later queue: mean slow steps per station 6.10 of 18; ambulance en route 0.331"
+    }
+   ],
+   "primary": {
+    "label": "rank correlation of the highest score in the window with the logged duration",
+    "est": 0.05667108777449508,
+    "lo": 0.03418103379485695,
+    "hi": 0.08103272682254548,
+    "p": 3.0706806332340646e-05,
+    "unit": "rho",
+    "n1": 9566
+   },
+   "secondary": [
+    {
+     "label": "with the queue 30-120 min after (slow station-steps at the nearest station and two upstream)",
+     "est": 0.6000022542599193,
+     "lo": 0.5788895960507435,
+     "hi": 0.6199412488955398,
+     "p": 6.099951536203668e-32,
+     "unit": "rho"
+    },
+    {
+     "label": "with the duration, found collisions only",
+     "est": 0.1506425652285564,
+     "lo": 0.10359930771503073,
+     "hi": 0.19584475692755554,
+     "p": 3.9037391866589457e-07,
+     "unit": "rho"
+    },
+    {
+     "label": "with the later queue, found collisions only",
+     "est": 0.24251886240951984,
+     "lo": 0.18931429154665028,
+     "hi": 0.29365404853973,
+     "p": 4.774958850229313e-10,
+     "unit": "rho"
+    }
+   ],
+   "note": null,
+   "role": "primary"
+  }
+ },
+ "H17": {
+  "B": {
+   "title": "side of the sensor",
+   "groups": [
+    {
+     "group": "sensors only upstream of the collision",
+     "n": 1822,
+     "share": 0.15861690450054886,
+     "lo": 0.1344315230224321,
+     "hi": 0.18243120496355725
+    },
+    {
+     "group": "sensors only downstream",
+     "n": 2384,
+     "share": 0.15436241610738255,
+     "lo": 0.13393604150983976,
+     "hi": 0.1734653424951932
+    },
+    {
+     "group": "sensors on both sides",
+     "n": 4892,
+     "share": 0.2867947669664759,
+     "lo": 0.2642616799469659,
+     "hi": 0.3107910731479872
+    }
+   ],
+   "primary": {
+    "label": "only upstream minus only downstream",
+    "est": 0.004254488393166306,
+    "lo": -0.02345256755321589,
+    "hi": 0.032399938186048895,
+    "p": 0.7699642982192783,
+    "unit": "pts",
+    "n1": 1822,
+    "n2": 2384
+   },
+   "secondary": [
+    {
+     "label": "both sides minus only downstream",
+     "est": 0.13243235085909333,
+     "lo": 0.10977749253925105,
+     "hi": 0.15795987621052363,
+     "p": 6.714695753599392e-12,
+     "unit": "pts",
+     "n1": 4892,
+     "n2": 2384
+    }
+   ],
+   "note": null,
+   "role": "primary"
+  }
+ },
+ "H18": {
+  "B": {
+   "title": "misses are collisions that do not change traffic",
+   "groups": [
+    {
+     "group": "visible change: found share",
+     "n": 5289,
+     "share": 0.3847608243524296,
+     "lo": 0.3535563947122253,
+     "hi": 0.4153153904667461
+    },
+    {
+     "group": "no visible change: found share",
+     "n": 4485,
+     "share": 0.03745819397993311,
+     "lo": 0.030569427558615855,
+     "hi": 0.04448782755383612
+    },
+    {
+     "group": "share of collisions with a visible change",
+     "n": 9774,
+     "share": 0.5411295273173726,
+     "lo": NaN,
+     "hi": NaN
+    },
+    {
+     "group": "already slow in the 15 min before: found share",
+     "n": 1636,
+     "share": 0.4229828850855746,
+     "lo": 0.3948030006319163,
+     "hi": 0.4516716358056979
+    },
+    {
+     "group": "not slow before: found share",
+     "n": 8138,
+     "share": 0.18567215532071762,
+     "lo": 0.17076586310046996,
+     "hi": 0.20062712579161726
+    }
+   ],
+   "primary": {
+    "label": "share of missed collisions with no visible change",
+    "est": 0.5702020869105798,
+    "lo": 0.544914544709767,
+    "hi": 0.5957619147486151,
+    "p": 6.042122772532398e-06,
+    "unit": "share",
+    "null": 0.5
+   },
+   "secondary": [
+    {
+     "label": "visible minus not visible",
+     "est": 0.3473026303724965,
+     "lo": 0.3160326669116108,
+     "hi": 0.37858059160954016,
+     "p": 3.888493880530057e-20,
+     "unit": "pts",
+     "n1": 5289,
+     "n2": 4485
+    }
+   ],
+   "note": null,
+   "role": "primary"
+  },
+  "A": {
+   "title": "misses are collisions that do not change traffic (speed sign only)",
+   "groups": [
+    {
+     "group": "visible change: found share",
+     "n": 918,
+     "share": 0.5043572984749455,
+     "lo": 0.4796962174668105,
+     "hi": 0.5371808510638297
+    },
+    {
+     "group": "no visible change: found share",
+     "n": 1062,
+     "share": 0.1111111111111111,
+     "lo": 0.08453535646870916,
+     "hi": 0.1438161184141152
+    },
+    {
+     "group": "share of collisions with a visible change",
+     "n": 1980,
+     "share": 0.4636363636363636,
+     "lo": NaN,
+     "hi": NaN
+    },
+    {
+     "group": "already slow in the 15 min before: found share",
+     "n": 504,
+     "share": 0.3869047619047619,
+     "lo": 0.35510022944088876,
+     "hi": 0.4216377389284705
+    },
+    {
+     "group": "not slow before: found share",
+     "n": 1476,
+     "share": 0.26151761517615174,
+     "lo": 0.23970150533139156,
+     "hi": 0.287664550439871
+    }
+   ],
+   "primary": {
+    "label": "share of missed collisions with no visible change",
+    "est": 0.6747676912080057,
+    "lo": 0.6340930777190784,
+    "hi": 0.7219837558308215,
+    "p": 2.4510897838961723e-06,
+    "unit": "share",
+    "null": 0.5
+   },
+   "secondary": [
+    {
+     "label": "visible minus not visible",
+     "est": 0.3932461873638344,
+     "lo": 0.3458831682611785,
+     "hi": 0.4393067207600126,
+     "p": 4.286288193000955e-10,
+     "unit": "pts",
+     "n1": 918,
+     "n2": 1062
+    }
+   ],
+   "note": null,
+   "role": "secondary"
+  }
+ },
+ "H19": {
+  "B": {
+   "title": "district differences",
+   "groups": [
+    {
+     "group": "district 3",
+     "n": 935,
+     "share": 0.22780748663101605,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.068"
+    },
+    {
+     "group": "district 4",
+     "n": 3259,
+     "share": 0.20619822031297944,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.126"
+    },
+    {
+     "group": "district 5",
+     "n": 199,
+     "share": 0.17587939698492464,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.025"
+    },
+    {
+     "group": "district 6",
+     "n": 362,
+     "share": 0.1574585635359116,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.024"
+    },
+    {
+     "group": "district 7",
+     "n": 2103,
+     "share": 0.24203518782691394,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.218"
+    },
+    {
+     "group": "district 8",
+     "n": 1306,
+     "share": 0.22588055130168452,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.173"
+    },
+    {
+     "group": "district 10",
+     "n": 485,
+     "share": 0.1979381443298969,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.055"
+    },
+    {
+     "group": "district 12",
+     "n": 1125,
+     "share": 0.2897777777777778,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.115"
+    }
+   ],
+   "primary": {
+    "label": "rank correlation of district false-alarm rates, discovery against confirmation",
+    "est": 0.9761904761904763,
+    "lo": NaN,
+    "hi": NaN,
+    "p": 0.00065,
+    "unit": "rho",
+    "ratio_max_min": 9.236316756681491
+   },
+   "secondary": [],
+   "note": "highest / lowest district rate: 9.2",
+   "role": "secondary"
+  },
+  "A": {
+   "title": "district differences",
+   "groups": [
+    {
+     "group": "district 3",
+     "n": 210,
+     "share": 0.3047619047619048,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.117"
+    },
+    {
+     "group": "district 4",
+     "n": 705,
+     "share": 0.300709219858156,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.211"
+    },
+    {
+     "group": "district 5",
+     "n": 79,
+     "share": 0.24050632911392406,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.045"
+    },
+    {
+     "group": "district 6",
+     "n": 108,
+     "share": 0.1574074074074074,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.050"
+    },
+    {
+     "group": "district 7",
+     "n": 254,
+     "share": 0.3464566929133858,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.602"
+    },
+    {
+     "group": "district 8",
+     "n": 168,
+     "share": 0.26785714285714285,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.351"
+    },
+    {
+     "group": "district 10",
+     "n": 117,
+     "share": 0.3076923076923077,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.057"
+    },
+    {
+     "group": "district 11",
+     "n": 156,
+     "share": 0.25,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.314"
+    },
+    {
+     "group": "district 12",
+     "n": 183,
+     "share": 0.3333333333333333,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "false alarms per station-day 0.351"
+    }
+   ],
+   "primary": {
+    "label": "rank correlation of district false-alarm rates, discovery against confirmation",
+    "est": 0.9166666666666666,
+    "lo": NaN,
+    "hi": NaN,
+    "p": 0.0018,
+    "unit": "rho",
+    "ratio_max_min": 13.309656803079235
+   },
+   "secondary": [],
+   "note": "highest / lowest district rate: 13.3",
+   "role": "primary"
+  }
+ },
+ "H20": {
+  "B": {
+   "title": "measuring stations in range",
+   "groups": [
+    {
+     "group": "1 station",
+     "n": 3127,
+     "share": 0.12791813239526703,
+     "lo": 0.1110755258736046,
+     "hi": 0.14285817387000987
+    },
+    {
+     "group": "2 stations",
+     "n": 3738,
+     "share": 0.2479935794542536,
+     "lo": 0.22753942136295077,
+     "hi": 0.2671303733166486
+    },
+    {
+     "group": "3+ stations",
+     "n": 2909,
+     "share": 0.3011344104503266,
+     "lo": 0.27200732344023226,
+     "hi": 0.3293350901488452
+    }
+   ],
+   "primary": {
+    "label": "2+ stations minus 1",
+    "est": 0.1433320556594945,
+    "lo": 0.12488767356457242,
+    "hi": 0.16126327013123404,
+    "p": 9.919160627571096e-16,
+    "unit": "pts",
+    "n1": 6647,
+    "n2": 3127
+   },
+   "secondary": [],
+   "note": null,
+   "role": "primary"
+  },
+  "A": {
+   "title": "measuring stations in range",
+   "groups": [
+    {
+     "group": "1 station",
+     "n": 1027,
+     "share": 0.24440116845180138,
+     "lo": 0.2263008566758504,
+     "hi": 0.2661070008668879
+    },
+    {
+     "group": "2 stations",
+     "n": 634,
+     "share": 0.34069400630914826,
+     "lo": 0.30804697271031106,
+     "hi": 0.37213168170852734
+    },
+    {
+     "group": "3+ stations",
+     "n": 319,
+     "share": 0.3573667711598746,
+     "lo": 0.3076923076923077,
+     "hi": 0.4123486097373338
+    }
+   ],
+   "primary": {
+    "label": "2+ stations minus 1",
+    "est": 0.10187375284935285,
+    "lo": 0.061992705304548076,
+    "hi": 0.1389384338567503,
+    "p": 0.00022600496389224743,
+    "unit": "pts",
+    "n1": 953,
+    "n2": 1027
+   },
+   "secondary": [],
+   "note": null,
+   "role": "secondary"
+  }
+ },
+ "H21": {
+  "B": {
+   "title": "corroboration by a neighbour",
+   "groups": [
+    {
+     "group": "alarms with a neighbour also over the threshold within 15 min",
+     "n": 33642,
+     "share": 0.08447773616312942,
+     "lo": NaN,
+     "hi": NaN
+    },
+    {
+     "group": "isolated alarms",
+     "n": 12183,
+     "share": 0.026676516457358614,
+     "lo": NaN,
+     "hi": NaN
+    }
+   ],
+   "primary": {
+    "label": "share of alarms matching a collision: corroborated / isolated",
+    "est": 3.166745414385864,
+    "lo": 2.76294918021387,
+    "hi": 3.633947728194726,
+    "p": 1.1619990902896916e-16,
+    "unit": "ratio",
+    "rate1": 0.08447773616312942,
+    "rate0": 0.026676516457358614,
+    "n1": 2842.0,
+    "n0": 325.0
+   },
+   "secondary": [],
+   "note": null,
+   "role": "secondary"
+  },
+  "A": {
+   "title": "corroboration by a neighbour",
+   "groups": [
+    {
+     "group": "alarms with a neighbour also over the threshold within 15 min",
+     "n": 11736,
+     "share": 0.058793456032719835,
+     "lo": NaN,
+     "hi": NaN
+    },
+    {
+     "group": "isolated alarms",
+     "n": 5757,
+     "share": 0.023623414973076254,
+     "lo": NaN,
+     "hi": NaN
+    }
+   ],
+   "primary": {
+    "label": "share of alarms matching a collision: corroborated / isolated",
+    "est": 2.488778870443883,
+    "lo": 2.0213933832129025,
+    "hi": 3.036600704772915,
+    "p": 8.15655850783592e-07,
+    "unit": "ratio",
+    "rate1": 0.058793456032719835,
+    "rate0": 0.023623414973076254,
+    "n1": 690.0,
+    "n0": 136.0
+   },
+   "secondary": [],
+   "note": null,
+   "role": "primary"
+  }
+ },
+ "H22": {
+  "B": {
+   "title": "spillback from downstream",
+   "groups": [
+    {
+     "group": "false alarms: downstream neighbour already slow before",
+     "n": 18604,
+     "share": 0.36820038701354546,
+     "lo": NaN,
+     "hi": NaN
+    },
+    {
+     "group": "alarms matching a collision: downstream neighbour already slow before",
+     "n": 3056,
+     "share": 0.33409685863874344,
+     "lo": NaN,
+     "hi": NaN
+    }
+   ],
+   "primary": {
+    "label": "downstream already slow: false alarms minus matching alarms",
+    "est": 0.03410352837480202,
+    "lo": 0.01761957130232761,
+    "hi": 0.05261882591794832,
+    "p": 0.0007398682965010056,
+    "unit": "pts"
+   },
+   "secondary": [],
+   "note": null,
+   "role": "secondary"
+  },
+  "A": {
+   "title": "spillback from downstream",
+   "groups": [
+    {
+     "group": "false alarms: downstream neighbour already slow before",
+     "n": 11328,
+     "share": 0.3780896892655367,
+     "lo": NaN,
+     "hi": NaN
+    },
+    {
+     "group": "alarms matching a collision: downstream neighbour already slow before",
+     "n": 787,
+     "share": 0.34307496823379924,
+     "lo": NaN,
+     "hi": NaN
+    }
+   ],
+   "primary": {
+    "label": "downstream already slow: false alarms minus matching alarms",
+    "est": 0.03501472103173747,
+    "lo": -0.0017531812860656897,
+    "hi": 0.06919816771081455,
+    "p": 0.07389348792882598,
+    "unit": "pts"
+   },
+   "secondary": [],
+   "note": null,
+   "role": "primary"
+  }
+ },
+ "H7": {
+  "A": {
+   "title": "collision type",
+   "groups": [
+    {
+     "group": "rear end",
+     "n": 996,
+     "share": 0.357429718875502,
+     "lo": 0.32624753504918536,
+     "hi": 0.39120033472803345
+    },
+    {
+     "group": "side swipe",
+     "n": 547,
+     "share": 0.1956124314442413,
+     "lo": 0.16991737056042436,
+     "hi": 0.2229056126678826
+    },
+    {
+     "group": "hit object",
+     "n": 340,
+     "share": 0.2647058823529412,
+     "lo": 0.227429368603772,
+     "hi": 0.3018899582119792
+    },
+    {
+     "group": "broadside",
+     "n": 37,
+     "share": 0.32432432432432434,
+     "lo": 0.21212121212121213,
+     "hi": 0.4166666666666667
+    },
+    {
+     "group": "overturned",
+     "n": 19,
+     "share": 0.15789473684210525,
+     "lo": 0.0,
+     "hi": 0.2857142857142857
+    }
+   ],
+   "primary": {
+    "label": "rear end minus hit object",
+    "est": 0.09272383652256083,
+    "lo": 0.04446550253219324,
+    "hi": 0.14540984545447352,
+    "p": 0.002711418403219351,
+    "unit": "pts",
+    "n1": 996,
+    "n2": 340
+   },
+   "secondary": [
+    {
+     "label": "rear end minus sideswipe",
+     "est": 0.1618172874312607,
+     "lo": 0.11281063772766876,
+     "hi": 0.20988682319435847,
+     "p": 2.369742445860432e-05,
+     "unit": "pts",
+     "n1": 996,
+     "n2": 547
+    },
+    {
+     "label": "sideswipe minus hit object",
+     "est": -0.06909345090869987,
+     "lo": -0.12413329267992902,
+     "hi": -0.02143724360068195,
+     "p": 0.02058291172553017,
+     "unit": "pts",
+     "n1": 547,
+     "n2": 340
+    }
+   ],
+   "note": null,
+   "role": "primary"
+  }
+ },
+ "H8": {
+  "A": {
+   "title": "notification time as the clock",
+   "groups": [
+    {
+     "group": "window on the recorded time",
+     "n": 1885,
+     "share": 0.2986737400530504,
+     "lo": 0.28310637176333897,
+     "hi": 0.3147054071528302
+    },
+    {
+     "group": "window on the notification time",
+     "n": 1885,
+     "share": 0.2912466843501326,
+     "lo": 0.2737047654556524,
+     "hi": 0.30863670261984005
+    }
+   ],
+   "primary": {
+    "label": "found share, window on the notification time minus window on the recorded time (paired)",
+    "est": -0.007427055702917772,
+    "lo": -0.014318763721381118,
+    "hi": 0.0005510175162729464,
+    "p": 0.06950929647695497,
+    "unit": "pts",
+    "n1": 1885
+   },
+   "secondary": [
+    {
+     "label": "strongest alarm within 60 min (n=721): alarm minus recorded time, median / IQR / MAD",
+     "est": 10.0,
+     "lo": 15.0,
+     "hi": 9.0,
+     "unit": "min"
+    },
+    {
+     "label": "same, alarm minus notification time, median / IQR / MAD",
+     "est": 7.0,
+     "lo": 15.0,
+     "hi": 8.0,
+     "unit": "min"
+    },
+    {
+     "label": "notification minus recorded time: quartiles 25 / 50 / 75",
+     "est": 4.0,
+     "lo": 2.0,
+     "hi": 6.0,
+     "unit": "min"
+    }
+   ],
+   "note": "collisions with a notification time within 3 h of the recorded time and both windows measurable: 1885 of 1980; notification earlier than recorded: 0.022, equal: 0.039",
+   "role": "primary"
+  }
+ },
+ "H11": {
+  "B": {
+   "title": "planned works (construction-assist logs)",
+   "groups": [
+    {
+     "group": "sensor time within 3 km of an open construction or maintenance log",
+     "n": 273,
+     "share": 0.30509184885101626,
+     "lo": NaN,
+     "hi": NaN,
+     "extra": "alarms per sensor-day; other weeks 0.177; logs 494; share of sensor time 0.0043"
+    }
+   ],
+   "primary": {
+    "label": "alarms matching no collision, near an open construction or maintenance log / same sensors and clock in other weeks",
+    "est": 1.722825204365372,
+    "lo": 1.1444144081082517,
+    "hi": 2.5937412573324163,
+    "p": 0.01219831834198373,
+    "unit": "ratio",
+    "rate1": 0.30509184885101626,
+    "rate0": 0.17708810393414307,
+    "n1": 273.0,
+    "n0": 482.0
+   },
+   "secondary": [],
+   "note": null,
+   "role": "primary"
+  }
+ }
+}
