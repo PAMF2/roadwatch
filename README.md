@@ -461,11 +461,17 @@ which commands to run for each study.
 | `research/sensors-first` | alarms with nothing logged nearby: what follows them, against two chance levels; levels fixed on November, reported on December 2024 (no working tables) |
 
 Tests of the product: `python -m unittest discover -s tests`, or `python -m pytest tests -q` (name the folder:
-plain `pytest` would also collect the research scripts). 59 tests; on 2027-01-01, Windows, Python 3.11, in a clone
-of this repository without `xgboost`: 55 pass, 4 are skipped (2 need the research booster file, its two score files
-and `xgboost`, none of which is here; 2 need research data). The 2 added on 2027-01-01 cover the count of
+plain `pytest` would also collect the research scripts). 66 tests; on 2027-01-01, Windows, Python 3.11, in a clone
+of this repository without `xgboost`: 62 pass, 4 are skipped (2 need the research booster file, its two score files
+and `xgboost`, none of which is here; 2 need research data). Of the 11 added on 2027-01-01, 2 cover the count of
 incidents logged at the place (narrower than the wide rule in distance, direction and time) and the chance
-reference (other measuring stations at the same minutes, the same station on other stored days). The 15 added with the delay order cover the delay
+reference (other measuring stations at the same minutes, the same station on other stored days); 2 cover the
+matching of alarms to the incident log (window edges, radius, a log that is not in time order); and 7 cover what
+one cycle may hold in memory now that the logs are kept longer than the period the scoreboard is about: the
+resampling in blocks gives the numbers of one draw and stays small, the readers of the incident log and of the
+alarms keep the rows of their period and count the whole file, alarms are read back as far as the events of the
+period need and no further, the scoreboard is handed no row from before its period, the rows of the last hours
+are held without the older ones, and the detector remembers the alarms of the last 23 days only. The 15 added with the delay order cover the delay
 measurement on a made-up road (all four directions, stations that do not measure or have no usual speed), the
 order of the list with the unranked last, the page's 3-hour request holding every rank, the inferred direction,
 the row stored once at 10 minutes after the log, the two retentions, the log lines kept as codes without their

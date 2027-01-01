@@ -142,19 +142,24 @@ def read_json(p, default=None):
         return json.load(f)
 
 
-def read_jsonl(p):
+def iter_jsonl(p):
+    """The rows of a JSONL file one at a time: the file is never held in memory. For the logs that grow
+    (alarms, incidents): a reader keeps the rows of the period it works on and lets the others go."""
     if not os.path.exists(p):
-        return []
-    out = []
+        return
     with open(p, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:
                 try:
-                    out.append(json.loads(line))
+                    yield json.loads(line)
                 except ValueError:
                     pass                    # a line cut by a crash while writing
-    return out
+
+
+def read_jsonl(p):
+    """Every row of a JSONL file as a list: for files that stay small."""
+    return list(iter_jsonl(p))
 
 
 def append_jsonl(p, rows):
@@ -177,6 +182,7 @@ class Tail:
             size = os.path.getsize(p) if os.path.exists(p) else 0
             if size < self.offset:                       # the file was replaced
                 self.offset, self.rows = 0, []
+            limit = fmt(now_pacific() - dt.timedelta(hours=self.hours))
             if size > self.offset:
                 with open(p, "rb") as f:
                     if self.offset == 0 and size > 64 << 20:
@@ -184,18 +190,17 @@ class Tail:
                         f.readline()
                     else:
                         f.seek(self.offset)
-                    start = f.tell()
-                    chunk = f.read()
-                end = chunk.rfind(b"\n") + 1             # a last line still being written waits
-                self.offset = start + end
-                for line in chunk[:end].decode("utf-8", "replace").splitlines():
-                    try:
-                        r = json.loads(line)
-                    except ValueError:
-                        continue
-                    if r.get(self.key):
-                        self.rows.append(r)
-            limit = fmt(now_pacific() - dt.timedelta(hours=self.hours))
+                    self.offset = f.tell()
+                    for line in f:                       # line by line: the first read of a long file holds
+                        if not line.endswith(b"\n"):     # no more than the rows it keeps
+                            break                        # a last line still being written waits
+                        self.offset += len(line)
+                        try:
+                            r = json.loads(line.decode("utf-8", "replace"))
+                        except ValueError:
+                            continue
+                        if (r.get(self.key) or "") >= limit:
+                            self.rows.append(r)
             if self.rows and self.rows[0][self.key] < limit:
                 self.rows = [r for r in self.rows if r[self.key] >= limit]
             return list(self.rows)

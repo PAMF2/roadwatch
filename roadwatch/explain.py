@@ -339,13 +339,21 @@ def explain(det, events, incidents, closures, signs, recurrence, tier_order, new
     return events
 
 
+def _place(r):
+    """What the chance reference holds of an incident: minute, place, road; None when it names no route."""
+    if r.get("route") is None or not r.get("logged") or r.get("lat") is None:
+        return None
+    return r["_t"], r["lat"], r["lon"], r["route"], r.get("direction") or ""
+
+
 def _log_arrays(incidents):
-    """The incidents that carry a route, as arrays sorted by logged minute."""
-    R = sorted((r for r in incidents if r.get("route") is not None and r.get("logged") and r.get("lat") is not None),
-               key=lambda r: r["_t"])
-    return {"t": np.array([r["_t"] for r in R], float), "lat": np.array([r["lat"] for r in R], float),
-            "lon": np.array([r["lon"] for r in R], float), "route": np.array([r["route"] for r in R], float),
-            "dir": np.array([r.get("direction") or "" for r in R], dtype=object)}
+    """The incidents that carry a route, as arrays sorted by logged minute. `incidents`: rows of the log, or
+    what `_place` gives for them."""
+    R = sorted((r for r in (_place(r) if isinstance(r, dict) else r for r in incidents) if r is not None),
+               key=lambda r: r[0])
+    return {"t": np.array([r[0] for r in R], float), "lat": np.array([r[1] for r in R], float),
+            "lon": np.array([r[2] for r in R], float), "route": np.array([r[3] for r in R], float),
+            "dir": np.array([r[4] for r in R], dtype=object)}
 
 
 def _moments(lat, lon, route, direction, t, I):
@@ -366,7 +374,7 @@ def _moments(lat, lon, route, direction, t, I):
     return quiet, (later & (d <= PLACE_M) & way & (dtm <= PLACE_AFTER)[None]).any(1), later.any(1)
 
 
-def chance_reference(det, events, stamps, incidents, newest):
+def chance_reference(det, events, stamps, incidents, newest, log_from=None):
     """The follow-up counts where no alarm was, for the settled unexplained, strong events of `events`.
 
     other_stations  every other station at the minute of each event
@@ -375,24 +383,28 @@ def chance_reference(det, events, stamps, incidents, newest):
 
     A moment counts only where the station was measuring, no alarm of any tier had come out there in the hour
     before, and the near rule knew nothing. `stamps`: every stored alarm as (station id, start of its 5-minute
-    step, ...), the form the detector keeps them in (`Detector.seen`); an alarm comes out 5 minutes after its
-    stamp. `incidents`: the whole stored log (taken as complete from its first `first_seen` on; a time when the
-    collector was down is not known here). Each: moments, followed at the place, followed nearby (near rule
-    only: the reference has no queue head for the head rule)."""
+    step, ...), the form the detector keeps them in (`Detector.seen`: the last detect.SEEN_DAYS days); an
+    alarm comes out 5 minutes after its stamp. `incidents`: the stored log from CHANCE_DAYS before the first
+    event on, as rows or as `_place` gives them (taken as complete from its first `first_seen` on; a time when
+    the collector was down is not known here); `log_from`: the minute the first incident of the whole log was
+    seen, when `incidents` is not the whole log. Each: moments, followed at the place, followed nearby (near
+    rule only: the reference has no queue head for the head rule)."""
     F = [e for e in events if e.get("unexplained_strong") and e["follow"] and e["follow"]["settled"] and e["lat"] is not None]
     out = {k: {"moments": 0, "at_place": 0, "nearby": 0} for k in ("other_stations", "other_days")}
     out["events"], out["min_moments"] = len(F), CHANCE_MIN_MOMENTS
-    seen = [evaluate.minutes(r["first_seen"]) for r in incidents if r.get("first_seen")]
-    if not F or not seen:
+    if log_from is None:
+        log_from = min((evaluate.minutes(r["first_seen"]) for r in incidents
+                        if isinstance(r, dict) and r.get("first_seen")), default=None)
+    if not F or log_from is None:
         return out
     for r in incidents:
-        if "_t" not in r and r.get("logged"):
+        if isinstance(r, dict) and "_t" not in r and r.get("logged"):
             r["_t"] = evaluate.minutes(r["logged"])
     I = _log_arrays(incidents)
     S = det.S
     lat, lon, route, way = S.lat.values, S.lon.values, S.fwy.values, S["dir"].values
     col = {int(i): k for k, i in enumerate(S.id.values)}
-    log_from, log_to = min(seen), (time_of(newest) - evaluate.EPOCH).total_seconds() / 60 + 5
+    log_to = (time_of(newest) - evaluate.EPOCH).total_seconds() / 60 + 5
 
     def rang_between(t):                 # stamps of the alarms that came out from CHANCE_QUIET_MIN before t to t
         return tuple(fmt(evaluate.EPOCH + dt.timedelta(minutes=m)) for m in (t - CHANCE_QUIET_MIN - 5, t - 5))
@@ -506,7 +518,12 @@ def update(det, alarms, incidents, cams, tier_order, recurrence):
     ev = evaluate.current_events(alarms, [r for r in incidents if r.get("logged")], tier_order, since, cams)
     closures, signs = context.load_closures(), context.load_signs(since)
     explain(det, ev, incidents, closures, signs, recurrence, tier_order, newest)
-    chance = chance_reference(det, ev, det.seen, evaluate.load_incidents(), newest)
+    # the log for the chance reference: it looks CHANCE_DAYS back from the events, not further; read as a stream,
+    # and of each incident only its minute, place and road are held
+    strong = [evaluate.minutes(e["time"]) for e in ev if e.get("unexplained_strong")]
+    log, facts = (evaluate.read_log(min(strong) - CHANCE_DAYS * 1440 - NEAR_BEFORE, keep=_place) if strong
+                  else ([], {"first_seen": None}))
+    chance = chance_reference(det, ev, det.seen, log, newest, log_from=facts["first_seen"])
     older = fmt(parse_time(since) - dt.timedelta(minutes=60))
     per_tier = {}
     for tier in tier_order:                               # the scoreboard's events: one tier's alarms alone

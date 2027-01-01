@@ -23,19 +23,24 @@ For every tier of the model manifest:
 Intervals are 95% bootstrap intervals (1,000 resamples: of events, of collisions, of hours for the rate).
 The incident log is not ground truth: it holds what was phoned in, with the time the call was logged.
 
+Memory. The period is the days whose scores are on disk (14 by default), and that is what one cycle holds:
+`alarms.jsonl` and `incidents.jsonl` are kept longer and are read as streams (`read_log`, `read_alarms`): the
+rows of the period stay, with the margin each rule needs, and of the older rows only counts.
+
   python -m roadwatch.evaluate          build and print data/scoreboard.json
 """
 import datetime as dt
 import json
 import os
+import sys
 
 import numpy as np
 
 from .collect import incidents_path
-from .common import (DAY, EPOCH, date_of, fmt, metres, now_pacific, parse_time, path, percentile_interval, read_json,
-                     read_jsonl, state_dir, time_of, write_json)
+from .common import (DAY, EPOCH, date_of, fmt, iter_jsonl, metres, now_pacific, parse_time, path, percentile_interval,
+                     read_json, state_dir, time_of, write_json)
 from .cameras import Cameras
-from .detect import EVENT_MAX_MIN, alarms_path, build_events
+from .detect import EVENT_MAX_MIN, EVENT_MILES, alarms_path, build_events
 from .model import load_stations
 
 NEAR_M = 800.0               # a station "near" a collision
@@ -45,27 +50,109 @@ FOUND_BEFORE, FOUND_AFTER = 15, 30
 EVENT_BEFORE, EVENT_AFTER = 30, 60
 MIN_COLLISIONS = 100
 BOOT = 1000
+BOOT_BLOCK = 1 << 18         # row indices drawn at a time when resampling: 2 MB, whatever the number of rows
+LOOK_BACK_MIN = 360          # alarms read before the period, for the events that began before it (see read_alarms)
 
 
 def minutes(s):
     return (parse_time(s) - EPOCH).total_seconds() / 60.0
 
 
+def _stamp(m):
+    """'YYYY-MM-DD HH:MM' of the minute that holds m (minutes since the epoch): the form the logs are in."""
+    return fmt(EPOCH + dt.timedelta(minutes=int(np.floor(m))))
+
+
 def _boot_share(hits, rng):
-    """Share and 95% interval of a 0/1 array, resampling its rows."""
+    """Share and 95% interval of a 0/1 array, resampling its rows. The 1,000 resamples are drawn a few at a
+    time: the generator gives the same numbers in the same order as for one draw of 1,000 x rows, so the
+    interval is the same to the last digit and the memory no longer grows with the number of rows."""
     hits = np.asarray(hits, float)
     n = len(hits)
     if n == 0:
         return None, None
-    idx = rng.integers(0, n, (BOOT, n))
-    return float(hits.mean()), percentile_interval(hits[idx].mean(1))
+    rows = max(1, BOOT_BLOCK // n)
+    means = [hits[rng.integers(0, n, (min(rows, BOOT - i), n))].mean(1) for i in range(0, BOOT, rows)]
+    return float(hits.mean()), percentile_interval(np.concatenate(means))
 
 
-def load_incidents():
-    rows = [r for r in read_jsonl(incidents_path()) if r.get("logged")]
-    for r in rows:
-        r["_t"] = minutes(r["logged"])
-    return rows
+def _row(r):
+    """A row of a log as it is held in memory: the same dict with its keys shared between rows. (Read line by
+    line, every row carries its own copy of each key; that is most of what a row weighs.)"""
+    return {sys.intern(k): v for k, v in r.items()}
+
+
+def read_log(since=None, keep=_row):
+    """The stored incident log, read as a stream: (rows, facts).
+    rows   the incidents logged at minute `since` (minutes since the epoch) or later, in the order of the file,
+           each with `_t`; every incident when `since` is None. `keep`: what to hold of such a row (default:
+           the row; None from `keep` = hold nothing)
+    facts  what is said about the whole file, however long: `all` (incidents), `collisions`, and `first_seen`
+           (the minute the first incident was seen, or None)."""
+    limit = None if since is None else _stamp(since)
+    rows, n, collisions, first = [], 0, 0, None
+    for r in iter_jsonl(incidents_path()):
+        if not r.get("logged"):
+            continue
+        n, collisions = n + 1, collisions + r["collision"]
+        if r.get("first_seen") and (first is None or r["first_seen"] < first):
+            first = r["first_seen"]
+        if limit is None or r["logged"] >= limit:
+            r["_t"] = minutes(r["logged"])
+            r = keep(r)
+            if r is not None:
+                rows.append(r)
+    return rows, {"all": n, "collisions": collisions, "first_seen": None if first is None else minutes(first)}
+
+
+def _whole_events(alarms, cut, t_start):
+    """True when no alarm that came out at `t_start` or later can share an event with an alarm from before
+    `cut`. `alarms`: those read, from EVENT_MAX_MIN before `cut` on. An alarm joins an event only within
+    EVENT_MAX_MIN of its first alarm and within EVENT_MILES of one of its stations (detect.build_events), so
+    what an alarm's event looks like depends only on the alarms chained to it by such steps: the chains are
+    followed from the alarms before `cut`, level by level, road by road."""
+    last = _stamp(t_start + EVENT_MAX_MIN + 1)
+    roads = {}
+    for a in alarms:
+        if a["alarm_time"] <= last:
+            roads.setdefault((a["level"], a["route"], a["direction"]), []).append((minutes(a["alarm_time"]), a["abs_pm"]))
+    for road in roads.values():
+        t, pm = np.array(road, float).T
+        reached = t < cut
+        todo = list(np.nonzero(reached)[0])
+        while todo:
+            i = todo.pop()
+            more = (np.abs(t - t[i]) <= EVENT_MAX_MIN) & (np.abs(pm - pm[i]) <= EVENT_MILES) & ~reached
+            if (more & (t >= t_start)).any():
+                return False
+            reached |= more
+            todo += list(np.nonzero(more)[0])
+    return True
+
+
+def read_alarms(t_start, look_back=LOOK_BACK_MIN):
+    """The stored alarms a scoreboard needs for a period that starts at minute `t_start`, read as a stream:
+    (rows, counts). rows: the alarms that came out at `t_start` or later, and those up to `look_back` + 60
+    minutes before, in the order of the file; counts: {level: alarms in the whole file}.
+
+    The older alarms are there for the events: an event of the period can hold alarms from before it, and the
+    way alarms group into events depends on the alarms before them. The rows are enough when no chain of
+    neighbouring alarms leads from before the cut into the period (`_whole_events`); then the events of the
+    period are those the whole file would give. When one does, the file is read again from four times further
+    back, and so on: to the start of the file if it must be."""
+    while True:
+        cut = t_start - look_back
+        limit = _stamp(cut - EVENT_MAX_MIN)
+        rows, counts, left_out = [], {}, 0
+        for a in iter_jsonl(alarms_path()):
+            counts[a["level"]] = counts.get(a["level"], 0) + 1
+            if a["alarm_time"] >= limit:
+                rows.append(_row(a))
+            else:
+                left_out += 1
+        if not left_out or _whole_events(rows, cut, t_start):
+            return rows, counts
+        look_back *= 4
 
 
 def link(lat, lon, t, incidents, before, after, radius=AREA_M):
@@ -151,13 +238,13 @@ def _scored_days():
 
 
 def scoreboard(manifest=None, S=None, seed=0, alarms=None):
+    """The scoreboard of the period whose scores are on disk. `alarms`: a list to use instead of the stored
+    alarms (replay); the stored ones are read for the period only (read_alarms), and so is the incident log."""
     from .common import manifest_file
     manifest = manifest or read_json(manifest_file())
     S = load_stations() if S is None else S
     tiers = [t["name"] for t in manifest["tiers"]]
     rng = np.random.default_rng(seed)
-    alarms = read_jsonl(alarms_path()) if alarms is None else alarms
-    incidents = load_incidents()
     scored = _scored_days()
     cams = Cameras()
     out = {"built": fmt(now_pacific()), "model": manifest["name"], "tiers": {}, "min_collisions": MIN_COLLISIONS}
@@ -168,8 +255,14 @@ def scoreboard(manifest=None, S=None, seed=0, alarms=None):
     g_first, g_last = min(steps), max(steps)
     t_first = (time_of(g_first) - EPOCH).total_seconds() / 60 + 5        # alarm time of the first scored step
     clock = (time_of(g_last) - EPOCH).total_seconds() / 60 + 5           # alarm time of the newest scored step
-    t_inc = min((minutes(r["first_seen"]) for r in incidents if r.get("first_seen")), default=None)
+    # the incidents of the period, and those up to 90 minutes before it (the widest rule looks that far back)
+    incidents, log = read_log(t_first - FALSE_MIN)
+    t_inc = log["first_seen"]
     t_start = max(t_first, t_inc) if t_inc is not None else t_first
+    if alarms is None:
+        alarms, n_alarms = read_alarms(t_start)
+    else:
+        n_alarms = {t: sum(a["level"] == t for a in alarms) for t in tiers}
     as_time = lambda m: fmt(EPOCH + dt.timedelta(minutes=m))
     out["period"] = {"from": as_time(t_start), "to": as_time(clock), "scoring_from": as_time(t_first),
                      "incidents_from": as_time(t_inc) if t_inc is not None else None}
@@ -210,7 +303,7 @@ def scoreboard(manifest=None, S=None, seed=0, alarms=None):
                 js.append(int(j))
         near.append(js)
     in_range = [(r, js) for r, js in zip(cols, near) if js]
-    out["incidents"] = {"all": len(incidents), "collisions": sum(r["collision"] for r in incidents),
+    out["incidents"] = {"all": log["all"], "collisions": log["collisions"],      # of the whole stored log
                         "collisions_in_period": len(cols),
                         "collisions_with_route": sum(r.get("route") is not None for r in cols),
                         "collisions_in_range": len(in_range)}
@@ -221,7 +314,7 @@ def scoreboard(manifest=None, S=None, seed=0, alarms=None):
         by_station = {}
         for a, m in zip(A, at):
             by_station.setdefault(sid.get(a["station"], -1), []).append(m)
-        T = {"alarms": len(A)}
+        T = {"alarms": n_alarms.get(tier, 0)}                # of the whole file; A holds those of the period
 
         # precision of events
         ev = build_events(A, tiers, only=tier)

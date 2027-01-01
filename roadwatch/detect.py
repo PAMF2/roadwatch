@@ -21,20 +21,26 @@ import gzip
 import io
 import os
 import shutil
+import sys
 import time
 
 import numpy as np
 import pandas as pd
 
 from . import features, features_xt, profile
-from .common import (DAY, DISTRICTS, HIST, OBS_MIN, QUIET, append_jsonl, date_of, fmt, live_dir, log, parse_time,
-                     path, read_json, read_jsonl, save_npy, state_dir, step_of, time_of, write_json)
+from .common import (DAY, DISTRICTS, HIST, OBS_MIN, QUIET, append_jsonl, date_of, fmt, iter_jsonl, live_dir, log,
+                     parse_time, path, read_json, read_jsonl, save_npy, state_dir, step_of, time_of, write_json)
 from .model import Model, lookback, tier_alarms
 
 KINDS = {"speed": np.float32, "flow": np.float32, "occ": np.float32, "obs": np.uint8, "score": np.float32}
 EVENT_GAP_MIN = 15           # alarms further apart in time start a new event
 EVENT_MAX_MIN = 60           # an event never grows longer than this
 EVENT_MILES = 2.0            # neighbouring = same route and direction, postmiles this close
+# Alarms kept in memory as (station, time, level), counted back from the day of the newest one. Two uses: an
+# alarm is written once (steps are scored again at most one day back), and the chance reference of explain.py
+# asks whether the station of an event of the last 24 hours had an alarm up to explain.CHANCE_DAYS = 21 days
+# before. 23 days cover both; older alarms stay in alarms.jsonl and are not loaded.
+SEEN_DAYS = 23
 
 
 def alarms_path():
@@ -73,7 +79,18 @@ class Detector:
         os.makedirs(state_dir(), exist_ok=True)
         self.state_path = os.path.join(state_dir(), "state.json")
         self._model_changed()
-        self.seen = {(a["station"], a["time"], a["level"]) for a in read_jsonl(alarms_path())}
+        self.seen, self._seen_day = set(), ""
+        self._remember((a["station"], a["time"], a["level"]) for a in iter_jsonl(alarms_path()))
+
+    def _remember(self, stamps):
+        """Add alarms (station, time, level) to `seen`, and forget those more than SEEN_DAYS older than the
+        newest one, so that the set does not grow with the length of alarms.jsonl."""
+        for station, t, level in stamps:
+            self.seen.add((station, sys.intern(t), sys.intern(level)))
+            if t[:10] > self._seen_day:                    # a later day than any so far
+                self._seen_day = t[:10]
+                limit = fmt(parse_time(t[:10] + " 00:00") - dt.timedelta(days=SEEN_DAYS))
+                self.seen = {x for x in self.seen if x[1] >= limit}
 
     def _model_changed(self):
         """Another model than the one that wrote the state: set its alarms aside, forget its scores."""
@@ -291,7 +308,7 @@ class Detector:
         fresh = [x for x in lines if (x["station"], x["time"], x["level"]) not in self.seen]
         if fresh:
             append_jsonl(alarms_path(), fresh)
-            self.seen |= {(x["station"], x["time"], x["level"]) for x in fresh}
+            self._remember((x["station"], x["time"], x["level"]) for x in fresh)
         state["ingested"] = sorted(f for f in done if _file_step(f) >= newest_all - 2 * DAY)
         state["model"], state["model_name"] = self.M.manifest["sha256"], self.M.name
         write_json(self.state_path, state)

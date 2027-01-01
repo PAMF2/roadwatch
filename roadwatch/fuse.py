@@ -46,7 +46,7 @@ import json
 import numpy as np
 
 from . import triage
-from .common import (OBS_MIN, append_jsonl, fmt, metres, now_pacific, parse_time, path, read_json, read_jsonl,
+from .common import (OBS_MIN, append_jsonl, fmt, iter_jsonl, metres, now_pacific, parse_time, path, read_json,
                      step_of, time_of, write_json)
 
 RADIUS_M = 3000.0
@@ -287,7 +287,7 @@ def store_decisions(events, now):
     collision: the ids already in the file are read when the file is first used."""
     p = triage_path()
     if _stored["path"] != p:
-        _stored.update(path=p, ids={r["id"] for r in read_jsonl(p)})
+        _stored.update(path=p, ids={r["id"] for r in iter_jsonl(p)})
     due = [e for e in events if e["id"] not in _stored["ids"] and
            now >= parse_time(e["time"]) + dt.timedelta(minutes=triage.DECIDE_MIN)]
     if due:

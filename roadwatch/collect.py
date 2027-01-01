@@ -30,8 +30,8 @@ import re
 import shutil
 import time
 
-from .common import (DISTRICTS, FEED_5MIN, FEED_INCIDENTS, append_jsonl, fmt, http_get, live_dir, log, now_pacific,
-                     path, read_jsonl, retention, state_dir)
+from .common import (DISTRICTS, FEED_5MIN, FEED_INCIDENTS, append_jsonl, fmt, http_get, iter_jsonl, live_dir, log,
+                     now_pacific, path, read_jsonl, retention, state_dir)
 
 CYCLE_S = 240
 COLLISION = re.compile(r"collision|hit and run", re.I)
@@ -216,11 +216,12 @@ class Incidents:
     """Appends each incident once, and each coded line of its log once."""
 
     def __init__(self):
-        rows = read_jsonl(incidents_path())
-        self.seen = {r["id"] for r in rows}
-        self.types = {r["type"] for r in rows}            # the titles the feed has shown: the known incident types
+        self.seen, self.types = set(), set()              # types: the titles the feed has shown
+        for r in iter_jsonl(incidents_path()):            # streamed: only the numbers and the types are kept
+            self.seen.add(r["id"])
+            self.types.add(r["type"])
         recent = fmt(now_pacific() - dt.timedelta(days=2))
-        self.lines = {(r["id"], r["line"]) for r in read_jsonl(details_path()) if r.get("seen", "") >= recent}
+        self.lines = {(r["id"], r["line"]) for r in iter_jsonl(details_path()) if r.get("seen", "") >= recent}
 
     def add(self, rows):
         new = [r for r in rows if r["id"] not in self.seen and r["logged"]]

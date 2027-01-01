@@ -47,6 +47,11 @@ Windows only); at most 2 CPU threads; about 6.6 GB of disk once it has run for 6
 collected files, scores and recurrence tables, kept 14 days (`--keep-days`, or `raw_days` under "retention" in
 `config.json`), and 84 MB a day for the day arrays and usual profiles that the delay after a logged collision is
 computed from, kept 60 days (`outcome_days`). The parsed archive days in `data/archive/` are not deleted.
+Memory does not grow with the logs: `alarms.jsonl` and `incidents.jsonl` are never deleted, and every cycle
+reads them as streams and holds only the rows of the period it works on (the days whose scores are stored for
+the scoreboard, the places of 21 days of incidents for the chance reference, 27 hours for the page and the
+explanations). Measured on a copy of the data with the logs lengthened to 60 days: the detector's start, one
+scoreboard and one explanation peaked at 0.5 GB of working memory, and at 1.6 GB before this was done.
 
 What the first start does, in order:
 
@@ -455,7 +460,7 @@ success. The sealed-test script also scores the 2017 models and is not included 
 python -m unittest discover -s tests
 ```
 
-59 tests, run on 2027-01-01 (Windows, Python 3.11, without `xgboost`): 55 pass and 4 are skipped (2 need the
+66 tests, run on 2027-01-01 (Windows, Python 3.11, without `xgboost`): 62 pass and 4 are skipped (2 need the
 research booster, its two score files and `xgboost`, 2 need a research folder; the count with those installed
 was not taken again).
 They cover the parsers on saved samples of the real feeds (sensors, incidents, archive, cameras, lane closures,
@@ -470,7 +475,12 @@ road for N, S, E and W, upstream and downstream, stations that do not measure or
 equal share and the entries of one collision, when there is no number), the order of the fused list with the
 unranked last, the page's 3-hour request holding every rank without a gap, the direction inferred when the log
 names none, the row stored once 10 minutes after the log and the reason it gives, the two retentions, and the
-log lines kept as codes without their text.
+log lines kept as codes without their text. `tests/test_evaluate.py` covers the matching of alarms to the log
+(window edges, radius, a log that is not in time order) and what a cycle may hold in memory: the resampling in
+blocks gives the numbers of one draw and stays small, the readers of the incident log and of the alarms keep the
+rows of their period and count the whole file, alarms are read back as far as the events of the period need and
+no further, the scoreboard is handed no row from before its period, the rows of the last hours are held without
+the older ones, and the detector remembers the alarms of the last 23 days only.
 
 **Equality with the research scorer.** `tests/research_equality.py` ran the research scorer and roadwatch on the
 same 446 live files of 2026-12-30: 166,326 scores, largest difference 0.0; the usual profiles built from the raw
