@@ -139,4 +139,7 @@ that file and the frozen files first; a repeat is then a new run, not the sealed
 | `techniques-survey` | none | notes only; the three small check scripts read `local/pems_arch/crashes_2026.csv` |  |
 | `sensors-first` | none sealed (every choice on Nov 2024, reported on Dec 2024, which study 5 had opened for other measures) | `python 01_measure.py nov && python 01_measure.py dec && python 02_split.py nov && python 02_split.py dec && python 03_live.py && python 04_report.py` (`01_measure.py dec` refuses to run without `frozen_first.json`; to choose the November setting again, delete that file first: a repeat is then a new run) | the `work/` arrays and scores built by `2024-dispatch-log` (`bash run_all.sh` there); `03_live.py` reads the product's own `data/` |
 
+`sign-times` (added on 2027-01-01) is not in the table: it holds a plan and nothing to run. Its test has not
+been run; the plan says which rows of the product's `data/` it will read and when.
+
 Observed: the runs that produced the published files. Not observed: any run from this repository layout.

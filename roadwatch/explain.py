@@ -4,7 +4,9 @@ For each event (alarms of neighbouring stations merged, see detect.build_events)
 
  head and tail   at the event's 5-minute step, the row of slow measuring stations (speed at most 80% of usual) that
                  holds the event's stations, followed along the road: its most downstream station is the head, its
-                 most upstream one the tail. Travel is taken to run to larger postmiles for N and E (assumed).
+                 most upstream one the tail. Travel runs to larger postmiles for N and E, except on the routes
+                 whose postmiles grow the other way in the station table (`reversed_routes`: I-580, SR-71,
+                 I-780).
  causes looked for, each on the same route (and direction when the source gives one):
    near rule        a highway patrol incident within 3 km of the event's station, logged from 30 minutes before
                     to 60 minutes after the event (the rule the scoreboard always used)
@@ -87,6 +89,34 @@ def events_path():
     return path("events.json")
 
 
+REVERSED_MIN_STATIONS = 5            # fewer stations on a route: the postmiles are taken to grow north and east
+REVERSED_R = -0.9                    # correlation of postmile and coordinate at or under this: they grow the other way
+
+
+def reversed_routes(S):
+    """The routes whose postmiles grow south (for a route signed N and S) or west (signed E and W) in the station
+    table: {(route, "NS" or "EW")}. Postmiles are taken to grow north and east; a route is listed here when its
+    stations say otherwise: at least 5 of them, spread at least as far along the signed axis as across it (a
+    route signed east that runs north has no east to compare with), and a correlation of postmile with latitude
+    (N and S) or longitude (E and W) of -0.9 or under. On the table of 2026: I-580 and I-780 (postmiles grow
+    westward) and SR-71 (southward)."""
+    out = set()
+    lat, lon, pm = S.lat.values, S.lon.values, S.abs_pm.values
+    ok = np.isfinite(lat) & np.isfinite(pm)
+    axis = np.where(np.isin(S["dir"].values, ("N", "S")), "NS", "EW")
+    for route in np.unique(S.fwy.values[ok]):
+        for ax in ("NS", "EW"):
+            k = ok & (S.fwy.values == route) & (axis == ax)
+            if k.sum() < REVERSED_MIN_STATIONS:
+                continue
+            north, east = lat[k], lon[k] * np.cos(np.radians(lat[k].mean()))
+            along, across = (north, east) if ax == "NS" else (east, north)
+            if np.ptp(along) >= np.ptp(across) and np.ptp(along) > 0 and np.ptp(pm[k]) > 0 \
+                    and np.corrcoef(pm[k], along)[0, 1] <= REVERSED_R:
+                out.add((int(route), ax))
+    return out
+
+
 class Road:
     """The stations of every route and direction in driving order, to measure along the road."""
 
@@ -94,6 +124,9 @@ class Road:
         self.S = S
         self.lat, self.lon = S.lat.values, S.lon.values
         way = np.where(np.isin(S["dir"].values, ("N", "E")), 1.0, -1.0)
+        self.reversed = reversed_routes(S)
+        for route, ax in self.reversed:                           # N and E run to smaller postmiles there
+            way[(S.fwy.values == route) & np.isin(S["dir"].values, tuple(ax))] *= -1
         self.s = S.abs_pm.values * way * KM                       # km along the direction of travel
         self.col = {int(i): k for k, i in enumerate(S.id.values)}
         self.chain = {}

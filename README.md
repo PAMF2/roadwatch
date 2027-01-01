@@ -243,6 +243,26 @@ holds, and how many collisions a day an operator must look at to cover half of i
   strict rule marked 25 collisions in 45 hours, 17 of them where no sensor works. Blocking reported in the
   first 5 minutes is a second sort key among the collisions without a sensor only. The last two rest on two
   to three holiday days: small samples, not tests.
+- **Travel times on message signs are stored and shown, not used** (`RESULTS.md`, section 20; `docs/PRODUCT.md`,
+  "Sign travel time"). The product fetched the sign feed every cycle and dropped the messages that show minutes
+  to places ahead. On 1 January 2027, a holiday, 68 signs showed 170 such series, and 72 to 107 of the 681
+  collisions with no working sensor lay on the stretch of one (district 4, where no loop has measured since
+  30 December: 31 to 54 of 111). The minutes are now kept per change, and a collision with no working sensor
+  shows "sign travel time, not tested: N min to X", with the lowest minutes of 14 days once the sign has been
+  read on 5. It gives no rank and no class: of 33 collisions with minutes
+  before and after, 12% showed a rise against 10.8% of moments with no collision, on a holiday. The test is
+  planned and not run (`research/sign-times/plan.md`); it needs 10 ordinary weekdays. Where a sign's stretch
+  ends is not in the feed: an independent review found 38 of 231 matches on the wrong road (15 of 134 among
+  the collisions with no working sensor), all where the end had been placed from the minutes, so the page shows
+  those only with the sign at most 5 miles before the collision (about a third of the rows are kept; all are
+  stored; none wrong among 72 shown in the re-review).
+- **A feed outage now shows as an outage.** The top line of the page gives, per district, the share of
+  stations measuring; districts 4 and 8 stood at 0% on 1 January 2027 while their files kept coming.
+- **The delay was measured on the wrong side of the collision on three routes.** Postmiles were taken to grow
+  north and east; in the station table they grow westward on I-580 and I-780 and southward on SR-71. Read from
+  the table since 1 January 2027. On 30 December, with district 4 still measuring, four collisions on I-580
+  changed place in the list (30, 8, 1, 6 to 2, 10, 9, 4); no value changed on any other route (`RESULTS.md`,
+  section 20).
 - **Only half can be ranked**: 53% of the logged freeway collisions of 2024 had the sensors for it (district 7: 37%).
 - **The order reads the state of the road more than the collision.** Of the collisions that turned heavy, 38% had
   no visible queue at 10 minutes, and no order found them (the first 5% of the model's order holds 7% of those).
@@ -430,6 +450,7 @@ blind test. Shares found are at the weekly level unless said.
 | crash reports 2017 and 2026 | California Crash Reporting System (CCRS), dataset `ccrs` on [data.ca.gov](https://data.ca.gov) | "Other (Public Domain)" as stated there; not redistributed here, only counts appear |
 | PEMS-BAY speeds (2017 study) | [Zenodo record 5146275](https://zenodo.org/records/5146275) | CC BY 4.0; not redistributed here |
 | XTraffic 2024: sensors and dispatch log (2024 studies, autoresearch loop, verifier, the opt-in research booster, the delay-ranking study whose percentages the page quotes under its list of logged collisions, and the study of alarms with nothing logged nearby whose percentages the page quotes in its scoreboard) | Gou et al., TraffiDent / XTraffic, [Kaggle `gpxlcj/xtraffic`](https://www.kaggle.com/datasets/gpxlcj/xtraffic), [GitHub](https://github.com/XAITraffic/XTraffic) | **CC BY-NC 4.0**: credit required, non-commercial use only. Cited and linked. Not here: any file of the dataset, any model fitted on it, any score such a model gave. Here, and under that licence: result numbers and tables of the 2024 studies, among them per-sensor counts in `research/where-it-works` (see `research/README.md`) |
+| travel times shown on message signs (kept by the product since 2027-01-01) | Caltrans CWWP2 [changeable message signs](https://cwwp2.dot.ca.gov/changeable-message-signs.html) | as read by the source hunt of 2027-01-01: "These files are available for integration into your application ... There is no charge for the use for this data."; Caltrans [conditions of use](https://dot.ca.gov/conditions-of-use): "information presented on this website, unless otherwise indicated, is considered in the public domain."; not redistributed here beyond 18 sign messages in `tests/fixtures/` |
 | camera lists and stills; lane closures; message signs | [Caltrans CWWP2](https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm) | the page loads stills in the browser and never stores them; the stills collected for the camera study are private and not here; no still is in this repository |
 | image models used by the camera study | DINOv2 ViT-S/14 (`facebook/dinov2-small`, Apache-2.0), ResNet18 (torchvision, BSD-3-Clause) | downloaded by the scripts; no weights here |
 | rain (study of where it works) | [Open-Meteo](https://open-meteo.com/) historical weather API | CC BY 4.0; not redistributed here |
@@ -468,11 +489,18 @@ which commands to run for each study.
 | `research/model-integration` | the measurement behind the present default model and the opt-in research booster |
 | `research/impact-triage` | which logged collisions hold the delay: rankings at 10 minutes after the log, sealed November-December 2024 (no models, no working tables) |
 | `research/sensors-first` | alarms with nothing logged nearby: what follows them, against two chance levels; levels fixed on November, reported on December 2024 (no working tables) |
+| `research/sign-times` | the plan of a test that has not been run: do the travel times on message signs rank the delay of a logged collision (plan only; no script, no result) |
 
 Tests of the product: `python -m unittest discover -s tests`, or `python -m pytest tests -q` (name the folder:
-plain `pytest` would also collect the research scripts). 78 tests; on 2027-01-01, Windows, Python 3.11, in a clone
-of this repository without `xgboost`: 74 pass, 4 are skipped (2 need the research booster file, its two score files
-and `xgboost`, none of which is here; 2 need research data). Of the 11 added on 2027-01-01 with the unexplained tier and the memory bounds, 2 cover the count of
+plain `pytest` would also collect the research scripts). 95 tests; on 2027-01-01, Windows, Python 3.11, in a clone
+of this repository without `xgboost`: 91 pass, 4 are skipped (2 need the research booster file, its two score files
+and `xgboost`, none of which is here; 2 need research data). The 17 added last (2027-01-01, sign travel times)
+cover the reading of 13 real sign messages (travel times in the four layouts seen, road numbers written against
+the minutes, and signs that show something else, on one page or two), one stored row per change with the lowest
+minutes, five real signs that share one index, the routes whose postmiles grow west or south, the match of a
+collision to a sign's stretch (direction, upstream, inside and outside, the junction rule, what the page may
+show, the order of several matches), the row stored at log + 10 with and without loops, and the share of
+stations measuring per district with the three steps an outage needs. Of the 11 added on 2027-01-01 with the unexplained tier and the memory bounds, 2 cover the count of
 incidents logged at the place (narrower than the wide rule in distance, direction and time) and the chance
 reference (other measuring stations at the same minutes, the same station on other stored days); 2 cover the
 matching of alarms to the incident log (window edges, radius, a log that is not in time order); and 7 cover what

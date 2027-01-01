@@ -41,6 +41,7 @@ EVENT_MILES = 2.0            # neighbouring = same route and direction, postmile
 # asks whether the station of an event of the last 24 hours had an alarm up to explain.CHANCE_DAYS = 21 days
 # before. 23 days cover both; older alarms stay in alarms.jsonl and are not loaded.
 SEEN_DAYS = 23
+OUTAGE_STEPS = 3                     # a district is in outage when none of its stations measures on this many steps
 
 
 def alarms_path():
@@ -182,6 +183,24 @@ class Detector:
         return np.concatenate([self.usual(d)[key][lo:hi] if data else np.full((hi - lo, self.n), np.nan, np.float32)
                                for d, lo, hi, data in self._day_parts(g0, g1)], 0)
 
+    def measuring(self, newest, files):
+        """Per district, how many of its stations measure (% observed >= 50) at its newest step:
+        {district: {"step", "stations", "measuring", "share", "outage"}}. newest: {district: global step};
+        files: the names of the live files read (D04_YYYYMMDDHHMMSS.gz). `outage`: none of them measures at the
+        three latest steps that have a file. A step whose file never came says nothing, and a single step at 0
+        happens without an outage (districts 6 and 8 had 20 to 30 minutes of it on days they measured). A feed
+        that still publishes files while no loop reports shows here as an outage."""
+        dist, out = self.S.district.values, {}
+        for d, g in newest.items():
+            own = dist == int(d)
+            count = lambda h: int((self.rows("obs", h, h + 1)[0, own] >= OBS_MIN).sum())
+            had = sorted({_file_step(f) for f in files if f.startswith(f"D{int(d):02d}_")} - {-1})
+            last = [h for h in had if h <= g][-OUTAGE_STEPS:]
+            k, n = count(g), int(own.sum())
+            out[str(d)] = {"step": fmt(time_of(g)), "stations": n, "measuring": k, "share": round(k / n, 3) if n else None,
+                           "outage": bool(n) and len(last) == OUTAGE_STEPS and not any(count(h) for h in last)}
+        return out
+
     def tracked(self, day):
         """Thresholds of the day from the budget tracker (drift.py): {"thresholds": {level: value}, "days": [...]},
         or None when the tracker is off or has fewer than 4 days of history (the fixed thresholds stay)."""
@@ -314,6 +333,7 @@ class Detector:
         write_json(self.state_path, state)
         out = {"files": len(new), "alarms": len(fresh), "by_level": {},
                "newest": fmt(time_of(newest_all)) if newest_all >= 0 else None,
+               "measuring": self.measuring(state["newest"], state["ingested"]),
                "seconds": round(time.time() - t0, 1)}
         for x in fresh:
             out["by_level"][x["level"]] = out["by_level"].get(x["level"], 0) + 1

@@ -46,7 +46,8 @@ Then open <http://localhost:8787>. Python 3.11; written to run on Windows, Linux
 Windows only); at most 2 CPU threads; about 6.6 GB of disk once it has run for 60 days: 112 MB a day for the
 collected files, scores and recurrence tables, kept 14 days (`--keep-days`, or `raw_days` under "retention" in
 `config.json`), and 84 MB a day for the day arrays and usual profiles that the delay after a logged collision is
-computed from, kept 60 days (`outcome_days`). The parsed archive days in `data/archive/` are not deleted.
+computed from, kept 60 days (`outcome_days`), with the travel times read from message signs (about 1 MB a day,
+`data/sign_times/`). The parsed archive days in `data/archive/` are not deleted.
 Memory does not grow with the logs: `alarms.jsonl` and `incidents.jsonl` are never deleted, and every cycle
 reads them as streams and holds only the rows of the period it works on (the days whose scores are stored for
 the scoreboard, the places of 21 days of incidents for the chance reference, 27 hours for the page and the
@@ -190,7 +191,8 @@ Limits you should know before reading the map:
 
 Observed: the layouts of the three feeds on 2026-12-30 (tests hold samples); the update times; the scores equal
 those of the research scorer (below). Assumed, not checked: time stamps are Pacific wall clock at the start of
-the interval; traffic runs to larger postmile for N and E; the feeds keep their layout.
+the interval; the feeds keep their layout. Traffic is taken to run to larger postmiles for N and E, except on
+the routes where the station table shows the postmiles growing the other way (see "Direction along the road").
 
 ## How it works
 
@@ -198,7 +200,7 @@ the interval; traffic runs to larger postmile for N and E; the feeds keep their 
  Caltrans PeMS 5-minute feed      CHP incident log (QuickMap)     Caltrans camera lists, lane closures, message signs
  9 districts, last ~35 min        all open incidents              once a day / every 30 min / every cycle
             |                              |                                  |
-      collect.py, cameras.py, context.py --> data/live/*.gz, incidents.jsonl, cameras.json, closures.json, signs*.json
+      collect.py, cameras.py, context.py --> data/live/*.gz, incidents.jsonl, cameras.json, closures.json, signs*.json, sign_times/
             |
  PeMS daily archive --> profile.py --> usual speed, occupancy, flow of every station (3 earlier same weekdays)
             |                |
@@ -218,6 +220,32 @@ the interval; traffic runs to larger postmile for N and E; the feeds keep their 
 
 `run.py` runs these steps in one process, one after the other, every 4 minutes, and serves the page from a
 second thread.
+
+The line at the top of the page gives the clock, the newest sensor step, and **per district the share of its
+stations that measure at its newest step** (`cycle.detect.measuring` in `/api/status`: % observed of 50 or more).
+A district where none measures on the three latest steps that have a file is written "sensor feed outage" (`outage`; one step at
+0% is not enough: districts 6 and 8 had 20 to 30 minutes of it on days they measured), and a district whose
+newest step is more than 30 minutes old has its age written beside it. Before 1 January 2027 the page did not
+say this: district 4 (Bay Area) has had no measuring loop since 30 December 2026 10:25 Pacific and district 8
+(San Bernardino / Riverside) none since 1 January 2027 01:40, while their 5-minute files kept coming with 0%
+observed, and the top line showed only "sensor data to" the newest step of any district, with nothing stale;
+the outage was visible only as hundreds of collisions marked "no working sensor".
+
+**Direction along the road.** Everything measured "upstream" of a place (the stretch of the delay, the head and
+tail of a queue, a sign before a collision) needs to know which way the postmiles grow. They were taken to grow
+north and east everywhere. The station table says otherwise for three routes (`explain.reversed_routes`: at
+least 5 stations, spread along the signed axis, correlation of postmile and coordinate of -0.9 or under): on
+**I-580** and **I-780** they grow westward, on **SR-71** southward (correlation -0.999 over 178 and 56 stations,
+-1.000 over 6). Until 1 January 2027 the delay of a collision on those routes was measured on the stretch behind
+it. On a copy of the data, at 30 December 10:20 (district 4 still measuring), 4 of the 9 collisions on I-580
+changed: the delay now of the four went from 1.06 / 6.75 / 26.93 / 7.41 to 17.38 / 4.72 / 5.98 / 14.73
+vehicle-hours and their places in the list from 30 / 8 / 1 / 6 to 2 / 10 / 9 / 4; the 99 collisions on other
+routes kept every value, and 24 of them moved in rank because those four did. At the newest step of the copy
+(1 January 12:40) no ranked row changed (no loop measures on these routes now); 10 collisions on SR-71 changed
+their delay since the log. The explanations of the alarms on these routes use the same sense and changed too:
+the reviewer found 13 of 15 events there changed (head, tail or class; the count of "nothing logged nearby,
+strong" went from 12 to 11 and the class counts moved by 1 or 2) and checked them against the coordinates.
+SR-70, signed east and west where it runs north, cannot be judged this way and is left as it was.
 
 ### The tiers
 
@@ -289,10 +317,10 @@ now against usual, the lowest speed since the log, the queue in stations and km,
 whether traffic recovered, and whether the sensor model raised an alarm and how many minutes before or after the
 log.
 
-### Beside the impact: the log entry, the road, a sign, blocking
+### Beside the impact: the log entry, the road, a sign, a sign's travel time, blocking
 
-Four more things stand on the row of a logged collision (`log`, `road_state`, `sign`, `flags` and `blocking_5min`
-in `/api/fused`; the three notes under the list are `notes`). Each says where it comes from; none is a verdict.
+Five more things stand on the row of a logged collision (`log`, `road_state`, `sign`, `sign_time`, `flags` and
+`blocking_5min` in `/api/fused`; the four notes under the list are `notes`). Each says where it comes from; none is a verdict.
 The evidence for them is thin and is named with each: the 2024 study for the road state, and two to three
 holiday days of this installation's own data (30 December 2026 to 1 January 2027, a storm, New Year's night) for
 the sign and the blocking marker (the counts are also in `RESULTS.md`, section 19, of the public repository).
@@ -359,9 +387,64 @@ On the stored days (30 December 2026 14:02 to 1 January 2027 11:18, 45 hours; 75
 | the loose match first tried (same route, 25 km, any direction, the latest collision in 120 minutes) | 46 collisions; the strict rule keeps 15, drops 31 (14 other direction, 5 farther than 10 km, 4 sign downstream, 3 the sign went to a nearer collision, 2 another route named in the text, 2 not in the fused tier, 1 no direction in the log) and adds 10 |
 | by chance: the same rule with the sign times moved one day earlier / later | 1 collision from 31 texts (8 without the move) / 1 from 38 (16 without) |
 
+Those counts were made with two faults in the reader, both mended on 1 January 2027. The incident texts of
+districts 3, 8, 11 and 12 were not read at all: these four write "True" where the others write "true" for a sign
+in service, and the reader took only the second (at 12:38 that day it kept 55 incident texts; with both
+spellings, at 12:55, 70). And a sign was known by its index alone, which every sign of district 12 shares ("1";
+four of district 11 share one too), so the texts of one such district would have fallen into one row. Signs are
+now told apart by district, index, route, direction and name; the rows stored before hold these fields and are
+read as before.
+
 So the sign is a second source for very few collisions, most of them where no sensor works (district 4: 14 of
 the 25), it comes later than the log, and about one match in ten could be chance. Whether a sign marks a
 heavier collision was not measured: too few of them have a loop outcome.
+
+**Sign travel time.** Some message signs show minutes to places ahead ("DUBLIN 10 MIN", "MINUTES TO: / WATT
+15"). The product fetched that feed every cycle and dropped these messages until 1 January 2027; it now keeps
+them (`context.py`): one series per sign and destination, one stored row per change
+(`data/sign_times/<day>.jsonl`, kept with the outcome arrays), each with `lowest`: the lowest minutes that
+series showed in the last 14 days. It stands for free flow; it is a lowest value, not a usual one, and the page
+gives it only once the sign has been read on 5 days (`lowest_days`). A logged collision gets `sign_time` when a
+sign stands upstream of it on the same route, in the direction the log names, and the collision lies on the
+sign's stretch (`fuse.match_sign_times`), for 3 hours after the log and while the sign shows the time. The row
+then reads like "Sign travel time, not tested: 18 min to CA-91 · lowest in 14 days 16 · 2 min more than at the
+log · sign 2.4 miles before". **It is shown in the row only where no loop measures** (class "no working sensor")
+**and only for the matches that may be shown** (`shown`, below); the API carries every match. **It gives no rank
+and no class: it has not been tested** (`RESULTS.md`, section 20, of the public repository).
+
+- Where the stretch ends is not in the feed. When the destination (or the road of a "VIA I-15 TO" line) is a
+  route number and stations of that route stand within 2.5 km of the sign's road ahead of it, the stretch ends
+  at that junction (`end_by` "junction"). Otherwise it is the lowest minutes at 65 mph along the sign's own
+  road ("minutes"), which is wrong past the junction when the place is reached over another road: on 1 January
+  a collision on I-10 west in Los Angeles County matched "Devore" on a sign 32 miles before it.
+- **What the page shows** (`shown`): a stretch that ends at a junction; or a stretch by the minutes when the
+  sign stands at most 5 miles before the collision and its lowest minutes have seen 5 days. The rule comes from
+  an independent review of the first version on 1 January 2027, a small sample with the geography judged by
+  hand: 38 of 231 matches of 24 hours were on the wrong road (16.5%; among the collisions with no working
+  sensor 15 of 134, 11.2%), and 3 of the 44 rows then shown (7%), all on stretches by the minutes (38 of 170),
+  none of the 61 that end at a junction. Under the rule the same review found none wrong among 72 shown over 24
+  hours, which still allows up to 5.1% (upper 95% bound). The cost is about two rows in three. With
+  several matches the order is: those that may be shown, the nearest sign, on one sign the junction before the
+  minutes, then the destination the sign names first (the third line of a three-line sign is often a place on
+  another road). `miles_before` is a difference of postmiles and understates the distance where the postmiles
+  of a route jump.
+- A dry run on a copy of the data, 1 January 2027, a holiday, 13:43 to 13:45 Pacific (2 readings): 65 signs
+  showed 164 series (district 4: 34 signs, district 8: 17, district 3: 13, district 7: 1); 25 series end at a
+  junction, 131 by the minutes, 8 stand on roads without stations. Of the 688 collisions of the last 24 hours
+  with no working sensor, 136 lay on a stretch (district 4: 54 of 108; district 8: 80 of 217; district 7: 2 of
+  304); of the 765 others, 85. For 33 of the 136 the collision was at most 3 hours old and the sign showed a
+  time: the first version showed all 33 (district 8: 30, district 4: 3); the rule above shows 13, all in
+  district 8 and all ending at a junction. No sign had been read on 5 days; with 5 days it would show 14 of
+  the 33, and 47 of the 136 over 24 hours (district 4: 14 of 54; district 8: 31 of 80).
+- What was seen about the minutes themselves, the same day (60 readings over 118 minutes): of 33 collisions
+  with sign minutes before and after, 4 rose by 2 minutes or more (12%), against 10.8% of 1,001 moments with no
+  collision. No effect shown, and too few to show one.
+- For the test, the row of `data/triage.jsonl` at log + 10 minutes holds `sign_times`: every series whose
+  stretch holds the collision, shown or not, with or without loops, with the minutes then, at the logged
+  minute, `lowest`, `lowest_days`, `end_by`, `miles_before` and `shown`, so that the test can filter.
+  The test (does the rise over free flow rank the delay of the next three hours where loops measure it) was
+  written down before any row existed: `research/sign-times/plan.md` in the public repository. It needs 10
+  ordinary weekdays, and loops and signs in the same place: on 1 January only district 3 had both.
 
 **Blocking reported in the first 5 minutes.** The coded lines of the dispatcher's log (no text is kept) are
 summed up per incident: when "blocking", a number of lanes blocked, "lanes open", an ambulance and a SigAlert
@@ -554,7 +637,7 @@ success. The sealed-test script also scores the 2017 models and is not included 
 python -m unittest discover -s tests
 ```
 
-78 tests, run on 2027-01-01 (Windows, Python 3.11, without `xgboost`): 74 pass and 4 are skipped (2 need the
+95 tests, run on 2027-01-01 (Windows, Python 3.11, without `xgboost`): 91 pass and 4 are skipped (2 need the
 research booster, its two score files and `xgboost`, 2 need a research folder; the count with those installed
 was not taken again).
 They cover the parsers on saved samples of the real feeds (sensors, incidents, archive, cameras, lane closures,
@@ -584,6 +667,18 @@ feed comes back empty or cut) and the states of the road (still slow, flowing ag
 that returns, steps that are not known, a queue that begins after the first hour). Two more tests in
 `tests/test_triage.py` cover the order with the blocking marker (only among the collisions with no working
 sensor, not in another class without a rank, only for 3 hours) and the row as built (log state, road state kept after the entry closed, sign).
+`tests/test_signtimes.py` covers the travel times on message signs: the reading of 13 real signs of 1 January
+2027 (the header "MINUTES TO", "VIA ... TO", a slash inside a destination, numbers written against a road
+name also with 100 minutes and more, words of a delay that are not a travel time, and signs that show chain
+control, a slogan on two pages, nothing, or are out of service), one stored row
+per change with the lowest minutes over 14 days, the day files leaving with the outcome arrays, five real signs
+of district 12 that share the index "1" (incident texts and travel times kept apart; a row stored under the old
+key carried on), the routes whose postmiles grow west or south (a made-up one, and the three of the station
+table), and the match of a collision to a stretch (direction, route, sign upstream, inside and outside, the
+junction rule, what the page may show, the order of several matches). Two more tests in `tests/test_triage.py`
+cover the minutes in the list and in the row stored at log + 10 (with and without loops, no rank and no class
+moved, nothing carried when the sign was not read for 15 minutes) and the share of stations measuring per
+district (observed under 50% is not measuring; an outage needs three steps at 0).
 
 **Equality with the research scorer.** `tests/research_equality.py` ran the research scorer and roadwatch on the
 same 446 live files of 2026-12-30: 166,326 scores, largest difference 0.0; the usual profiles built from the raw
@@ -605,6 +700,7 @@ saved live files score like the research code path (5,564 scores, to 1e-5).
 | incident log | California Highway Patrol via [Caltrans QuickMap](https://quickmap.dot.ca.gov/) (`/data/chp-only.kml`) | same conditions; only number, type, logged time, road text and coordinates are kept, and codes read from the dispatcher's lines (time, "blocking", lanes, "ambulance" ...); never the dispatcher's free text; and when an entry leaves the feed, the time it was last seen and its last type |
 | camera lists and stills | [Caltrans CWWP2](https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm) | "available for integration into your application", no charge; stills are loaded by the browser, not stored |
 | lane closures; message signs | Caltrans CWWP2 [lane closure system](https://cwwp2.dot.ca.gov/documentation/lcs/lcs.htm) and [message signs](https://cwwp2.dot.ca.gov/documentation/cms/cms.htm) | the same sentences as for the cameras ("available for integration into your application", no charge, conditions of use) |
+| travel times shown on message signs (the same feed, kept since 2027-01-01) | Caltrans CWWP2 [changeable message signs](https://cwwp2.dot.ca.gov/changeable-message-signs.html) | as read by the source hunt of 2027-01-01 (`RESULTS.md`, section 20, of the public repository): "These files are available for integration into your application ... There is no charge for the use for this data."; Caltrans [conditions of use](https://dot.ca.gov/conditions-of-use): "information presented on this website, unless otherwise indicated, is considered in the public domain." |
 | collision reports used to fit and test the model | California Crash Reporting System (CCRS), 2026 file | not redistributed here; only counts appear |
 | training data of the opt-in research model (`--model xt203`); the 2024 measurement quoted for the order of the logged collisions (the note under the list, `fuse.RANKING_NOTE`); the 2024 measurement quoted for the unexplained strong tier (the note in the scoreboard, `explain.FOLLOW_NOTE`) | XTraffic 2024 (Gou et al., TraffiDent / XTraffic; [Kaggle `gpxlcj/xtraffic`](https://www.kaggle.com/datasets/gpxlcj/xtraffic), [GitHub](https://github.com/XAITraffic/XTraffic)) | CC BY-NC 4.0: credit required, **non-commercial use only**. No XTraffic data is in this folder. The model fitted on it is treated here as non-commercial too: it is never the default, its manifest says so, and its file is not published with this repository. The quoted percentages are derived statistics of that dataset; the delay measurement itself holds no XTraffic data and no fitted weight |
 | map tiles | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL; tiles from `tile.openstreetmap.org` under its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) | attribution on the map; fine for light use, use your own tile source for heavy use |

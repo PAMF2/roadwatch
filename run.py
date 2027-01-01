@@ -9,10 +9,11 @@
   python run.py --model NAME          another model of model/ (manifest_NAME.json) instead of the default one
   python run.py --test-alert          send one test message to the channel set in config.json, then stop
 
-Every 4 minutes: fetch the new sensor files, the incident feed and the message signs, score the new 5-minute
-steps, write alarms, explain every alarm event, rebuild the scoreboard, send alerts if they are configured (off
-by default). Every 30 minutes: the lane closures. Once a day: the camera lists. The page reads what these steps
-wrote. Stop with Ctrl+C; start again at any time: nothing is fetched, scored, written or alerted twice.
+Every 4 minutes: fetch the new sensor files, the incident feed and the message signs (incident texts and the
+travel times some of them show), score the new 5-minute steps, write alarms, explain every alarm event, rebuild
+the scoreboard, send alerts if they are configured (off by default). Every 30 minutes: the lane closures. Once a
+day: the camera lists. The page reads what these steps wrote. Stop with Ctrl+C; start again at any time: nothing
+is fetched, scored, written or alerted twice.
 """
 import argparse
 import datetime as dt
@@ -95,7 +96,7 @@ def main():
                 n = context.fetch_closures()          # at most every 30 minutes
                 if n is not None:
                     status["closures"] = n
-                status["signs"] = context.fetch_signs()
+                status["signs"], status["sign_times"] = context.fetch_signs()
             status["detect"] = det.update()
             sb = evaluate.update()
             status["scoreboard"] = sb["built"]
@@ -108,7 +109,8 @@ def main():
             fused = fuse.update(det, recent_incidents.get(), recent_alarms.get(), cams, tiers,
                                 signs=context.load_signs(fmt(now_pacific() - dt.timedelta(hours=27))),
                                 flags=collect.flags_of(recent_lines.get()),
-                                log_state=collect.log_state(recent_closes.get()))
+                                log_state=collect.log_state(recent_closes.get()),
+                                sign_times=context.load_sign_times())
             if fused:
                 status["fused"] = fused["summary"]["by_severity"]
                 status["triage_rows"] = fused["stored"]

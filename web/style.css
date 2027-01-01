@@ -35,6 +35,7 @@ h1, h2, p { margin: 0; }
 .top p { color: #b9c3cf; font-size: 13px; }
 .clock { font-size: 13px; color: #d5dce5; font-variant-numeric: tabular-nums; }
 .clock .stale { color: #ffcf70; }
+.clock .measuring { font-size: 12px; margin-top: 2px; }
 
 .banner {
   padding: 8px 16px; background: var(--warn-bg); border-bottom: 1px solid var(--warn-line);
@@ -135,6 +136,7 @@ select { font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var
 .tag.flow { background: #e2f3e7; color: #1d5c33; }
 .tag.block { background: var(--ink); color: #fff; }
 .tag.sign { background: #fdeed3; color: #7a4a00; }
+.tag.signtime { background: #e6edf5; color: #2b4560; }
 .events .l2.state { margin-top: 2px; }
 details.hint summary { cursor: pointer; }
 details.hint p { margin: 6px 0; }

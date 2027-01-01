@@ -1,0 +1,234 @@
+{
+ "data": [
+  {
+   "cms": {
+    "index": "1",
+    "recordTimestamp": {
+     "recordDate": "2027-01-01",
+     "recordTime": "10:41:38"
+    },
+    "location": {
+     "district": "12",
+     "locationName": "CMS 10 - Vista Hermosa 4.76 S5",
+     "nearbyPlace": "SAN CLEMENTE",
+     "longitude": "-117.640920",
+     "latitude": "33.450706",
+     "elevation": "0",
+     "direction": "South",
+     "county": "Orange",
+     "route": "I-5",
+     "routeSuffix": "S",
+     "postmilePrefix": "C",
+     "postmile": "4.76",
+     "alignment": "L",
+     "milepost": "4.6"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2026-12-31",
+      "messageTime": "15:59:15"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "Not Reported",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "HEAVY RAIN",
+      "phase1Line2": "USE CAUTION",
+      "phase1Line3": "REDUCE SPEED"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1",
+    "recordTimestamp": {
+     "recordDate": "2027-01-01",
+     "recordTime": "10:41:38"
+    },
+    "location": {
+     "district": "12",
+     "locationName": "CMS 20 - Placentia OH 16.88 S57",
+     "nearbyPlace": "PLACENTIA",
+     "longitude": "-117.879539",
+     "latitude": "33.868110",
+     "elevation": "0",
+     "direction": "South",
+     "county": "Orange",
+     "route": "SR-57",
+     "routeSuffix": "S",
+     "postmilePrefix": "C",
+     "postmile": "16.9",
+     "alignment": "L",
+     "milepost": "17.57"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2027-01-01",
+      "messageTime": "10:08:28"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "Not Reported",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "W-91 - FLOOD",
+      "phase1Line2": "AT RAYMOND AVE",
+      "phase1Line3": "RIGHT LANES BLKD"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1",
+    "recordTimestamp": {
+     "recordDate": "2027-01-01",
+     "recordTime": "10:41:38"
+    },
+    "location": {
+     "district": "12",
+     "locationName": "CMS 40 - MEATS 16.11 N55",
+     "nearbyPlace": "ORANGE",
+     "longitude": "-117.831721",
+     "latitude": "33.822589",
+     "elevation": "0",
+     "direction": "North",
+     "county": "Orange",
+     "route": "SR-55",
+     "routeSuffix": "S",
+     "postmilePrefix": "C",
+     "postmile": "16",
+     "alignment": "L",
+     "milepost": "15.98"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2027-01-01",
+      "messageTime": "09:15:59"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "Not Reported",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "W-91 - FLOOD",
+      "phase1Line2": "AT RAYMOND AVE",
+      "phase1Line3": "RIGHT LANES BLKD"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1",
+    "recordTimestamp": {
+     "recordDate": "2027-01-01",
+     "recordTime": "10:41:38"
+    },
+    "location": {
+     "district": "12",
+     "locationName": "CMS 44 - KATELLA 36.40 S5",
+     "nearbyPlace": "ANAHEIM",
+     "longitude": "-117.904037",
+     "latitude": "33.804372",
+     "elevation": "0",
+     "direction": "South",
+     "county": "Orange",
+     "route": "I-5",
+     "routeSuffix": "S",
+     "postmilePrefix": "C",
+     "postmile": "36.4",
+     "alignment": "L",
+     "milepost": "36.39"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2027-01-01",
+      "messageTime": "10:40:38"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "E-22 FLOOD",
+      "phase1Line2": "AT MAIN ST",
+      "phase1Line3": "4 RIGHT LNS BLKD"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  },
+  {
+   "cms": {
+    "index": "1",
+    "recordTimestamp": {
+     "recordDate": "2027-01-01",
+     "recordTime": "10:41:38"
+    },
+    "location": {
+     "district": "12",
+     "locationName": "CMS 89 - MACARTHUR BLVD 7.69 S405",
+     "nearbyPlace": "IRVINE",
+     "longitude": "-117.851469",
+     "latitude": "33.679910",
+     "elevation": "0",
+     "direction": "South",
+     "county": "Orange",
+     "route": "I-405",
+     "routeSuffix": "S",
+     "postmilePrefix": "C",
+     "postmile": "7.399",
+     "alignment": "L",
+     "milepost": "7.17"
+    },
+    "inService": "True",
+    "message": {
+     "messageTimestamp": {
+      "messageDate": "2027-01-01",
+      "messageTime": "09:59:52"
+     },
+     "display": "1 Page (Normal)",
+     "displayTime": "3",
+     "phase1": {
+      "phase1Font": "Not Reported",
+      "phase1Line1": "INCIDENT",
+      "phase1Line2": "AT JEFFREY RD",
+      "phase1Line3": "RIGHT LANE BLKD"
+     },
+     "phase2": {
+      "phase2Font": "Not Reported",
+      "phase2Line1": "",
+      "phase2Line2": "",
+      "phase2Line3": ""
+     }
+    }
+   }
+  }
+ ]
+}

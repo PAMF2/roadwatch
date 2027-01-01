@@ -3,7 +3,7 @@
 Every table below is copied from the results file named above it (file and section). Nothing is re-typed or rounded.
 Section headings are the originals; only their level changed. Study folders are under `research/`.
 The short version, the limits and the list of what did not help are in `README.md`.
-Sections 11 to 17 were added on 2026-12-31, sections 18 and 19 on 2027-01-01. Where only some rows of a long table are shown, the line under the
+Sections 11 to 17 were added on 2026-12-31, sections 18 to 20 on 2027-01-01. Where only some rows of a long table are shown, the line under the
 heading says so; the whole table is in the file named there.
 
 Words used in all studies:
@@ -1520,3 +1520,87 @@ All counts of this table were made before the product's reading of "blocking" wa
 What changed in the product because of it (`roadwatch/collect.py`, `triage.py`, `fuse.py`, the page, `docs/PRODUCT.md`, "Beside the impact"): the time a log entry leaves the feed and its last type are stored (`data/incident_closes.jsonl`), with when five codes were first written; the row of a logged collision shows whether the entry is open, "still slow" or "flowing again" from the loops (kept after the entry closes), a sign matched by the strict rule, and "blocking reported in the first 5 minutes", which is a second sort key among the collisions with no working sensor only. The survival table is shown as a note, not as a clock per collision.
 
 Not measured: anything about log-close times on 2026 data (stored from 1 January 2027; a check needs about 30 days); whether the blocking marker or a sign improves the order (the first report asks for 10 to 14 ordinary days with the rule fixed first, about 350 sign-matched collisions); the strict sign rule against any truth (the shifted-time count is the only check).
+
+
+## 20. Travel times on message signs where no loop measures: stored and shown, not tested (one holiday, 2027-01-01; plan in `research/sign-times`)
+
+Like section 19, this is not a sealed study and its tables are not copied from a results file in this repository. The first two tables come from a working report of 2027-01-01 that is not published here (a hunt for open speed or delay sources where the loops are dead). The third is a dry run of the product's own code on a copy of its data, and the fourth an independent review of the first version of that code. **Everything here was observed on 1 January 2027, a public holiday, between 10:43 and 13:45 Pacific, with little congestion: every count is small, every comparison is underpowered, and whether the sign minutes say anything about a collision is untested.** They are the reason to store the minutes and show them as a plain reading; they are not a result. The test is written down and has not been run: [`research/sign-times/plan.md`](research/sign-times/plan.md).
+
+Why it was looked for: two facts from the product's own day arrays and the PeMS file listing, same day.
+
+| | |
+|---|---|
+| district 4 (Bay Area) | an outage, not a gap in the network: 55% of its stations measured until 10:25 Pacific on 30 December 2026, none after; the 30-second folder of the feed ends at that minute; the 5-minute files still come, with 0% observed |
+| district 8 (San Bernardino / Riverside) | seen in the dry run below: no station measuring since 1 January 01:40 Pacific, and only scattered 5-minute steps since 31 December 18:15 |
+| district 7 (Los Angeles) | the lasting hole: 267 of 1,928 mainline stations measuring on 1 January; 11.7% on 10 November 2026 17:00 to 18:00 |
+| collisions with no working sensor, 24 hours | 681; district 7: 300, district 8: 210, district 4: 111 |
+| directional freeway miles with no measuring station (estimate from the station spacing) | 3,949 of 6,904; district 4: 1,239, district 7: 848, district 8: 643 |
+
+#### What the signs showed (the report: 60 readings of the sign feed over 118 minutes, 10:43 to 12:41 Pacific; holiday)
+
+Stretch of a sign in the report: the free-flow minutes times 65 mph along its route; "low" uses the nearest destination of each sign, "high" the farthest.
+
+| | |
+|---|---|
+| signs showing travel times / sign-destination series | 68 / 170 (district 4: 40 signs, district 8: 14, district 3: 13, district 7: 1) |
+| how often a series changed | about once per series-hour |
+| miles with no measuring station on a stretch (low to high) | 438 to 707, that is 11 to 18%; district 4: 332 to 552 of 1,239; district 7: 6 to 19 of 848 |
+| collisions with no working sensor on a stretch (low to high) | 72 to 107 of 681 (10.6 to 15.7%); district 4: 31 to 54 of 111; district 8: 40 to 51 of 210; district 7: 1 to 2 of 300 |
+| signs on stretches with no station at all | 4 |
+| **response to a collision: untested in effect.** Collisions on a stretch with sign minutes before and after | 33; a rise of 2 minutes or more in 4 (12%), against 10.8% of 1,001 moments with no collision. No effect shown; underpowered |
+| the other way: rises of 3 minutes or more and 15% or more | 6; a collision had been logged on the stretch in the hour before for 3 |
+| one case | I-15 south, sign at Yermo, destination D St: 38 to 77 minutes between 11:30 and 11:54, after 8 collisions logged on the stretch from 11:00 to 11:49; no station on that stretch |
+| agreement with loops | 20 series had enough measuring loops (mostly district 3): levels within about 1 minute, but the length of the stretch was inferred from the minutes, so this is partly circular; no congestion where both existed (no excess of 3 minutes or more), so agreement in time is untested |
+| limits | whole minutes over 4 to 40 miles; a sign shows times only while its operators do not use it for something else; district 7 showed one sign; weekday peaks not seen |
+
+Terms of the feed, as the report read them: https://cwwp2.dot.ca.gov/changeable-message-signs.html "These files are available for integration into your application ... There is no charge for the use for this data."; https://dot.ca.gov/conditions-of-use "information presented on this website, unless otherwise indicated, is considered in the public domain."
+
+#### Dry run of the product's code (copy of its data; 2 readings of the feed, 13:43 to 13:45 Pacific; holiday)
+
+Stretch in the product (`fuse.stretch_end`): to the junction when the destination names a route whose stations stand within 2.5 km of the sign's road; otherwise the lowest minutes times 65 mph. "Lowest" was the lowest of two readings here; in service it is the lowest of 14 days. The numbers are those of the code as committed, after the review below; the first version was run at 12:55 to 13:04 and its counts are given where they differ in kind.
+
+| | |
+|---|---|
+| signs / series | 65 / 164 (district 4: 34 signs, district 8: 17, district 3: 13, district 7: 1); 21 changes in 2 minutes |
+| end of the stretch | junction: 25 series; minutes: 131; none (no station of that road and direction, or none within 5 km of the sign): 8 |
+| collisions of the last 24 hours with no working sensor, on a stretch | 136 of 688; district 4: 54 of 108; district 8: 80 of 217; district 7: 2 of 304; districts 3, 5, 6, 10, 11, 12: 0 of 59 |
+| the others (a station measuring near them), on a stretch | 85 of 765; district 8: 60 of 162; district 3: 13 of 41; district 7: 4 of 229; district 10: 4; districts 5 and 12: 2 each |
+| of the 136, at most 3 hours old with the sign showing a time | 33 (district 8: 30, district 4: 3). The first version showed all of them in the row (41 at its own run, 12:55 to 13:04) |
+| of those 33, shown by the rule of the review (below) | 13, all in district 8, all ending at a junction. No sign had been read on 5 days, so no stretch by the minutes was shown |
+| the same with every sign taken as read on 5 days | 14 of the 33 (12 junction, 2 minutes); over 24 hours 47 of the 136 (district 4: 14 of 54; district 8: 31 of 80; district 7: 2 of 2) |
+| known wrong matches that remain in the data, not shown | a named place reached over another road: collisions on I-10 west in Los Angeles County matched "Devore" on a sign 32 miles before them |
+
+#### Independent review of the first version (1 January 2027; small sample; geography judged by hand)
+
+A second agent reviewed the first version of this change the same day and judged by hand, on the map, whether each matched collision lay on the road between the sign and its destination. The sample is one holiday afternoon and the judgment is one reader's.
+
+| stretch ended by | collisions with no working sensor, 24 hours: judged / wrong road | all matches, 24 hours: judged / wrong road |
+|---|---|---|
+| a junction | 28 / 0 | 61 / 0 |
+| the minutes | 106 / 15 | 170 / 38 |
+| all | 134 / 15 (11.2%) | 231 / 38 (16.5%) |
+
+Rows the first version showed on the page: 44, of which 3 on the wrong road (6.8%), all by the minutes. Re-review of the committed code: with the display rule below, 72 rows shown over 24 hours, none on the wrong road; with none in 72 the share can still be as high as 5.1% (upper 95% bound).
+
+What followed from it:
+
+- **Display rule.** The page shows a stretch that ends at a junction, or one by the minutes only when the sign stands at most 5 miles before the collision and its lowest minutes have seen 5 days. Cost: about a third of the rows are kept (13 of 33 on the first day; 47 of 136 over 24 hours once the signs have been read on 5 days). The stored rows stay broad, with `end_by`, `miles_before`, `lowest_days` and `shown`, so that the later test can filter.
+- **"Usually" was the wrong word.** The number beside the minutes is the lowest of 14 days. It is named so (`lowest`), hidden until the sign has been read on 5 days, and the row says "not tested" in its visible text.
+- **Order of several matches.** On one sign the nearest end came first, which took the third line of the three-line signs of district 4, often a place on another road. Now: the junction first, then the destination the sign names first.
+- **Sign identity.** Every one of the 67 signs of district 12 carries the index "1", and four of district 11 share one; the reader knew a sign by its index alone. Signs are told apart by district, index, route, direction and name.
+- **Direction on three routes.** The product took postmiles to grow north and east. In its station table they grow westward on I-580 (correlation of postmile and longitude -0.999, 178 stations) and I-780 (-1.000, 6 stations) and southward on SR-71 (-0.999, 56 stations), so "upstream" was the wrong side there, for signs and for the delay of section 17's order (older than this change). The sense is now read from the table (`explain.reversed_routes`). Before and after on the copy of the data, same arrays, same log:
+
+| collision (30 December 2026, list built at 10:20, district 4 still measuring) | delay now, vehicle-hours | delay since the log | stations used | place in the list |
+|---|---|---|---|---|
+| I-580 east at Grant Line Rd, logged 09:21 | 1.06 -> 17.38 | 3.8 -> 45.7 | 2 -> 3 | 30 -> 2 |
+| I-580 east at Airway Blvd, 09:54 | 6.75 -> 4.72 | 76.8 -> 35.1 | 8 -> 13 | 8 -> 10 |
+| I-580 east at S Vasco Rd, 09:58 | 26.93 -> 5.98 | 92.7 -> 66.1 | 3 -> 7 | 1 -> 9 |
+| I-580 west at Altamont Pass Rd, 09:59 | 7.41 -> 14.73 | 36.5 -> 55.3 | 7 -> 3 | 6 -> 4 |
+
+  108 collisions in that list, 44 ranked before and after. The other 5 on I-580 did not change. The 99 on other routes kept every value; 24 of them moved in rank because the four above did. In the list built at the newest step of the copy (1 January 12:40; 1,453 collisions, 80 ranked) no loop measures on these routes, no ranked row changed and the order is the same; 10 collisions on SR-71 logged on 31 December changed their delay since the log (for example 41.1 -> 156.5 and 89.2 -> none), and the 1,426 on other routes are identical, rank included. The explanations of the alarms on these routes use the same sense and changed too: the reviewer found 13 of 15 alarm events there changed, the count of "nothing logged nearby, strong" went from 12 to 11 and the class counts moved by 1 or 2, and checked them against the coordinates. SR-70 is signed east and west where it runs north: its sense cannot be read this way and is left as it was.
+- **Parser.** A road number written against 100 minutes or more was misread or lost the page ("I-15105 MIN", "I-15100 MIN", "US-395100 MIN"); the digits are now cut where a road number ends. "EXPECT 20 MIN", "UP TO 30 MIN" and "1 HR 20 MIN" are not travel times.
+- **Outage label.** One step at 0% is not an outage (districts 6 and 8 had 20 to 30 minutes of it on days they measured): the three latest steps that have a file must all be at 0, and a newest step more than 30 minutes old is written with its age.
+
+What changed in the product because of it (`roadwatch/context.py`, `fuse.py`, `explain.py`, `detect.py`, the page, `docs/PRODUCT.md`, "Sign travel time"): every change of a sign-destination series is stored with the lowest minutes of 14 days (`data/sign_times/`, kept 60 days); a logged collision with no working sensor on a sign's stretch shows "sign travel time, not tested: N min to X" with the lowest of 14 days and the change since the logged minute, under the display rule above, and the API carries every match; it moves no rank and no class; the row stored at log + 10 minutes holds the sign minutes and the lowest minutes for every such collision, with and without loops; and the top line of the page gives the share of stations measuring per district, so that an outage reads as an outage. One older fault was found on the way: the reader of the sign feed took a sign as in service only when the feed wrote "true", and districts 3, 8, 11 and 12 write "True", so their incident texts (section 19) had never been read; both spellings count now.
+
+Not measured: whether a rise in sign minutes ranks the delay of a collision (the plan: the minutes above the lowest at log + 10 against the loop delay of the next 170 minutes, where loops exist; 10 ordinary weekdays; at least 150 collisions, 15 of them with a rise of 3 minutes or more; a pass is 35% of the delay in the top fifth with the interval above 20%); agreement of signs and loops in time; anything on a weekday peak; the display rule itself (its 5 miles and 5 days were set from the review above, not tested). With districts 4 and 8 dark, only district 3 has signs and loops in the same place.

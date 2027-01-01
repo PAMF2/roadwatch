@@ -258,7 +258,7 @@ class FusedList(unittest.TestCase):
         self.assertEqual((s["message"], s["minutes_after_log"], s["lanes"], s["up"]),
                          ("CRASH AHEAD / 2 RIGHT LNS BLKD", 12, True, True))
         self.assertTrue(0 < s["km_upstream"] <= 10)
-        self.assertEqual(set(common.read_json(fuse.fused_path())["notes"]), {"road_state", "sign", "blocking"})
+        self.assertEqual(set(common.read_json(fuse.fused_path())["notes"]), {"road_state", "sign", "blocking", "sign_time"})
         row = [r for r in common.read_jsonl(fuse.triage_path()) if r["id"] == "BLIND"][0]
         self.assertEqual((row["sign_since"], row["blocking_5min"], row["flags"]), ("2026-12-30 12:22", False, None))
         self.det.day("speed", self.day)[147:150, :] = 62.0         # 12:15 to 12:30: nothing slow any more
@@ -269,6 +269,87 @@ class FusedList(unittest.TestCase):
                                                    "slow_to": "2026-12-30 12:15", "slow_to_minutes_after_log": 28})
         self.assertIsNone(by["BIG"]["log"]["open"], "the feed was last read 21 minutes ago: open or not is not known")
         self.assertFalse(by["BLIND"]["sign"]["up"], "last seen 20 minutes ago")
+
+    def test_sign_travel_time_beside_the_row_and_in_the_stored_row(self):
+        """A sign before the collision without sensors and one before a collision with sensors: both get the
+        minutes in the list and in the row stored at log + 10; the order of the list does not move."""
+        from roadwatch import common, fuse
+        at = lambda hm: dt.datetime.strptime("2026-12-30 " + hm, "%Y-%m-%d %H:%M")
+        S = self.det.S
+        small = self.incidents[0]
+        i = int(np.argmin(np.where((S.fwy.values == small["route"]) & (S["dir"].values == small["direction"]),
+                                   (S.lat.values - small["lat"]) ** 2 + (S.lon.values - small["lon"]) ** 2, np.inf)))
+        days = lambda n: {f"2026-12-{30 - k}": 9 + (k == 0) for k in range(n)}
+        series = lambda key, st, dest, recent, low: {
+            "sign": key, "district": 4, "route": int(st.fwy), "direction": st["dir"], "lat": float(st.lat),
+            "lon": float(st.lon), "name": "sign " + key, "destination": dest, "via": None, "minutes": recent[-1][1],
+            "lowest": 9, "line": 1, "low": low, "since": recent[-1][0], "until": "2026-12-30 12:30",
+            "recent": recent}
+        sign_times = {"fetched": "2026-12-30 12:30", "series": {
+            "a": series("4-1", self.before_blind, "HERE", [["2026-12-30 09:00", 10], ["2026-12-30 12:14", 12],
+                                                           ["2026-12-30 12:26", 15]], days(5)),
+            "b": series("4-2", S.iloc[i], "THERE", [["2026-12-30 09:00", 11]], days(2))}}
+        plain = fuse.update(self.det, self.incidents, [], None, [], now=at("12:31"))
+        fuse._stored["path"] = None
+        os.remove(fuse.triage_path())
+        out = fuse.update(self.det, self.incidents, [], None, [], now=at("12:31"), sign_times=sign_times)
+        self.assertEqual([(e["id"], e["rank"], e["severity"]) for e in out["events"]],
+                         [(e["id"], e["rank"], e["severity"]) for e in plain["events"]], "no rank and no class from it")
+        by = {e["id"]: e for e in out["events"]}
+        self.assertEqual({k: by["BLIND"]["sign_time"][k] for k in ("sign", "name", "destination", "minutes", "lowest",
+                                                                   "lowest_days", "minutes_at_log", "change_since_log",
+                                                                   "since", "stretch_miles", "end_by", "shown")},
+                         {"sign": "4-1", "name": "sign 4-1", "destination": "HERE", "minutes": 15, "lowest": 9,
+                          "lowest_days": 5, "minutes_at_log": 10, "change_since_log": 5, "since": "2026-12-30 12:26",
+                          "stretch_miles": 9.8, "end_by": "minutes", "shown": True})
+        self.assertTrue(0 <= by["BLIND"]["sign_time"]["miles_before"] <= 5)
+        small = by["SMALL"]["sign_time"]
+        self.assertEqual((small["minutes"], small["change_since_log"], small["shown"], by["SMALL"]["rank"] is not None),
+                         (11, 0, False, True), "kept in the list where loops measure too; two days seen: not for the page")
+        self.assertIsNone(by["BIG"]["sign_time"])
+        rows = {r["id"]: r for r in common.read_jsonl(fuse.triage_path())}
+        self.assertEqual(rows["BLIND"]["sign_times"], [
+            {"sign": "4-1", "destination": "HERE", "via": None, "line": 1, "minutes": 12, "minutes_at_log": 10,
+             "lowest": 9, "lowest_days": 5, "miles_before": by["BLIND"]["sign_time"]["miles_before"],
+             "stretch_miles": 9.8, "end_by": "minutes", "shown": True}],
+            "logged 12:10: what the sign showed at 12:20, not the 15 of 12:26")
+        self.assertEqual([(t["sign"], t["minutes"], t["lowest"], t["lowest_days"], t["shown"])
+                          for t in rows["SMALL"]["sign_times"]], [("4-2", 11, 9, 2, False)],
+                         "the stored rows are broader than the page")
+        self.assertIsNotNone(rows["SMALL"]["delay_vh"], "with loops: the row holds both, for the later test")
+        self.assertEqual(rows["BIG"]["sign_times"], [])
+        late = fuse.update(self.det, self.incidents, [], None, [], now=at("12:45"), sign_times=sign_times)
+        self.assertIsNone({e["id"]: e for e in late["events"]}["BLIND"]["sign_time"],
+                          "the sign was last read 15 minutes ago: nothing is shown")
+
+    def test_share_of_stations_measuring_per_district(self):
+        """The setup lets one road of district 4 measure, less a blind stretch; district 7 has files and no loop."""
+        from roadwatch import common
+        S, obs = self.det.S, self.det.day("obs", self.day)
+        n4 = int((S.district.values == 4).sum())
+        on = int((obs[149] == 100).sum())
+        self.assertGreater(on, 20)
+        name = lambda d, row: f"D{d:02d}_{common.time_of(self.day * common.DAY + row):%Y%m%d%H%M%S}.gz"
+        files = [name(d, row) for d in (4, 7) for row in range(140, 150)]
+        measuring = lambda: self.det.measuring({"4": self.newest}, files)["4"]
+        m = self.det.measuring({"4": self.newest, "7": self.newest}, files)
+        self.assertEqual(m["4"], {"step": "2026-12-30 12:25", "stations": n4, "measuring": on, "share": round(on / n4, 3),
+                                  "outage": False})
+        self.assertEqual((m["7"]["measuring"], m["7"]["share"], m["7"]["stations"] > 1000, m["7"]["outage"]),
+                         (0, 0.0, True, True), "the district has a newest step and none of its stations measures")
+        obs[149, np.nonzero(obs[149] == 100)[0][:3]] = 30          # three stations report a third of their samples
+        self.assertEqual(measuring()["measuring"], on - 3, "observed, but under 50%: not measuring")
+        obs[148:150] = 0
+        m = measuring()
+        self.assertEqual((m["measuring"], m["share"], m["outage"]), (0, 0.0, False), "two steps at 0 are not an outage")
+        obs[147] = 0
+        self.assertTrue(measuring()["outage"], "three in a row are")
+        files.remove(name(4, 147))                                # the file of 12:15 never came: its row is empty
+        self.assertFalse(measuring()["outage"], "the three latest steps with a file: 12:10 measured")
+        obs[146] = 0
+        self.assertTrue(measuring()["outage"])
+        del files[:]
+        self.assertFalse(measuring()["outage"], "no file is known: nothing is said")
 
     def test_page_request_holds_every_rank(self):
         """The sensor data runs behind the clock: a collision can still be ranked when the clock says it was

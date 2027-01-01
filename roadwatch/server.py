@@ -1,7 +1,10 @@
 """The web server: the live page and its JSON endpoints, standard library only.
 
   /                         the page (web/index.html, app.js, style.css, vendor/)
-  /api/status               clock, newest scored step per district, the last cycle's report
+  /api/status               clock, newest scored step per district, the last cycle's report; in it
+                            `cycle.detect.measuring`: per district, the stations that measure at its newest
+                            step (`measuring` of `stations`, `share`), and `outage`: none on the three latest
+                            steps that have a file
   /api/events?minutes=60    alarm events of the last N minutes with their nearest incident and nearby cameras
   /api/incidents?minutes=60 highway patrol incidents logged in the last N minutes
   /api/fused?minutes=60     logged freeway collisions of the last N minutes with their measured traffic impact,
@@ -13,8 +16,12 @@
                             Per collision also `log` (is the log entry still in the feed, when last seen, its
                             type now), `road_state` (still slow / flowing again / no queue, from the loops),
                             `sign` (a Caltrans message sign matched by the strict rule of fuse.match_signs),
-                            `flags` and `blocking_5min` (codes of the dispatcher's lines); `notes` says what
-                            is known about each and how little
+                            `flags` and `blocking_5min` (codes of the dispatcher's lines), `sign_time` (the
+                            minutes a sign before the collision shows to a place past it; `lowest`, the
+                            lowest it showed in 14 days, over `lowest_days` days seen; `change_since_log`;
+                            `end_by`, how the end of the sign's stretch was placed; `shown`, whether the
+                            page shows it; for 3 hours, with or without loops; not tested, so it moves no
+                            rank and no class); `notes` says what is known about each and how little
   /api/scoreboard           the live scoreboard beside the sealed-test numbers of the model manifest; under
                             `explained.unexplained_strong` the two follow-up counts of the alarms with nothing
                             logged nearby (`incident_logged_later`: wide rule; `followed_nearby`: its 3 km part

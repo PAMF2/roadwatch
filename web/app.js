@@ -213,12 +213,28 @@
     if (s) t += '<div class="l2 state"><span class="tag sign" title="Same route and direction, at most 10 km before the collision, text first seen from 10 minutes before to 120 minutes after the log. Not a verified link.">' +
       (s.lanes ? "Lanes blocked, shown on a Caltrans sign" : "Shown on a Caltrans sign") + "</span> “" + esc(s.message) + "” · " +
       num(s.km_upstream, 1) + " km before · first seen " + hm(s.since) + (s.up ? ", still shown" : ", until " + hm(s.until)) + "</div>";
-    return t;
+    return t + signTimeHtml(e);
+  }
+  // The minutes a sign before the collision shows to a place past it: only where no loop measures and the match
+  // may be shown (`shown`: the stretch ends at a junction, or the sign stands at most 5 miles before), and never a
+  // rank or a class (not tested). The lowest of 14 days is given once the sign has been read on 5 days. The API
+  // carries every match.
+  function signTimeHtml(e) {
+    var s = e.sign_time, c = s && s.change_since_log;
+    if (!s || !s.shown || e.severity !== "no working sensor") return "";
+    return '<div class="l2 state"><span class="tag signtime" title="From the Caltrans message sign ' + esc(s.name) + ". " +
+      (s.end_by === "junction" ? "Its stretch ends at the junction with the road it names"
+        : "Where its stretch ends is taken from its lowest minutes at 65 mph: the place may lie on another road") +
+      '. No rank and no class comes from it. See the note under the list.">Sign travel time, not tested</span> ' +
+      "<b>" + s.minutes + " min</b> to " + esc(s.destination) + (s.via && !/via/i.test(s.destination) ? " via " + esc(s.via) : "") +
+      (s.lowest_days >= 5 ? " · lowest in 14 days " + s.lowest : "") +
+      (c == null ? "" : c === 0 ? " · as at the log" : " · " + Math.abs(c) + " min " + (c > 0 ? "more" : "less") + " than at the log") +
+      " · sign " + num(s.miles_before, 1) + " miles before</div>";
   }
   function notesHtml(notes) {
     if (!notes) return "";
-    return '<details class="hint"><summary>Still slow / flowing again, Caltrans signs and blocking: what these say, and how little was measured</summary>' +
-      ["road_state", "sign", "blocking"].map(function (k) { return notes[k] ? "<p>" + esc(notes[k]) + "</p>" : ""; }).join("") + "</details>";
+    return '<details class="hint"><summary>Still slow / flowing again, Caltrans signs, sign travel times and blocking: what these say, and how little was measured</summary>' +
+      ["road_state", "sign", "sign_time", "blocking"].map(function (k) { return notes[k] ? "<p>" + esc(notes[k]) + "</p>" : ""; }).join("") + "</details>";
   }
   function modelText(e) {
     if (e.alarm === undefined) return "";
@@ -258,7 +274,8 @@
       " · " + all.length + " in all";
     var key = JSON.stringify([all.map(function (e) { return [e.id, e.severity, sevNow(e), place[e.id], e.delay_now_vh, e.speed_mph, e.queue_stations,
       e.slow_minutes, e.recovered, e.alarm && e.alarm.strictest_level, (e.cameras || []).length, e.log && [e.log.open, e.log.type],
-      e.road_state && [e.road_state.state, e.road_state.slow_to], e.sign && [e.sign.message, e.sign.up], e.flags]; }),
+      e.road_state && [e.road_state.state, e.road_state.slow_to], e.sign && [e.sign.message, e.sign.up], e.flags,
+      e.sign_time && [e.sign_time.destination, e.sign_time.minutes, e.sign_time.lowest, e.sign_time.shown]]; }),
       Math.floor(Date.parse(now.replace(" ", "T")) / 120000)]);
     $("fused-note").textContent = d.fused.ranking_note || "";
     if (!$("fused-notes").firstChild) $("fused-notes").innerHTML = notesHtml(d.fused.notes);   // once: it stays open when opened
@@ -581,7 +598,22 @@
     var lag = newest ? minutesBetween(newest, st.now) - 5 : null;
     $("clock").innerHTML = "Pacific time " + hm(st.now) + " · sensor data to " +
       (newest ? '<span class="' + (lag > 30 ? "stale" : "") + '">' + hm(newest).replace(/^$/, "?") + " (+5 min)</span>" : "none yet") +
-      (st.cycle && st.cycle.error ? ' · <span class="stale">last cycle failed</span>' : "");
+      (st.cycle && st.cycle.error ? ' · <span class="stale">last cycle failed</span>' : "") + measuringHtml(st);
+  }
+  // Per district, the share of its stations that measure at its newest step. A district whose files still come
+  // while no loop reports on three steps in a row is named as an outage: its collisions have no working sensor
+  // for that reason. A newest step more than 30 minutes old is said in the text.
+  function measuringHtml(st) {
+    var m = st.cycle && st.cycle.detect && st.cycle.detect.measuring;
+    if (!m || !Object.keys(m).length) return "";
+    return '<div class="measuring">Stations measuring: ' + Object.keys(m).sort(function (a, b) { return a - b; }).map(function (d) {
+      var x = m[d], name = (state.model && state.model.districts[d] || {}).name || "district " + d;
+      var age = minutesBetween(x.step, st.now) - 5, old = age > 30;
+      return '<span class="' + (x.outage || old ? "stale" : "") + '" title="' + esc(name) + ": " + x.measuring + " of " + x.stations +
+        " stations with 50% or more observed in the step from " + hm(x.step) + '">' + esc(name) + " " +
+        (x.share == null ? "?" : Math.round(100 * x.share) + "%") + (x.outage ? " (sensor feed outage)" : "") +
+        (old ? " (newest data " + age + " min old)" : "") + "</span>";
+    }).join(" · ") + "</div>";
   }
 
   function refresh() {

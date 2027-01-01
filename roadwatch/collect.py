@@ -23,7 +23,7 @@ Polite and resumable: one request at a time with a pause between requests, a use
 a growing wait after errors, nothing fetched twice. Retention (`config.json`, "retention"): the sensor files,
 the scores and the recurrence tables are deleted after `raw_days` (14); the day arrays of speed, flow, occupancy
 and % observed and the usual profiles after `outcome_days` (60), because the delay a collision went on to cause
-can only be computed from them.
+can only be computed from them; the day files of the travel times on message signs (`context.py`) go with them.
 
   python -m roadwatch.collect              loop, one round every 4 minutes
   python -m roadwatch.collect --once       one round
@@ -356,7 +356,8 @@ def prune(keep_days=None, outcome_days=None):
     """Delete what is older than its retention (defaults: config.json, see common.retention). keep_days: the
     sensor files, the scores and the recurrence tables. outcome_days (never shorter than keep_days): the day
     arrays of speed, flow, occupancy and % observed and the usual profiles, which the delay after a logged
-    collision is computed from. Alarms, incidents and the triage rows are small and are kept."""
+    collision is computed from, and the day files of the sign travel times. Alarms, incidents and the triage
+    rows are small and are kept."""
     keep = retention()
     keep_days = keep["raw_days"] if keep_days is None else keep_days
     outcome_days = max(keep_days, keep["outcome_days"] if outcome_days is None else outcome_days)
@@ -371,6 +372,10 @@ def prune(keep_days=None, outcome_days=None):
               glob.glob(path("profile", "recur_????????.npy*"))):
         kind, stamp = os.path.basename(p).rsplit("_", 1)
         if stamp[:8] < (outcome if kind in OUTCOME_KINDS + ("usual",) else raw):
+            os.remove(p)
+            n += 1
+    for p in glob.glob(path("sign_times", "????????.jsonl")):
+        if os.path.basename(p)[:8] < outcome:
             os.remove(p)
             n += 1
     return n

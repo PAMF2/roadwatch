@@ -51,6 +51,24 @@ Beside the impact, four things that do not come from the 3 km rule above:
                   road, text first seen from 10 minutes before to 120 minutes after the log, and no other
                   road named in the text; one sign text counts for one collision, the nearest ahead of it
 
+  sign travel time `sign_time`: the minutes a Caltrans sign upstream shows to a destination past the collision
+                  (`match_sign_times`): same route, the direction the log names, the collision between the sign
+                  and the end of its stretch. The feed does not say where a destination is (`stretch_end`).
+                  When the destination, or the road of a "VIA ... TO" line, is a route number and stations of
+                  that route stand within 2.5 km of the sign's road ahead of it, the stretch ends there
+                  (`end_by`: "junction"). Otherwise it is the free-flow minutes (`lowest`: the lowest the sign
+                  showed in 14 days) at 65 mph along the sign's own route ("minutes"), so a place reached over
+                  another road gives a stretch that is wrong past the junction; a "VIA" line whose junction
+                  is not found gives no stretch. `shown` says whether the page may show it: a stretch that
+                  ends at a junction, or one by the minutes when the sign stands at most 5 miles before the
+                  collision and `lowest` has seen 5 days. With several: those that may be shown first, then
+                  the nearest sign, on one sign the junction before the minutes, then the destination the
+                  sign names first (the later lines are more often reached over another road).
+                  While the collision is at most 3 hours old and the sign shows the time now. It gives no
+                  rank and no class: whether a rise in these minutes says anything about a collision has not
+                  been tested. `miles_before` is a difference of postmiles: it understates the distance
+                  where the postmiles of a route jump
+
 For the test on this installation's own data, one row per fused collision is appended to `data/triage.jsonl` at
 the first cycle at or after log + 10 minutes, with what was known then (`decision_row`).
 
@@ -62,7 +80,7 @@ import re
 
 import numpy as np
 
-from . import triage
+from . import context, triage
 from .common import (OBS_MIN, append_jsonl, fmt, iter_jsonl, metres, now_pacific, parse_time, path, read_json,
                      step_of, time_of, write_json)
 
@@ -84,6 +102,12 @@ SIGN_LANES = re.compile(r"BLO?C?KE?D|CLSD|CLOSED", re.I)
 SIGN_ROAD = re.compile(r"\b([NSEW])[- ]?(\d{1,3})\b", re.I)          # "N-680", "W134": the road a text names
 SIGN_UP_KM = 10.0                    # as explain.SIGN_UP_KM, the distance signs already had here: not tuned
 SIGN_BEFORE_MIN, SIGN_AFTER_MIN = 10, 120
+SIGN_TIME_MPH = 65.0                 # the stretch of a travel time: its free-flow minutes at this speed
+SIGN_ROUTE = re.compile(r"^(?:(?:I|US|CA|SR|HWY|RTE|JCT)[- ]?)?(\d{1,3})$", re.I)    # a destination that is a road
+JUNCTION_M = 2500.0                  # stations of that road this near the sign's road: the junction
+JUNCTION_REACH = 1.5                 # looked for up to this many times the free-flow minutes at 65 mph
+SHOWN_MILES = 5.0                    # a stretch by the minutes is shown only with the sign this near the collision
+LOWEST_MIN_DAYS = 5                  # and only when the lowest minutes have seen this many days (the plan's number)
 # Measured once, on another year: the numbers are quoted as what was seen there, not as what this list does today.
 RANKING_NOTE = ("Sorted by the delay the sensors measure now: vehicle-hours lost per hour against the usual speed, "
                 "from half a mile past the collision to 5 miles before it, largest first. Two collisions in one "
@@ -142,7 +166,32 @@ BLOCKING_NOTE = ("Blocking reported in the first 5 minutes: a line of the dispat
                  "fixed before looking. Those counts were made before the reading was tightened: a line that "
                  "denies or doubts it (not blocking, no lanes blocked, unknown if blocking) no longer counts, "
                  "and BLKD now does; the counts were not made again, because the text of the lines is not kept.")
-NOTES = {"road_state": ROAD_STATE_NOTE, "sign": SIGN_NOTE, "blocking": BLOCKING_NOTE}
+SIGN_TIME_NOTE = ("Sign travel time: the minutes a Caltrans message sign before the collision shows to a place "
+                  "past it, beside the lowest it showed in the last 14 days (given once the sign has been "
+                  "read on 5 days; it is a lowest value, not a usual one) and the change since the logged "
+                  "minute. Shown in the row only where no loop measures. Not tested: it gives no rank and no "
+                  "class. The sign's system writes whole minutes over 4 to 40 miles, so a short queue moves "
+                  "them little, and traffic that was slow anyway moves them too. The feed does not say where a "
+                  "destination is. Where it is a route number and sensors of that route stand beside the "
+                  "sign's road, the stretch ends at that junction; for the others it is taken as the lowest "
+                  "minutes at 65 mph along the sign's own road, which is wrong past the junction when the "
+                  "place is reached over another road. An independent review on 1 January 2027, a small "
+                  "sample with the geography judged by hand, found 38 of 231 matches of 24 hours on the wrong "
+                  "road (15 of the 134 with no working sensor), all of them on stretches placed by the "
+                  "minutes (38 of 170) and none of the 61 that end at a junction. So the row shows a stretch "
+                  "by the minutes only when the sign stands at most 5 miles before the collision and has been "
+                  "read on 5 days; the others are kept in the data and not shown. Under that rule the review "
+                  "found none wrong among 72 shown over 24 hours, which still allows up to 5.1% (upper 95% "
+                  "bound). Seen on 1 January 2027, a "
+                  "holiday, in 60 readings over 118 minutes: 68 signs showed times to 170 destinations (40 "
+                  "signs in the Bay Area, 14 around San Bernardino and Riverside, 13 around Sacramento, 1 in "
+                  "Los Angeles); of 681 collisions with no working sensor in 24 hours, 72 to 107 lay on such a "
+                  "stretch (nearest to farthest destination, every stretch by the minutes). Of 33 collisions "
+                  "with minutes before and after, "
+                  "4 showed a rise of 2 minutes or more (12%), against 10.8% of 1,001 moments with no "
+                  "collision: no effect shown, and too few to show one. A sign shows times only while its "
+                  "operators do not need it for something else.")
+NOTES = {"road_state": ROAD_STATE_NOTE, "sign": SIGN_NOTE, "blocking": BLOCKING_NOTE, "sign_time": SIGN_TIME_NOTE}
 
 
 def fused_path():
@@ -255,6 +304,73 @@ def match_signs(road, collisions, signs):
     return out
 
 
+def stretch_end(road, s, x_sign):
+    """How far past its sign the stretch of a travel-time series runs along the sign's own road:
+    (miles, "junction" or "minutes"), or None when it cannot be placed. s: a series of context.load_sign_times;
+    x_sign: triage.position of the sign. See the module text."""
+    reach = s["lowest"] * SIGN_TIME_MPH / 60
+    named = SIGN_ROUTE.match(s["via"] or s["destination"])
+    if named and int(named.group(1)) != s["route"]:
+        cols = road.chain[(s["route"], s["direction"])]
+        past = x_sign + road.s[cols] / KM_PER_MILE            # miles past the sign (x grows upstream, s downstream)
+        ahead = (past >= 0) & (past <= JUNCTION_REACH * reach)
+        cols, past = cols[ahead], past[ahead]
+        other = [c for (route, _), c in road.chain.items() if route == int(named.group(1))]
+        if len(cols) and other:
+            other = np.concatenate(other)
+            d = metres(road.lat[cols][:, None], road.lon[cols][:, None], road.lat[other][None], road.lon[other][None]).min(1)
+            k = int(np.argmin(d))
+            if d[k] <= JUNCTION_M:
+                return float(past[k]), "junction"
+    return None if s["via"] else (reach, "minutes")
+
+
+def match_sign_times(road, collisions, series):
+    """The travel-time series whose stretch holds each collision: {collision id: [match, ...]}, in the order of
+    the module text (those that may be shown, the nearest sign, the junction, the first line of the sign).
+
+    road: explain.Road; collisions: dicts with id, route, direction (as the log names it: without one there is no
+    match) and x (triage.position; None: no match); series: the series of context.load_sign_times. A series
+    counts when its sign stands on the same route and direction, upstream of the collision, and the collision
+    lies before the end of the stretch (`stretch_end`). A match holds `series`, `miles_before` (sign to
+    collision), `stretch_miles`, `end_by` and `shown`."""
+    by_road = {}
+    for c in collisions:
+        if c.get("direction") and c.get("x") is not None:
+            by_road.setdefault((c["route"], c["direction"]), []).append(c)
+    where, out = {}, {}
+    for s in series:
+        on = by_road.get((s["route"], s["direction"]))
+        if not on or not s.get("lowest"):
+            continue
+        if s["sign"] not in where:
+            where[s["sign"]] = triage.position(road, s["route"], s["direction"], s["lat"], s["lon"])
+        x_sign = where[s["sign"]]
+        end = None if x_sign is None else stretch_end(road, s, x_sign)
+        if end is None:
+            continue
+        for c in on:
+            before = x_sign - c["x"]
+            if 0 <= before <= end[0]:
+                out.setdefault(c["id"], []).append({
+                    "series": s, "miles_before": round(float(before), 1), "stretch_miles": round(end[0], 1),
+                    "end_by": end[1], "shown": end[1] == "junction" or (before <= SHOWN_MILES and
+                                                                        len(s["low"]) >= LOWEST_MIN_DAYS)})
+    for found in out.values():
+        found.sort(key=lambda m: (not m["shown"], m["miles_before"], m["end_by"] != "junction", m["series"]["line"]))
+    return out
+
+
+def sign_time_at(match, logged, when):
+    """What a matched series showed at `when` and at the logged minute (both 'YYYY-MM-DD HH:MM'): the values of
+    one entry of `sign_times` in the stored row."""
+    s = match["series"]
+    return {"sign": s["sign"], "destination": s["destination"], "via": s["via"], "line": s["line"],
+            "minutes": context.minutes_at(s, when), "minutes_at_log": context.minutes_at(s, logged),
+            "lowest": s["lowest"], "lowest_days": len(s["low"]), "miles_before": match["miles_before"],
+            "stretch_miles": match["stretch_miles"], "end_by": match["end_by"], "shown": match["shown"]}
+
+
 def blocking_early(flags, logged):
     """Whether "blocking" was written at most 5 minutes after the logged minute. flags: the incident's entry of
     collect.flags_of, or None."""
@@ -275,12 +391,13 @@ def _log(log_state, ident, now):
 
 
 def build(det, incidents, alarms, cams, tier_order, newest, hours=24, now=None, signs=(), flags=None,
-          log_state=None):
+          log_state=None, sign_times=None):
     """Fused events for the collisions logged in the last `hours` before the newest scored step `newest`.
     det: the detector (station table, day arrays, usual profiles); incidents: rows of data/incidents.jsonl;
     alarms: rows of data/alarms.jsonl; cams: cameras.Cameras or None; now: the Pacific wall clock for the age
     (default: the end of the newest sensor step); signs: message sign spans (context.load_signs); flags: codes
-    of the dispatcher's lines per incident (collect.flags_of); log_state: collect.log_state."""
+    of the dispatcher's lines per incident (collect.flags_of); log_state: collect.log_state; sign_times: the
+    travel times on signs (context.load_sign_times)."""
     from .explain import Road
     S = det.S
     g1 = newest + 1
@@ -371,10 +488,26 @@ def build(det, incidents, alarms, cams, tier_order, newest, hours=24, now=None, 
     road = Road(S)
     delays = triage.measure(road, speed, det.rows("flow", g0, g1), U, obs, g0, newest, located)
     shown = match_signs(road, [{**c, "direction": e["direction"]} for c, e in zip(located, out)], signs)
+    times = match_sign_times(road, [{"id": e["id"], "route": e["route"], "direction": e["direction"],
+                                     "x": delays[e["id"]]["x"]} for e in out],
+                             ((sign_times or {}).get("series") or {}).values())
     for e in out:
         m = delays[e["id"]]
         n = m["now"] or {}
         e["sign"] = shown.get(e["id"])
+        # the travel times at log + 10 minutes for the stored row; on the row, the first one still shown now
+        due = parse_time(e["time"]) + dt.timedelta(minutes=triage.DECIDE_MIN)
+        e["_sign_times"] = [v for v in (sign_time_at(t, e["time"], fmt(min(due, now))) for t in times.get(e["id"], []))
+                            if v["minutes"] is not None or v["minutes_at_log"] is not None]
+        e["sign_time"] = None
+        if now <= parse_time(e["time"]) + dt.timedelta(minutes=RANKED_MINUTES):
+            for t in times.get(e["id"], []):
+                v = sign_time_at(t, e["time"], fmt(now))
+                if v["minutes"] is not None:
+                    at_log = v["minutes_at_log"]
+                    e["sign_time"] = {**v, "name": t["series"]["name"], "since": t["series"]["since"],
+                                      "change_since_log": None if at_log is None else v["minutes"] - at_log}
+                    break
         if e["sign"]:                                     # a text counts as up until 10 minutes after it was last seen
             e["sign"]["up"] = now <= parse_time(e["sign"]["until"]) + dt.timedelta(minutes=10)
         q = m["road"]
@@ -409,12 +542,19 @@ def build(det, incidents, alarms, cams, tier_order, newest, hours=24, now=None, 
 def decision_row(e, now):
     """The row of data/triage.jsonl for one fused collision: what was known 10 minutes after its log. The sensor
     values are those of the step that holds the logged minute (or one of the two before it), whenever the row is
-    written; `written` tells when that was. Only codes, places and numbers: no text of the log lines."""
+    written; `written` tells when that was. Only codes, places and numbers: no text of the log lines.
+    `sign_times`: every travel-time series whose stretch holds the collision (`match_sign_times`) and that
+    showed a time at the logged minute or at log + 10, with or without loops there: the minutes at log + 10
+    (`minutes`), at the logged minute (`minutes_at_log`) and the lowest of the last 14 days (`lowest`, over
+    `lowest_days` days seen), with how the stretch was ended (`end_by`), the miles from the sign, the line of
+    the sign and whether the page might show it (`shown`): the rows are broader than the page, so that the later
+    test can filter. A null among the first two: the sign showed something else then, or the row was written
+    more than 4 hours late."""
     d, then = e.get("_decision") or {}, e.get("_then") or {}
     unknown = e["severity"] if e["severity_rank"] >= RANK["no working sensor"] else "waiting for data"
     return {"id": e["id"], "logged": e["time"], "first_seen": e.get("_first_seen"), "written": fmt(now),
             "flags": e.get("flags"), "blocking_5min": e.get("blocking_5min"),
-            "sign_since": (e.get("sign") or {}).get("since"),
+            "sign_since": (e.get("sign") or {}).get("since"), "sign_times": e.get("_sign_times", []),
             "type": e["type"], "place": e["place"], "route": e["route"],
             "direction": e.get("direction") or e.get("measured_direction"),
             "direction_inferred": e["direction_inferred"], "lat": e["lat"], "lon": e["lon"],
@@ -462,17 +602,18 @@ def summary(events, newest_time):
     return s
 
 
-def update(det, incidents, alarms, cams, tier_order, now=None, signs=(), flags=None, log_state=None):
+def update(det, incidents, alarms, cams, tier_order, now=None, signs=(), flags=None, log_state=None,
+           sign_times=None):
     """Build the fused events from the detector's current arrays, write data/fused.json and append the rows of
     data/triage.jsonl that are due. now: the Pacific wall clock (default: the computer's); signs, flags,
-    log_state: see build."""
+    log_state, sign_times: see build."""
     state = read_json(det.state_path, {"last_scored": {}})
     if not state["last_scored"]:
         return None
     newest = max(state["last_scored"].values())
     now = now or now_pacific()
     events = build(det, incidents, alarms, cams, tier_order, newest, now=now, signs=signs, flags=flags,
-                   log_state=log_state)
+                   log_state=log_state, sign_times=sign_times)
     stored = store_decisions(events, now)
     for e in events:
         for k in [k for k in e if k.startswith("_")]:     # working values
