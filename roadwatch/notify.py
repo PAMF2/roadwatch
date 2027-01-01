@@ -27,12 +27,11 @@ defence: that needs their agreement and a validated false-alarm rate first (see 
   python run.py --test-alert        send one test message through the configured channel
 """
 import datetime as dt
-import os
 
 from . import evaluate, explain, fuse
 from .cameras import Cameras
 from .collect import incidents_path
-from .common import (ROOT, Tail, append_jsonl, fmt, http_post_json, log, manifest_file, now_pacific, path,
+from .common import (Tail, append_jsonl, config_path, fmt, http_post_json, log, manifest_file, now_pacific, path,
                      read_json, read_jsonl)
 from .detect import alarms_path
 
@@ -41,10 +40,6 @@ FRESH_MIN = 30
 FRESH_FUSED_MIN = 120
 DEFAULTS = {"enabled": False, "format": "generic", "url": "", "telegram_bot_token": "", "telegram_chat_id": "",
             "page_url": "http://localhost:8787", "tiers": ["fused"], "min_severity": "queue", "max_per_hour": 12}
-
-
-def config_path():
-    return os.environ.get("ROADWATCH_CONFIG") or os.path.join(ROOT, "config.json")
 
 
 def load_config():
@@ -194,8 +189,12 @@ class Notifier:
         if "fused" in cfg["tiers"]:                       # logged collisions whose impact reached the class asked for
             worst = fuse.RANK.get(cfg["min_severity"], fuse.RANK["queue"])
             fresh = fmt(now - dt.timedelta(minutes=FRESH_FUSED_MIN))
-            events += [e for e in (read_json(fuse.fused_path(), None) or {}).get("events", [])
-                       if e["severity_rank"] <= worst and e["time"] >= fresh]
+            found = [e for e in (read_json(fuse.fused_path(), None) or {}).get("events", [])
+                     if e["severity_rank"] <= worst and e["time"] >= fresh]
+            # under the rate limit the worst class goes first, then the newest; the file is in another order
+            # (by delay now, for the page)
+            found.sort(key=lambda e: e["time"], reverse=True)
+            events += sorted(found, key=lambda e: e["severity_rank"])
         if set(cfg["tiers"]) - {"fused"}:
             explained = [e for e in (read_json(explain.events_path(), None) or {}).get("events", []) if e["time"] >= since]
             # without an explanation file (first cycle) the plain events are used; their class is not known yet

@@ -1,4 +1,8 @@
 {
+ "retention": {
+  "raw_days": 14,
+  "outcome_days": 60
+ },
  "alerts": {
   "enabled": false,
   "format": "generic",

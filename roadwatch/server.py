@@ -4,7 +4,12 @@
   /api/status               clock, newest scored step per district, the last cycle's report
   /api/events?minutes=60    alarm events of the last N minutes with their nearest incident and nearby cameras
   /api/incidents?minutes=60 highway patrol incidents logged in the last N minutes
-  /api/fused?minutes=60     logged freeway collisions of the last N minutes with their measured traffic impact
+  /api/fused?minutes=60     logged freeway collisions of the last N minutes with their measured traffic impact,
+                            sorted by the delay the sensors measure now (`delay_now_vh`: vehicle-hours lost in the
+                            newest 5-minute step, times 12 for a rate per hour; `rank`, `stations_used`, `age_min`);
+                            collisions without a number (`delay_status` says why) come after the ranked ones.
+                            `rank` counts over every collision ranked in the state (3 hours after the log): ask
+                            for minutes=180 or more to get all of them, 1, 2, 3 ... without a gap
   /api/scoreboard           the live scoreboard beside the sealed-test numbers of the model manifest
   /api/model                the model manifest (tiers, training period) and the district boxes
 
@@ -95,9 +100,17 @@ class App:
 
     def fused(self, minutes=60):
         f = read_json(fuse.fused_path(), None) or {"events": [], "built": None, "definition": fuse.DEFINITION}
-        since = fmt(now_pacific() - dt.timedelta(minutes=minutes))
-        return {"now": fmt(now_pacific()), "minutes": minutes, "built": f["built"], "definition": f["definition"],
-                "severities": list(fuse.SEVERITIES), "events": [e for e in f["events"] if e["time"] >= since]}
+        now = now_pacific()
+        since = fmt(now - dt.timedelta(minutes=minutes))
+        # the order of the file (fuse.build). A collision is ranked for 3 hours of sensor data, and the sensor
+        # data runs some minutes behind the clock: a request for 3 hours or more gets every ranked one
+        whole = minutes >= fuse.RANKED_MINUTES
+        events = [e for e in f["events"] if e["time"] >= since or (whole and e.get("rank"))]
+        for e in events:
+            e["age_min"] = int((now - dt.datetime.strptime(e["time"], "%Y-%m-%d %H:%M")).total_seconds() // 60)
+        return {"now": fmt(now), "minutes": minutes, "built": f["built"], "definition": f["definition"],
+                "ranking_note": fuse.RANKING_NOTE, "ranking_source": fuse.RANKING_SOURCE,
+                "ranked_minutes": fuse.RANKED_MINUTES, "severities": list(fuse.SEVERITIES), "events": events}
 
     def scoreboard(self):
         m = self.manifest

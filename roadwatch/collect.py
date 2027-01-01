@@ -4,11 +4,18 @@ incident feed, into `data/`.
 Sensor files: `https://pems.dot.ca.gov/feeds/D<n>/Data/5min/` lists the last 35 minutes or so; each file not on
 disk yet is saved as `data/live/D<nn>_<YYYYMMDDHHMMSS>.gz`. Incidents: `https://quickmap.dot.ca.gov/data/chp-only.kml`;
 each incident is appended once to `data/incidents.jsonl` with its number, type, logged time, coordinates and
-the road text. The dispatcher's free-text log lines of the feed are **not** kept (they can describe vehicles).
+the road text. The dispatcher's free-text log lines of the feed are **not** kept (they describe vehicles, and
+carry plates and names). What is kept of them, in `data/incident_details.jsonl`, is read on the fly and holds no
+text: the time and number of a line, and the codes found in it (lanes blocked and how many, all lanes, lanes
+open, closure, SigAlert, ambulance, fire, tow, big rig, overturned, shoulder, centre divider, and a change of
+the incident type, word for word only when it is a type the feed itself shows as a title, else its code alone).
+The reading is a list of patterns (`DETAIL_FLAGS`), best effort, not a validated parser.
 
 Polite and resumable: one request at a time with a pause between requests, a user agent that names the project,
-a growing wait after errors, nothing fetched twice. Old sensor files and day arrays are deleted after
-`keep_days`.
+a growing wait after errors, nothing fetched twice. Retention (`config.json`, "retention"): the sensor files,
+the scores and the recurrence tables are deleted after `raw_days` (14); the day arrays of speed, flow, occupancy
+and % observed and the usual profiles after `outcome_days` (60), because the delay a collision went on to cause
+can only be computed from them.
 
   python -m roadwatch.collect              loop, one round every 4 minutes
   python -m roadwatch.collect --once       one round
@@ -24,15 +31,44 @@ import shutil
 import time
 
 from .common import (DISTRICTS, FEED_5MIN, FEED_INCIDENTS, append_jsonl, fmt, http_get, live_dir, log, now_pacific,
-                     path, read_jsonl, state_dir)
+                     path, read_jsonl, retention, state_dir)
 
 CYCLE_S = 240
 COLLISION = re.compile(r"collision|hit and run", re.I)
 ROUTE = re.compile(r"\b(?:I|SR|US|HWY|CA|RTE)[\s-]?0*(\d{1,3})\b(?:\s+([NSEW])\b)?", re.I)
+OUTCOME_KINDS = ("speed", "flow", "occ", "obs")          # the day arrays the delay of a collision is computed from
+DETAIL_LINE = re.compile(r"(\w{3} +\d+ \d{4} +\d+:\d+[AP]M)\s*\[(\d+)\]\s*(.*)", re.S)
+NOT = r"(?<!NEG )(?<!NO )(?<!DECLINED )(?<!DECLINING )"
+DETAIL_FLAGS = (                                         # read in the dispatcher's lines; the text is not kept
+    ("blocking", re.compile(NOT + r"\b(?:BLKG|BLK'?ING|BLOCK(?:ED|ING|S)?|HOLDING)\b")),
+    ("all_lanes", re.compile(r"\b(?:ALL|BOTH)\s+(?:\w+\s+)?(?:LNS?|LANES?)\b(?!\s+(?:ARE\s+)?(?:OPEN|CLEAR))")),
+    ("lanes_open", re.compile(r"\b(?:LNS?|LANES?)\s+(?:ARE\s+|NOW\s+)?(?:OPEN|CLEAR)|\bROADWAY\s+(?:IS\s+)?CLEAR")),
+    ("closed", re.compile(NOT + r"\b(?:CLOSED(?! THEIR INCIDENT)|CLOSURE)\b")),
+    ("sigalert", re.compile(r"\bSIG\s?ALERT")),
+    ("ambulance", re.compile(NOT + r"\b(?:1141|AMBULANCE)\b")),
+    ("fire", re.compile(NOT + r"\bFIRE\b|\bFD\b")),
+    ("tow", re.compile(NOT + r"\b1185")),
+    ("big_rig", re.compile(r"\b(?:BIG\s?RIG|SEMI|TRACTOR|JACK\s?KNIF\w*|TT)\b")),
+    ("overturned", re.compile(NOT + r"\b(?:OVERTURN\w*|ROLL(?:ED)?\s?OVER|ON (?:ITS|IT'S|THEIR) (?:SIDE|ROOF)|"
+                              r"ON (?:SIDE|ROOF)(?! OF)|O/T)\b")),
+    ("shoulder", re.compile(r"\b(?:RS|RHS|R/S|LHS|SHOULDER|OFF (?:THE )?(?:RD|ROAD|FWY))\b")),
+    ("divider", re.compile(r"\b(?:CD|CENTER DIVIDER)\b")))
+LANES = re.compile(r"(?:#\s?|\b(?:LNS?|LANES?|BLKG|BLK'?ING|BLOCK(?:ED|ING|S)?|HOLDING)\s+)"
+                   r"([1-8](?:\s*(?:,|/|AND|&|-|THRU)\s*#?\s?[1-8])*)\b(?!\s*VEH)")
+# a type of the log: its code, then at most a few words ("1183-Trfc Collision-Unkn Inj", "CLOSURE of a Road")
+TYPE_CODE = r"[A-Za-z0-9]{2,8}"
+TYPE = TYPE_CODE + r"(?:[- ][A-Za-z0-9/&.-]{1,16}){0,5}?"
+# the whole line must be the notice the log system writes itself; anything else on it, and nothing is kept
+TYPE_CHANGE = re.compile(r"(?:\[Notification\] )?\[CHP\]-Problem changed from (%s) to (%s)(?: by CHP)?(?: \[Shared\])?"
+                         % (TYPE, TYPE))
 
 
 def incidents_path():
     return path("incidents.jsonl")
+
+
+def details_path():
+    return path("incident_details.jsonl")
 
 
 # ------------------------------------------------------------------ sensors
@@ -119,21 +155,96 @@ def parse_incidents(kml, first_seen=None):
     return out
 
 
+def _lanes(text):
+    """How many lanes a line names as blocked ('BLKG LN 1 AND 2' -> 2, '#1-3 BLOCKED' -> 3), or None."""
+    m = LANES.search(text)
+    if not m:
+        return None
+    nums = [int(x) for x in re.findall(r"[1-8]", m.group(1))]
+    if len(nums) == 2 and re.search(r"-|THRU", m.group(1)):
+        return abs(nums[1] - nums[0]) + 1
+    return len(set(nums))
+
+
+def detail_row(number, text, seen, types=()):
+    """One dispatcher line ('Dec 31 2026  1:29PM [3] BLKG LN 1') -> a row without its text: incident, time,
+    line number, the codes found, lanes blocked, a new incident type. None when the line has none of these.
+    types: the incident types the feed itself shows as titles. A change of type is kept word for word only
+    when it is one of them; otherwise only its code (the first 2 to 8 letters or digits) is kept, so nothing a
+    person typed can get into the file this way."""
+    m = DETAIL_LINE.match(text.strip())
+    if not m or not _logged(m.group(1)):
+        return None
+    body = " ".join(m.group(3).split())
+    change = TYPE_CHANGE.fullmatch(body)
+    if change:
+        known = lambda s: s if s in types else re.match(TYPE_CODE, s).group(0)
+        return {"id": number, "time": _logged(m.group(1)), "line": int(m.group(2)), "seen": seen,
+                "type_from": known(change.group(1)), "type_to": known(change.group(2))}
+    if "Problem changed" in body:                         # a notice that does not read as one: nothing of it
+        return None
+    body = body.upper()
+    flags = [name for name, rx in DETAIL_FLAGS if rx.search(body)]
+    if not flags:
+        return None
+    row = {"id": number, "time": _logged(m.group(1)), "line": int(m.group(2)), "seen": seen, "flags": flags}
+    if "blocking" in flags and "all_lanes" not in flags and _lanes(body):
+        row["lanes"] = _lanes(body)
+    return row
+
+
+def parse_details(kml, seen=None, types=()):
+    """The dispatcher's lines of the incident feed -> rows of codes (see detail_row); no text is returned.
+    types: incident types known from earlier, beside the titles of this feed."""
+    seen = seen or fmt(now_pacific())
+    marks = [html.unescape(pm) for pm in re.findall(r"<Placemark>.*?</Placemark>", kml, re.S)]
+    types = set(types) | {" ".join(k.split()) for t in marks for k in re.findall(r'iw-title">(.*?)</h2>', t, re.S)}
+    out = []
+    for t in marks:
+        num = re.search(r"CHP Incident (\w+)", t)
+        texts = re.findall(r'iw-text">(.*?)</p>', t, re.S)
+        if not num or len(texts) < 2:
+            continue
+        for line in re.split(r"<br\s*/?>", texts[1]):
+            row = detail_row(num.group(1), line, seen, types)
+            if row:
+                out.append(row)
+    return out
+
+
 class Incidents:
-    """Appends each incident once."""
+    """Appends each incident once, and each coded line of its log once."""
 
     def __init__(self):
-        self.seen = {r["id"] for r in read_jsonl(incidents_path())}
+        rows = read_jsonl(incidents_path())
+        self.seen = {r["id"] for r in rows}
+        self.types = {r["type"] for r in rows}            # the titles the feed has shown: the known incident types
+        recent = fmt(now_pacific() - dt.timedelta(days=2))
+        self.lines = {(r["id"], r["line"]) for r in read_jsonl(details_path()) if r.get("seen", "") >= recent}
 
     def add(self, rows):
         new = [r for r in rows if r["id"] not in self.seen and r["logged"]]
         if new:
             append_jsonl(incidents_path(), new)
             self.seen |= {r["id"] for r in new}
+            self.types |= {r["type"] for r in new}
+        return len(new)
+
+    def add_details(self, rows):
+        """Rows of parse_details for incidents that are kept; a line already written is not written again."""
+        new = [r for r in rows if r["id"] in self.seen and (r["id"], r["line"]) not in self.lines]
+        if new:
+            append_jsonl(details_path(), new)
+        # only the incidents still in the feed are remembered: one that leaves the feed and comes back would be
+        # written again, and a reader drops the repeats by (id, line)
+        self.lines = {(r["id"], r["line"]) for r in rows if r["id"] in self.seen}
         return len(new)
 
     def fetch(self):
-        return self.add(parse_incidents(http_get(FEED_INCIDENTS, timeout=40, tries=2).decode("utf-8", "replace")))
+        kml = http_get(FEED_INCIDENTS, timeout=40, tries=2).decode("utf-8", "replace")
+        n = self.add(parse_incidents(kml))
+        self.add_details(parse_details(kml, types=self.types))
+        return n
 
     def import_file(self, p):
         """Take incidents from an earlier collection: a JSONL file with the keys incident, type, logged
@@ -151,35 +262,44 @@ class Incidents:
 
 
 # ------------------------------------------------------------------ pruning
-def prune(keep_days=14):
-    """Delete sensor files and day arrays older than keep_days. Alarms and incidents are small and are kept."""
-    limit = (now_pacific() - dt.timedelta(days=keep_days)).strftime("%Y%m%d")
+def prune(keep_days=None, outcome_days=None):
+    """Delete what is older than its retention (defaults: config.json, see common.retention). keep_days: the
+    sensor files, the scores and the recurrence tables. outcome_days (never shorter than keep_days): the day
+    arrays of speed, flow, occupancy and % observed and the usual profiles, which the delay after a logged
+    collision is computed from. Alarms, incidents and the triage rows are small and are kept."""
+    keep = retention()
+    keep_days = keep["raw_days"] if keep_days is None else keep_days
+    outcome_days = max(keep_days, keep["outcome_days"] if outcome_days is None else outcome_days)
+    day = lambda n: (now_pacific() - dt.timedelta(days=n)).strftime("%Y%m%d")
+    raw, outcome = day(keep_days), day(outcome_days)
     n = 0
     for p in glob.glob(os.path.join(live_dir(), "D*_*.gz")):
-        if os.path.basename(p)[4:12] < limit:
+        if os.path.basename(p)[4:12] < raw:
             os.remove(p)
             n += 1
-    for p in glob.glob(os.path.join(state_dir(), "*_????????.npy")) + glob.glob(path("profile", "usual_*.npz")):
-        if os.path.basename(p).rsplit("_", 1)[1][:8] < limit:
+    for p in (glob.glob(os.path.join(state_dir(), "*_????????.npy")) + glob.glob(path("profile", "usual_*.npz")) +
+              glob.glob(path("profile", "recur_????????.npy*"))):
+        kind, stamp = os.path.basename(p).rsplit("_", 1)
+        if stamp[:8] < (outcome if kind in OUTCOME_KINDS + ("usual",) else raw):
             os.remove(p)
             n += 1
     return n
 
 
-def round_once(incidents, keep_days=14):
+def round_once(incidents, keep_days=None, outcome_days=None):
     """One collection round. Returns a small report."""
     new, bad = fetch_sensors()
     try:
         inc = incidents.fetch()
     except OSError:
         inc, bad = 0, bad + 1
-    return {"sensor_files": new, "incidents": inc, "errors": bad, "pruned": prune(keep_days)}
+    return {"sensor_files": new, "incidents": inc, "errors": bad, "pruned": prune(keep_days, outcome_days)}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--once", action="store_true")
-    ap.add_argument("--keep-days", type=int, default=14)
+    ap.add_argument("--keep-days", type=int, help="days of sensor files and scores kept (default: config.json, 14)")
     a = ap.parse_args()
     inc, wait = Incidents(), CYCLE_S
     while True:

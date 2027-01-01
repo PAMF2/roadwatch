@@ -3,7 +3,7 @@
 Every table below is copied from the results file named above it (file and section). Nothing is re-typed or rounded.
 Section headings are the originals; only their level changed. Study folders are under `research/`.
 The short version, the limits and the list of what did not help are in `README.md`.
-Sections 11 to 16 were added on 2026-12-31. Where only some rows of a long table are shown, the line under the
+Sections 11 to 17 were added on 2026-12-31. Where only some rows of a long table are shown, the line under the
 heading says so; the whole table is in the file named there.
 
 Words used in all studies:
@@ -1282,3 +1282,91 @@ Source: `research/camera-model/results.md`, section "Reading of the numbers, in 
 - **Reverse use**: a seen camera beats the estimated station (0.97 against 0.89); a new camera does not (0.72 against 0.89).
 - **Usable view**: the head's score did not rank held-out cameras (rank correlation 0.05, interval -0.29 to 0.38). By the head, 16 of 44 held-out and 75 of 151 training cameras with sensors count as usable; stage A was better on those (0.79 against 0.51 on held-out cameras).
 - The owner's expectation, "the camera can confirm if trained right", is **not supported by this day of stills with frozen backbones, and not refuted**: fine-tuning on a GPU, video, and more days are untested here.
+
+## 17. Which logged collisions hold the delay: a ranking at log + 10 minutes, sealed November-December 2024 (`research/impact-triage`)
+
+Question: of the collisions the highway patrol has logged, which ones will hold the delay of the next three hours, and can they be told apart 10 minutes after the log? Data: the 2024 highway patrol dispatch log and the 2024 sensor arrays of XTraffic (Gou et al., TraffiDent / XTraffic; CC BY-NC 4.0, not redistributed here; the numbers below are derived statistics of that dataset). Spans: FIT 22 March-31 August 2024, CHOOSE September-October, TEST November-December 2024, opened once after the models and thresholds were frozen (2026-12-31 20:16:44; opened 20:19:34). "Delay" = net vehicle-hours on the measuring sensors from 0.5 mile downstream of the logged place to 5 miles upstream, after taking out the same place and clock of other weeks; "future delay" = the 170 minutes after the decision. Every interval is a 95% interval from 2,000 resamples of calendar days. The rankings: **L** = the log entry only; **P** = L + the place and the clock; **Q** = the delay the loops measure at the newest known step, no model; **S** = P + what the loops measured up to the decision, a gradient-boosting model; **hindsight** = ranking by the outcome itself (a ceiling that also picks up noise, hence shares above 100%). The product builds Q only (`roadwatch/triage.py`; the sort of the fused list). The S models were fitted on CC BY-NC data and are not in this repository. **Nothing of this is confirmed on 2026 data**: see "2026: not confirmed" below.
+
+#### TEST, 1 November-31 December 2024, logged collisions, decision at log + 10 minutes: share of all future delay held by the top of each ranking, and the list length for 50% and 80% of it
+
+Source: `research/impact-triage/results.md`, section "4. TEST, 1 Nov-31 Dec 2024, logged collisions, decision at log + 10 minutes", first line, and section "4.1 Share of all future delay held by the top of each ranking".
+
+13,297 incidents with sensors on 61 days (218 a day); future net delay 9960 (7532 to 12556) vehicle-hours a day; major (frozen cut): 4.5% (9.8 a day).
+
+| ranking | top 1% | top 5% | top 10% | incidents a day for 50% of delay | for 80% |
+|---|---|---|---|---|---|
+| L, log only | 5.2 (3.5 to 6.9) | 16.8 (13.5 to 20.5) | 29.1 (25.5 to 32.5) | 46.1 (39.0 to 53.3) | 105.3 (94.1 to 116.7) |
+| P, log + place and clock | 5.2 (4.0 to 7.0) | 21.8 (18.9 to 25.9) | 32.4 (29.1 to 37.5) | 38.4 (31.6 to 45.2) | 88.3 (75.9 to 100.4) |
+| Q, delay already measured | 12.7 (10.3 to 16.3) | 37.0 (31.9 to 43.7) | 55.0 (48.7 to 63.1) | 18.2 (13.3 to 23.8) | 45.8 (33.3 to 58.9) |
+| S, P + loops up to t0 | 14.0 (11.7 to 17.1) | 42.1 (35.7 to 50.6) | 63.2 (56.1 to 75.2) | 14.0 (10.3 to 18.1) | 32.7 (23.3 to 43.3) |
+| hindsight (ceiling) | 26.8 (22.7 to 32.8) | 76.8 (66.8 to 92.3) | 108.5 (95.5 to 128.3) | 5.4 (3.9 to 7.0) | 11.7 (8.2 to 15.7) |
+
+| paired difference (points of all future delay) | top 1% | top 5% | top 10% |
+|---|---|---|---|
+| S - L | 8.8 (6.3 to 12.1) | 25.2 (20.2 to 32.7) | 34.2 (28.1 to 46.2) |
+| S - P | 8.8 (6.5 to 11.5) | 20.3 (14.8 to 27.0) | 30.8 (24.4 to 40.5) |
+| S - Q | 1.3 (-0.3 to 2.5) | 5.1 (2.4 to 8.4) | 8.3 (5.3 to 14.3) |
+
+#### Who has the sensors for this
+
+Source: `research/impact-triage/results.md`, "Summary", point 7.
+
+**7. Coverage.** Of 117,786 logged freeway collisions (after grouping, 22 Mar-31 Dec 2024) 61,906 (53%) have the
+sensors at t0; 58% inside the eight districts with 2024 sensor data. District 12: 82%, 10: 75%, 4: 72%, 5: 68%, 6: 63%,
+3: 61%, 8: 58%, **7: 37%**. All numbers above are about these; for the other half nothing can be said.
+
+#### What is persistence and what is new
+
+Source: `research/impact-triage/results.md`, "Summary", point 5.
+
+**5. What is persistence and what is new.** On TEST a queue was already visible at t0 (a slow station at the scene) for
+24% of collisions; they hold 77% (72 to 87) of the future delay and 62% of the major ones. Of the major collisions
+with a visible queue, S's top 5% holds 56% (51 to 61), Q's 50% (45 to 55), P's 23%. Of the major collisions **without**
+a visible queue (38% of the major ones) S's top 5% holds **7% (4 to 10)**, Q's 6%, P's 18%, L's 17%. So nearly all of
+what the loops add is reading a queue that is already there; the collisions that become major from free flow are not
+found by anything tried here. At placebo moments (same place and clock, two weeks earlier, nothing logged) 3.5% score
+above Q's top-5% cut and 2.1% above S's, where 5% of true collisions do: the rankings read the state of the road more
+than they read the collision. Shuffling inputs on CHOOSE: the gross delay already measured carries 22 of S's 42
+points, the scene zone 5.5, the log line 3.3, demand upstream 3.1, flow past the scene and capacity 1.6.
+
+#### Limits: what could not be measured
+
+Source: `research/impact-triage/results.md`, section "8. What could not be measured".
+
+- **Cause.** The outcome is excess delay at a place after a log entry, not delay caused by the collision. Placebo
+  moments reach the "major" cut 1.7% of the time against 4.5% for collisions. A collision logged inside a queue that
+  something else made is credited that queue; the split between overlapping incidents is an equal split, not a cause.
+- **The other half.** 47% of logged freeway collisions have no measuring sensors at t0 (63% in district 7). Their delay
+  is unknown, and so is whether they are the same kind of incident.
+- **Delay off the stretch**: beyond 5 miles upstream (N = 10 gives totals within 2% of N = 5, with more noise), after
+  three hours (7% of first-hour queues are not back to usual by then), on ramps, connectors, surface streets and
+  diversion routes, and in the opposite direction.
+- **The type text at the log minute, 2024.** The 2024 file holds one type per incident, perhaps its last. In the
+  product's 2026 log (type at first sight; collision entries with a route and a direction) 22% say "No Inj" and 53%
+  "Unkn Inj"; in the 2024 file 31% and 37%. If types were revised after the log minute, L and P are flattered here,
+  which makes S's gain over them look smaller, not larger.
+- **What the dispatcher's free text would add** (lanes blocked, overturned vehicle, big rig, fire). Neither the 2024
+  file nor the product keeps it. This is the most likely source of information about the collisions that turn major
+  from free flow, and it was not testable.
+- **The measuring flag of 2024** is a classifier (96% of what it calls measured is measured; 80% in district 8), not the
+  true % observed. Estimated values let through look like usual traffic and hide delay.
+- **The 5-minute lag.** Step i is taken as known 5 minutes after it ends (measured on one day of product files: 0.5 to
+  4.5 minutes, one file 58 minutes late). Days when the feed is late or a district is dark were not simulated.
+- **January-21 March 2024** (no usual profile), **district 11 in 2024** (no data), districts 1, 2, 9 (no sensors).
+- **2026**: 29 hours around New Year's Eve, no district 4, three major incidents. Nothing about 2026 is measured beyond
+  "the code runs on the product's own arrays and gives no contradiction".
+- **Use.** Nothing here shows that an operator with the list does anything different, or that it helps.
+
+#### 2026: not confirmed
+
+Source: `research/impact-triage/results.md`, "Summary", point 9.
+
+**9. 2026.** The product's stored log (first seen 29 Dec 18:08 to 31 Dec 16:21) does not overlap the prepared 2026
+arrays (they end 28 Dec). It overlaps the product's own sensor state of 30 and 31 Dec: 29 hours with data. 267 logged
+collisions have the sensors there (none in district 4: the live feed reports 0% observed for every district-4 station
+from 30 Dec about 10:30 on). Three are major by the frozen cut. Their total net delay is below zero (New Year's week
+against the four weeks before), so shares of the total have no meaning. Mean future delay of each ranking's top 5% (13
+incidents): S 99 vehicle-hours (-18 to 246), P 72, Q 66, L 59, hindsight 352; no ranking is told apart from another.
+**The 2026 check neither confirms nor contradicts 2024.**
+
+What the product does differently from the study's Q, all of it untested: it ranks every log entry on its own (the study merged entries of one collision within 2 miles and 30 minutes), it works out the position along the road from the entry's coordinates (the 2024 log gave a postmile), its usual speed is the median of three earlier same weekdays, and it reads the true % observed of the live feed where the 2024 arrays carry a classifier's flag. Since this study the product stores what a 2026 test needs: one row per logged collision at log + 10 minutes (`data/triage.jsonl`), 60 days of day arrays, and the dispatcher's lines as codes without their text (`data/incident_details.jsonl`; the study could not test them); see `docs/PRODUCT.md`.

@@ -43,7 +43,9 @@ def main():
     ap.add_argument("--edges", action="store_true", help="also download the neighbouring archive days (see profile.py)")
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--no-collect", action="store_true", help="do not fetch anything; work on the files on disk")
-    ap.add_argument("--keep-days", type=int, default=14)
+    ap.add_argument("--keep-days", type=int,
+                    help="days of sensor files and scores kept (default: config.json \"retention\", 14; the arrays "
+                         "and profiles the delay after a collision is computed from are kept 60 days)")
     ap.add_argument("--test-alert", action="store_true")
     ap.add_argument("--model", metavar="NAME",
                     help="use model/manifest_NAME.json instead of model/manifest.json (see the README)")
@@ -104,6 +106,7 @@ def main():
             fused = fuse.update(det, recent_incidents.get(), recent_alarms.get(), cams, tiers)
             if fused:
                 status["fused"] = fused["summary"]["by_severity"]
+                status["triage_rows"] = fused["stored"]
             status["alerts"] = alerts.cycle()
             now = now_pacific()
             if now.hour >= 20:                        # tomorrow's profile, before midnight needs it

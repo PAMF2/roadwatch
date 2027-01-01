@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var REFRESH_MS = 60000, MINUTES = 60;
+  var FUSED_MINUTES = 180;         // a logged collision keeps its rank for 3 hours: the list asks for all of them
   var COLORS = { confirmed: "#b42318", month: "#d96b0b", week: "#c9a008", day: "#7c8aa0" };
   var RADIUS = { confirmed: 10, month: 8, week: 7, day: 5 };
   var NAMES = { confirmed: "Confirmed", month: "Monthly level", week: "Weekly level", day: "Daily level" };
@@ -141,7 +142,7 @@
     var m = /fused:(\w+)/.exec(what), worst = m ? order.indexOf(m[1]) : -1;
     if (worst >= 0) fused.forEach(function (e) {
       var r = order.indexOf(e.severity);
-      if (r < 0 || r > worst) return;
+      if (r < 0 || r > worst || minutesBetween(e.time, state.data.events.now) > MINUTES) return;   // as before: the last hour
       ids["f" + e.id] = true;
       if (state.known && !state.known["f" + e.id]) fresh.push("Logged collision, " + SEV[e.severity][1].toLowerCase() +
         ": Route " + e.route + " " + (e.measured_direction || e.direction || "") + ", " + (e.place || "") +
@@ -165,9 +166,25 @@
       fresh.slice(0, 3).forEach(function (text) { new Notification(NOTICE, { body: text }); });
     }
   }
+  function sevNow(e) { return e.severity_now || e.severity; }     // the class now; e.severity is the worst since the log
+  function delayHtml(e) {
+    if (e.delay_now_vh === undefined) return "";                   // a list built before the delay was measured
+    if (e.delay_now_vh == null) return '<span class="delay none">no delay number: ' + esc(e.delay_status || "no working sensor") + "</span>";
+    var perHour = 12 * e.delay_now_vh;
+    return '<span class="delay" title="Vehicle-hours lost per hour against the usual speed, on ' + esc(e.stations_used) +
+      " measuring stations from half a mile past the collision to 5 miles before it" +
+      (e.sharing > 1 ? "; " + (e.sharing - 1) + " other logged collision" + (e.sharing > 2 ? "s lie" : " lies") + " on this stretch and carr" +
+        (e.sharing > 2 ? "y" : "ies") + " the same delay (an equal share would be " + num(12 * e.delay_now_split_vh, 1) + " per hour)" : "") +
+      (e.direction_inferred ? "; the log names no direction, the slower side is measured" : "") + '"><b>' +
+      num(perHour, perHour > 0 && perHour < 10 ? 1 : 0) + "</b> vehicle-hours lost per hour</span>";
+  }
   function impactText(e) {
     if (e.severity === "waiting for data") return "The sensor data for this time is not published yet (about 10 minutes behind).";
     if (e.severity === "no working sensor") return "No station within 3 km is measuring: impact unknown.";
+    if (e.severity_now && e.severity_now !== e.severity) return impactNumbers(e) + " · worst since the log: " + esc(SEV[e.severity][1].toLowerCase());
+    return impactNumbers(e);
+  }
+  function impactNumbers(e) {
     var t = "<b>" + num(e.speed_mph) + " mph</b> now" + (e.usual_speed_mph == null ? "" : ", usual " + num(e.usual_speed_mph)) +
       " · lowest since the log " + num(e.lowest_speed_mph) + " mph";
     if (e.severity === "no measurable effect") return t + " · no station slow (" + e.stations_measuring + " measuring)";
@@ -188,37 +205,47 @@
     });
     $("n-fused").textContent = all.length;
     $("fused-panel").classList.toggle("hidden", !act.fused);
+    // the number shown: the place in this list, 1, 2, 3 ... (e.rank counts over the whole state; with a district
+    // chosen the list holds a part of it)
+    var place = {}, ranked = 0;
+    all.forEach(function (e) { if (e.rank) place[e.id] = ++ranked; });
     var shownIds = {};
     if (!act.fused) return shownIds;
     all.slice().reverse().forEach(function (e) {                 // worst last, so that it is drawn on top
       shownIds[e.id] = true;
-      var s = SEV[e.severity] || SEV["no working sensor"];
+      var s = SEV[sevNow(e)] || SEV["no working sensor"];
       var icon = L.divIcon({ className: "", html: '<div class="mk-fused ' + s[0] + '"></div>', iconSize: [14, 14] });
       var m = L.marker([e.lat, e.lon], { icon: icon, keyboard: false, zIndexOffset: 1000 - 100 * e.severity_rank });
       m.bindPopup('<b class="t">Logged collision: ' + esc(s[1]) + "</b>" + esc(e.type) + ", logged " + hm(e.time) + "<br>" +
-        esc(e.place || "") + '<br><span class="speed">' + impactText(e) + "</span><br>" + modelText(e) + cameraHtml(e),
+        esc(e.place || "") + "<br>" + (place[e.id] ? "Number " + place[e.id] + " by delay now" +
+          (state.district ? " in this district: " : ": ") : "") + delayHtml(e) +
+        '<br><span class="speed">' + impactText(e) + "</span><br>" + modelText(e) + cameraHtml(e),
         { minWidth: 240, maxWidth: 300 });
       m.addTo(layerFused);
       state.markers["f" + e.id] = m;
     });
     var counts = {};
-    all.forEach(function (e) { var k = (SEV[e.severity] || [])[1] || e.severity; counts[k] = (counts[k] || 0) + 1; });
+    all.forEach(function (e) { var k = (SEV[sevNow(e)] || [])[1] || sevNow(e); counts[k] = (counts[k] || 0) + 1; });
     $("fused-count").textContent = ["Blocked", "Queue", "Slowing"].map(function (k) { return (counts[k] || 0) + " " + k.toLowerCase(); }).join(" · ") +
       " · " + all.length + " in all";
-    var key = JSON.stringify([all.map(function (e) { return [e.id, e.severity, e.speed_mph, e.queue_stations, e.slow_minutes, e.recovered,
-      e.alarm && e.alarm.strictest_level, (e.cameras || []).length]; }), Math.floor(Date.parse(now.replace(" ", "T")) / 120000)]);
+    var key = JSON.stringify([all.map(function (e) { return [e.id, e.severity, sevNow(e), place[e.id], e.delay_now_vh, e.speed_mph, e.queue_stations,
+      e.slow_minutes, e.recovered, e.alarm && e.alarm.strictest_level, (e.cameras || []).length]; }), Math.floor(Date.parse(now.replace(" ", "T")) / 120000)]);
+    $("fused-note").textContent = d.fused.ranking_note || "";
     if (key === state.fusedKey) return shownIds;
     state.fusedKey = key;
-    $("fused").innerHTML = all.length ? all.slice(0, 150).map(function (e) {
-      var s = SEV[e.severity] || SEV["no working sensor"];
-      var quiet = e.severity_rank >= 3;
-      return '<li class="' + s[0] + '" data-id="f' + esc(e.id) + '"><div class="l1"><time>' + hm(e.time) +
-        '</time><span class="road">Route ' + esc(e.route) + " " + esc(e.measured_direction || e.direction || "") +
+    // the server's order is kept: the ranked collisions by delay now, then the ones without a number, never mixed
+    $("fused").innerHTML = all.length ? all.slice(0, 150).map(function (e, i) {
+      var s = SEV[sevNow(e)] || SEV["no working sensor"];
+      var quiet = s[0] === "sev-none" || s[0] === "sev-unknown";
+      return (ranked && i === ranked ? '<li class="divider">Not ranked: no working sensor for a delay number, or the sensor data is not in yet</li>' : "") +
+        '<li class="' + s[0] + '" data-id="f' + esc(e.id) + '"><div class="l1">' + (place[e.id] ? '<span class="rank">' + place[e.id] + "</span>" : "") +
+        "<time>" + hm(e.time) + '</time><span class="road">Route ' + esc(e.route) + " " + esc(e.measured_direction || e.direction || "") +
         '</span><span class="lvl ' + s[0] + '">' + esc(s[1]) + "</span></div>" +
+        (delayHtml(e) ? '<div class="l2">' + delayHtml(e) + "</div>" : "") +
         '<div class="l2">' + esc(e.type) + (e.place ? " · " + esc(e.place) : "") + " · " + minutesBetween(e.time, now) + " min ago</div>" +
         '<div class="l2 speed">' + impactText(e) + "</div>" + (quiet ? "" : modelText(e) + cameraHtml(e)) + "</li>";
     }).join("") : '<li class="empty" style="border:0;cursor:default">No collision logged on a freeway stretch with sensors in the last ' +
-      MINUTES + " minutes.</li>";
+      FUSED_MINUTES / 60 + " hours.</li>";
     return shownIds;
   }
 
@@ -508,7 +535,7 @@
 
   function refresh() {
     return Promise.all([getJSON("api/status"), getJSON("api/events?minutes=" + MINUTES),
-      getJSON("api/incidents?minutes=" + MINUTES), getJSON("api/scoreboard"), getJSON("api/fused?minutes=" + MINUTES)]).then(function (r) {
+      getJSON("api/incidents?minutes=" + MINUTES), getJSON("api/scoreboard"), getJSON("api/fused?minutes=" + FUSED_MINUTES)]).then(function (r) {
       state.data = { status: r[0], events: r[1], incidents: r[2], scoreboard: r[3], fused: r[4] };
       drawStatus(r[0]); draw(); drawScoreboard(r[3]);
     }).catch(function (e) {

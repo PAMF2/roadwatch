@@ -172,6 +172,28 @@ class Alerts(unittest.TestCase):
             self.assertEqual(notify.Notifier().cycle()["sent"], 1)
             self.assertEqual(sink.got[-1]["event"]["id"], "G")
 
+    def test_rate_limit_takes_the_worst_class_first(self):
+        """The file is in the page's order (largest delay now first); the alerts keep theirs."""
+        from roadwatch import common, fuse, notify
+        with TempData() as tmp, Sink() as sink:
+            now = common.now_pacific()
+            t = lambda m: common.fmt(now - dt.timedelta(minutes=m))
+            base = {"tier": "fused", "type": "1183-Trfc Collision-Unkn Inj", "place": "I80 E / Somewhere", "route": 80,
+                    "direction": "E", "lat": 37.8, "lon": -122.3, "district": 4, "speed_mph": 12.0,
+                    "usual_speed_mph": 61.0, "lowest_speed_mph": 9.0, "queue_stations": 3, "queue_km": 2.4,
+                    "slow_minutes": 25, "recovered": False, "cameras": [], "alarm": None}
+            events = [{**base, "id": "Q-OLD", "time": t(50), "severity": "queue", "rank": 1, "delay_now_vh": 30.0},
+                      {**base, "id": "Q-NEW", "time": t(10), "severity": "queue", "rank": 2, "delay_now_vh": 20.0},
+                      {**base, "id": "B-OLD", "time": t(40), "severity": "blocked", "rank": 3, "delay_now_vh": 5.0},
+                      {**base, "id": "B-NEW", "time": t(15), "severity": "blocked", "rank": None, "delay_now_vh": None}]
+            for e in events:
+                e["severity_rank"] = fuse.RANK[e["severity"]]
+            common.write_json(fuse.fused_path(), {"events": events})
+            self.configure(tmp, enabled=True, url=sink.url, max_per_hour=3)
+            self.assertEqual(notify.Notifier().cycle(), {"sent": 3, "dropped": 1, "failed": 0})
+            self.assertEqual([b["event"]["id"] for b in sink.got], ["B-NEW", "B-OLD", "Q-NEW"],
+                             "blocked before queue, the newest first; the one left out is the oldest queue")
+
     def test_explained_events(self):
         """Sensor alerts read the explained events: road works and recurring congestion are never sent, and the
         tier "unexplained" sends the strong events that nothing explained."""

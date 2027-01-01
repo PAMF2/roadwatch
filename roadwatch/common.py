@@ -44,6 +44,21 @@ QUIET = 6                                   # research: an alarm run ends after 
 HIST = 44                                   # research: steps of history loaded before the first scored step
 
 
+RETENTION = {"raw_days": 14, "outcome_days": 60}
+
+
+def config_path():
+    return os.environ.get("ROADWATCH_CONFIG") or os.path.join(ROOT, "config.json")
+
+
+def retention():
+    """Days kept, from "retention" in config.json: `raw_days` for the collected sensor files, the scores and the
+    recurrence tables; `outcome_days` for the day arrays (speed, flow, occupancy, % observed) and the usual
+    profiles, which are what the delay after a logged collision is computed from."""
+    own = (read_json(config_path(), {}) or {}).get("retention", {})
+    return {k: int(own.get(k, v)) for k, v in RETENTION.items()}
+
+
 def live_dir():
     return os.path.join(DATA, "live")
 

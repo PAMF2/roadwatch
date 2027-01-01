@@ -23,14 +23,23 @@ frozen settings and the scripts. Read the results file of a study before its cod
   logs, and `ar_runner_b3.py` (byte for byte `ar_runner.py`); `model-integration`: the refitted model files that
   were not chosen, the saved scores, and the local copy of `xgboost`; `2024-dispatch-log/gpu-round`: the output of
   `xt_gpu2.py` (no report was written for it) and the event lists of both rounds.
+- Left out of `impact-triage` (added on 2026-12-31, after the folders above): `models/` (36 boosters fitted on
+  XTraffic), `work/` (the incident tables, which hold rows of the dispatch log; the delay arrays; the frozen
+  settings `frozen.json` and the test numbers `test.json`, from which `results.md` is written; the copy of the
+  plan as first written) and the run logs. `results.md`, `STATE.md` and `handover.md` name files of those two
+  folders: they are not here. The freeze and opening times are in `results.md`.
 - **Derived numbers of the 2024 dataset are here, and they carry its licence.** XTraffic is CC BY-NC 4.0 (credit,
   non-commercial use only). No file of it is here, but every table of the 2024 studies is computed from it, and
   some files hold counts per sensor: in `where-it-works`, the `B_` entries of `frozen_disc.json` (false-alarm
   counts and ranks of single sensors, under the numbers the study's scripts give them), `domain_B.json`,
   `domain_B_disc.json`, `domain_B_conf.json`, `domain_B_conf_read.json` and the base-2024 parts of
   `tables_disc.json`, `tables_conf.json` and `verdicts.json`. Treat these files, and the result files of
-  `2024-dispatch-log`, `autoresearch-loop` and `precision-verifier`, as derived statistics of a CC BY-NC dataset:
+  `2024-dispatch-log`, `autoresearch-loop`, `precision-verifier` and `impact-triage` (`results.md`, `handover.md`,
+  `figure.png`), as derived statistics of a CC BY-NC dataset:
   the Apache licence of this repository covers the code and the text, not a commercial use of those numbers.
+  The same holds for the numbers of `impact-triage` that the product quotes under its list of logged collisions
+  (`roadwatch/fuse.py`, `RANKING_NOTE`) and in `docs/PRODUCT.md`: the product's delay measurement is code under
+  the Apache licence and holds no XTraffic value, the quoted percentages are statistics of the 2024 dataset.
 - **Links that leave the repository.** `autoresearch-loop/colab_cell_batch3.txt`, `colab_cell_batch4.txt` and
   `colab_cell_final.txt` are the cells that were run on the GPU session. Each downloads a runner file from a
   public gist of the repository owner. The gists were made from the runner files of this folder and hold the same
@@ -54,6 +63,13 @@ So no result can be repeated from this repository alone: download the data first
   stored JSON of the run: the run left no report and no log.
 - Two folder notes are written for the product's maintainer, not for a reader of this repository:
   `model-integration/handover.md` and `camera-model/STATE.md` describe steps on the machine the work ran on.
+- `impact-triage` got the same path replacement (its 2024 and 2026 arrays are expected under `local/pooled/`,
+  the 2024 log in `../2024-dispatch-log/data/`, the product at `../..`; a sibling study it names, on secondary
+  collisions, is not published and is now named in words). Nothing else was edited. Its `handover.md` and
+  `STATE.md` are as written for the product's maintainer before the product was changed: `handover.md` says
+  "nothing was changed" and proposes what `roadwatch/triage.py` and `roadwatch/fuse.py` now do in part (its
+  section 3 A and E; not B, the queue reach, and not C, the model). The product differs from the design in
+  points that `docs/PRODUCT.md` and `RESULTS.md`, section 17, list.
 
 ## Inputs under `local/`
 
@@ -63,6 +79,7 @@ So no result can be repeated from this repository alone: download the data first
 | `local/pems_arch/crashes_2026.csv` | crash reports 2026 (CCRS) | dataset `ccrs` on `https://data.ca.gov` |
 | `local/pems_live/` | live 5-minute files in `data/`, and `vds_config.xml.gz` | `https://pems.dot.ca.gov/feeds/` (or `python -m roadwatch.collect`, which writes the same files to `data/live/`) |
 | `local/cams/` | highway patrol incident feed and camera lists, collected live | QuickMap and CWWP2 (see root `README.md`) |
+| `local/pooled/work24/`, `local/pooled/work26/` | arrays [5-minute steps, sensors] as raw 16-bit floats: `speed.dat`, `flow.dat`, `occ.dat`, the usual values `u_speed.dat`, `u_flow.dat`, `u_occ.dat`, the measuring flag `obs.dat` (8-bit), and `stations.csv`; 2024: XTraffic, 8,601 sensors, from 31 Dec 2023; 2026: PeMS archive, 10,081 sensors, 1 Nov-28 Dec (used by `impact-triage`) | built by a study that is not published here, from XTraffic 2024 (`2024-dispatch-log/sources.md`) and the PeMS archive; the layout is read by `impact-triage/tr.py` (`rd`, `T0`, `NST`) |
 
 The 2017 and 2024 studies download their own data into `data/` inside their folder.
 
@@ -84,6 +101,7 @@ that file and the frozen files first; a repeat is then a new run, not the sealed
 | `autoresearch-loop` | Feb 2024 | on a GPU session, the runner files with the environment variable `AR_BATCH`: `ar_runner.py` (batches 1 to 3, as `results.md` says; `ar_runner_b2.py` is kept as found), `ar_runner_b4.py` (batch 4), `ar_runner_b5.py` with `AR_BATCH=99` and `AR_WINNER` for the sealed month (the cells used are in `colab_cell_*.txt`); put each printed output into `inbox/`, then `python make_results.py`. The 30-second check: `ls30_fetch.py`, then `ls30_ceiling.py` | XTraffic (the runner downloads it); raw 30-second files listed in `raw_sources.txt`, about 1 GB |
 | `precision-verifier` | Aug 2024 | "Order of a rerun" at the end of `results.md` | three more months of XTraffic (`sources.md`), and the arrays built by `2024-dispatch-log` |
 | `where-it-works` | none (confirmation on 1-14 Dec 2026 and Dec 2024, both opened before) | "Commands" at the end of `results.md` | arrays built by `2026-crash-reports` and `2024-dispatch-log`; rain from Open-Meteo (`sources.md`) |
+| `impact-triage` | Nov-Dec 2024 | the table of steps in `STATE.md`, in its order (`01_events.py` to `11_describe.py`; `06_fit.py` and `07_test.py` refuse to run twice); it cannot be repeated from here as it stands: the arrays it reads are not built by a published script | `local/pooled/` above; the 2024 log downloaded by `2024-dispatch-log` |
 | `camera-model` | none (later hours of 30 Dec 2026) | cannot be repeated: the stills are private and not kept here. `plan.md`, `results.md` and the scripts describe what was done; `handover.md`, "Retraining", gives the order |  |
 | `model-integration` | none (hold-out 1-14 Dec 2026, opened before) | `python refit.py cache && python refit.py fit REFIT REFIT_DAYS BIG21 && python refit.py score && python score_xt.py && python measure.py && python newdefault.py measure` | arrays built by `2026-crash-reports`; the two booster files of `autoresearch-loop` for the `XT` rows |
 | `program-search` | 1-14 Dec 2026, district 4 | "8. Commands" in `results.md` | arrays built by `2026-crash-reports` |

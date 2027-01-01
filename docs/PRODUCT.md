@@ -6,7 +6,9 @@ This is the product's own description. The summary of all studies is in [`../REA
 
 The picture was taken on 30 December 2026, before the default model changed: its numbers (33.6 / 26.3 / 17.5%)
 are those of the previous default (`--model r2`), and its side text still says "unseen test", a word the page no
-longer uses (it now says "hold-out test"; why: `../research/2026-crash-reports/audit/audit.md`).
+longer uses (it now says "hold-out test"; why: `../research/2026-crash-reports/audit/audit.md`). It also predates
+the sorting of the logged collisions by the delay measured now: its list is in the earlier order (by class,
+newest first) and shows no rank and no delay.
 
 Roadwatch reads the open 5-minute loop-sensor feed of Caltrans for nine districts (about 10,000 mainline stations),
 compares every station with its usual traffic, and shows on a live map:
@@ -14,6 +16,7 @@ compares every station with its usual traffic, and shows on a live map:
 1. **Logged collisions with measured impact** (the "fused" tier): every collision in the California Highway
    Patrol's public incident log that lies on a freeway stretch with sensors, with what the sensors measure there
    (speed now against usual, queue length, minutes of slow traffic) and the nearest roadside camera.
+   The list is sorted by the delay the sensors measure now, largest first.
    The police log is the source of truth here, so this is not a detection by roadwatch.
 2. **Sensor alarms** (four tiers, strictest first: confirmed, monthly, weekly, daily): places where a model sees
    traffic change in a way that often follows a collision, before or without any log entry.
@@ -36,7 +39,10 @@ python run.py
 ```
 
 Then open <http://localhost:8787>. Python 3.11; written to run on Windows, Linux and macOS (run so far on
-Windows only); at most 2 CPU threads; about 150 MB of disk per day kept (14 days by default, `--keep-days`).
+Windows only); at most 2 CPU threads; about 6.6 GB of disk once it has run for 60 days: 112 MB a day for the
+collected files, scores and recurrence tables, kept 14 days (`--keep-days`, or `raw_days` under "retention" in
+`config.json`), and 84 MB a day for the day arrays and usual profiles that the delay after a logged collision is
+computed from, kept 60 days (`outcome_days`). The parsed archive days in `data/archive/` are not deleted.
 
 What the first start does, in order:
 
@@ -216,8 +222,55 @@ An alarm is the first 5-minute step of a run over the threshold; a run ends afte
 neighbouring stations (same route and direction, within 2 miles, at most 15 minutes apart) are merged into one
 event. The page shows logged collisions and confirmed events by default; the other levels are behind a toggle.
 
+**The order of the logged collisions: delay now.** `roadwatch/triage.py` measures, for every logged collision
+with a route and a direction, the vehicle-hours traffic is losing in the newest 5-minute step on its side of the
+road, from 0.5 mile downstream of the collision to 5 miles upstream: at every measuring station (% observed at
+least 50), flow x (1 / speed - 1 / usual speed) x the miles the station covers (half-way to its measuring
+neighbours, at most 1 mile to each side), where traffic is slower than usual. The page shows it as
+vehicle-hours lost per hour and sorts by it, largest first, with a rank. It is the delay of the whole stretch:
+two collisions in one queue both carry it. Beside it, not ranked by, `delay_now_split_vh` gives the equal
+share: a station-step on the stretch of several collisions logged in the last 3 hours is split equally between
+them, and log entries of one collision (same road, within 2 miles and 30 minutes) count once. A collision is ranked for 3 hours after its
+log and only when the measuring stations cover at least half of the 5.5 miles with one of them near the scene;
+the others come after the ranked ones, never mixed in, with the reason ("no working sensor", "waiting for
+data"). When the road text names no direction, the slower side is measured and the entry says so. The page asks
+for the logged collisions of the last 3 hours, so it holds every ranked one and numbers them 1, 2, 3 ...; with a
+district chosen the numbers are the places inside that district (`rank` in `/api/fused` counts over the state).
+It has no fitted weight: it is a measurement against the usual profile, so recurring congestion is taken out
+once, through the usual speed, and whatever else slows that stretch is counted as if it were the collision's.
+What it takes from the study below: the distances and the 3 hours are design constants of that study's plan, and
+one choice of method (the newest single step, not a sum of the last few) was picked on its September-October
+2024 span, before its test.
+
+What is known about this order was measured once, on another year, in a study of its own
+([`../research/impact-triage`](../research/impact-triage/results.md): plan, results, scripts; table in
+[`../RESULTS.md`](../RESULTS.md), section 17). Its data: the highway
+patrol dispatch log of 2024 and the sensor arrays of XTraffic 2024 (Gou et al., TraffiDent / XTraffic,
+[Kaggle `gpxlcj/xtraffic`](https://www.kaggle.com/datasets/gpxlcj/xtraffic),
+[GitHub](https://github.com/XAITraffic/XTraffic); **CC BY-NC 4.0**: credit required, non-commercial use only).
+The numbers quoted here and under the list are derived statistics of that dataset and carry its licence; that
+licence is also why only the measurement is in the product and not the model the study fitted. The result:
+on November and December 2024, 13,297 logged collisions with sensors, looked at 10 minutes after the log, the
+first 5% of the order held 37% (32 to 44) of the delay of the following three hours, against 17% (14 to 21) when
+sorting by the log alone, and half of that delay was in the first 18 collisions a day (13 to 24) instead of 46.
+Limits: only 53% of logged collisions had the sensors; the order reads the state of the road more than the
+collision (about a third of the heaviest cases were congestion that was there anyway, and the collisions that
+turn heavy from free flow are not found by it); the study had a postmile for every entry and merged the log
+entries of one collision, where this list interpolates the postmile and shows every entry; and nothing of it
+has been confirmed on 2026 data. For that test the product now
+stores, per fused collision, one row in `data/triage.jsonl` at the first cycle at or after log + 10 minutes
+(the delay, its equal share, stations used and class as they stood at the step of the logged minute, and the log fields), the
+coded lines of the dispatcher's log in `data/incident_details.jsonl` (time, line number and codes such as
+"blocking", lanes, "ambulance", a change of type; never the text), and keeps the arrays the three-hour outcome
+is computed from for 60 days.
+
+The class shown on the page is the class **now** (the rule below on the last two measured steps), so it goes
+down again when the queue clears; the worst class since the log is named beside it and is the one alerts and the
+scoreboard use.
+
 Fused impact, measured at the measuring stations of the same route and direction within 3 km, from the step
-before the logged time to now (at most 2 hours after the log): a station is *slow* at 80% of its usual speed or less. **Slowing** = some station slow.
+before the logged time to now (at most 3 hours after the log, as long as a collision keeps its rank; the page
+lists the logged collisions of the last 3 hours): a station is *slow* at 80% of its usual speed or less. **Slowing** = some station slow.
 **Queue** = two or more neighbouring stations slow at once, or one station at 50% of usual or less for 10
 minutes. **Blocked** = a station at 15 mph or less and at most 50% of usual for 10 minutes. Also shown: speed
 now against usual, the lowest speed since the log, the queue in stations and km, minutes of slow traffic,
@@ -351,14 +404,21 @@ success. The sealed-test script also scores the 2017 models and is not included 
 python -m unittest discover -s tests
 ```
 
-40 tests, run on 2026-12-31 (Windows, Python 3.11): 36 pass and 4 are skipped on a plain checkout (2 need the
-research booster, its two score files and `xgboost`, 2 need a research folder); with those installed 38 pass.
+55 tests, run on 2026-12-31 (Windows, Python 3.11, without `xgboost`): 51 pass and 4 are skipped (2 need the
+research booster, its two score files and `xgboost`, 2 need a research folder; the count with those installed
+was not taken again).
 They cover the parsers on saved samples of the real feeds (sensors, incidents, archive, cameras, lane closures,
 message signs), the detector writing every alarm once (also after a restart and after a crash), the tier rules,
 the merging into events, the scoreboard ("not known yet", no number without a count), the fused impact
-classes, the explanation of events (head and tail, each class, what was known at the alarm, the follow-up),
-the budget tracker, the cameras, the alerts (once per event, rate limit, formats, classes that are never sent)
-and every JSON endpoint of the server.
+classes (the worst since the log, and the class now going down again), the explanation of events (head and
+tail, each class, what was known at the alarm, the follow-up), the budget tracker, the cameras, the alerts
+(once per event, rate limit with the worst class first, formats, classes that are never sent) and every JSON
+endpoint of the server. `tests/test_triage.py` covers the delay now on a small made-up road (the side of the
+road for N, S, E and W, upstream and downstream, stations that do not measure or have no usual speed, the
+equal share and the entries of one collision, when there is no number), the order of the fused list with the
+unranked last, the page's 3-hour request holding every rank without a gap, the direction inferred when the log
+names none, the row stored once 10 minutes after the log and the reason it gives, the two retentions, and the
+log lines kept as codes without their text.
 
 **Equality with the research scorer.** `tests/research_equality.py` ran the research scorer and roadwatch on the
 same 446 live files of 2026-12-30: 166,326 scores, largest difference 0.0; the usual profiles built from the raw
@@ -377,11 +437,11 @@ saved live files score like the research code path (5,564 scores, to 1e-5).
 | what | where | terms as read on 2026-12-30 |
 |---|---|---|
 | 5-minute station data, live and archive; station table | [Caltrans PeMS feeds](https://pems.dot.ca.gov/) (`/feeds/D<n>/Data/5min/`, `/feeds/clhouse/`, `/feeds/vds_config.xml`) | open without login; Caltrans [conditions of use](https://dot.ca.gov/conditions-of-use): information on its sites is "considered in the public domain" unless marked otherwise |
-| incident log | California Highway Patrol via [Caltrans QuickMap](https://quickmap.dot.ca.gov/) (`/data/chp-only.kml`) | same conditions; only number, type, logged time, road text and coordinates are kept, never the dispatcher's free text |
+| incident log | California Highway Patrol via [Caltrans QuickMap](https://quickmap.dot.ca.gov/) (`/data/chp-only.kml`) | same conditions; only number, type, logged time, road text and coordinates are kept, and codes read from the dispatcher's lines (time, "blocking", lanes, "ambulance" ...); never the dispatcher's free text |
 | camera lists and stills | [Caltrans CWWP2](https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm) | "available for integration into your application", no charge; stills are loaded by the browser, not stored |
 | lane closures; message signs | Caltrans CWWP2 [lane closure system](https://cwwp2.dot.ca.gov/documentation/lcs/lcs.htm) and [message signs](https://cwwp2.dot.ca.gov/documentation/cms/cms.htm) | the same sentences as for the cameras ("available for integration into your application", no charge, conditions of use) |
 | collision reports used to fit and test the model | California Crash Reporting System (CCRS), 2026 file | not redistributed here; only counts appear |
-| training data of the opt-in research model (`--model xt203`) | XTraffic 2024 (Kaggle `gpxlcj/xtraffic`) | CC BY-NC 4.0: credit required, **non-commercial use only**. No XTraffic data is in this folder. The model fitted on it is treated here as non-commercial too: it is never the default, its manifest says so, and its file is not published with this repository |
+| training data of the opt-in research model (`--model xt203`); the 2024 measurement quoted for the order of the logged collisions (the note under the list, `fuse.RANKING_NOTE`) | XTraffic 2024 (Gou et al., TraffiDent / XTraffic; [Kaggle `gpxlcj/xtraffic`](https://www.kaggle.com/datasets/gpxlcj/xtraffic), [GitHub](https://github.com/XAITraffic/XTraffic)) | CC BY-NC 4.0: credit required, **non-commercial use only**. No XTraffic data is in this folder. The model fitted on it is treated here as non-commercial too: it is never the default, its manifest says so, and its file is not published with this repository. The quoted percentages are derived statistics of that dataset; the delay measurement itself holds no XTraffic data and no fitted weight |
 | map tiles | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL; tiles from `tile.openstreetmap.org` under its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) | attribution on the map; fine for light use, use your own tile source for heavy use |
 | map library | [Leaflet](https://leafletjs.com/) 1.9.4, copy in `web/vendor/leaflet/` | BSD 2-Clause |
 | this code | | Apache License 2.0 (`LICENSE`) |

@@ -34,6 +34,9 @@ class Impact(unittest.TestCase):
         self.assertEqual(m["severity"], "queue", "one station under half of usual for two steps")
         m = self.measure([[62, 61, 60], [62, 12, 60], [62, 14, 60], [62, 30, 60], [62, 61, 60], [62, 61, 60]])
         self.assertEqual((m["severity"], m["recovered"], m["lowest_speed_mph"]), ("blocked", True, 12.0))
+        self.assertEqual(m["severity_now"], "no measurable effect", "the class now goes down when the queue clears")
+        m = self.measure([[62, 61, 60], [62, 12, 60], [62, 14, 60], [62, 30, 60], [62, 45, 44], [62, 46, 45]])
+        self.assertEqual((m["severity"], m["severity_now"]), ("blocked", "queue"), "worst since the log, and now")
         m = self.measure([[62, 61, 60], [62, 12, 60], [62, 61, 60], [62, 14, 60], [62, 61, 60], [62, 61, 60]])
         self.assertEqual(m["severity"], "slowing", "15 mph or less, but never on two steps in a row")
 

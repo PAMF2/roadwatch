@@ -4,14 +4,15 @@
 
 *The picture predates the present default model. It was taken on 30 December 2026: its numbers (33.6 / 26.3 /
 17.5%) belong to the model that shipped until 31 December (`--model r2`), and its side text says "unseen test",
-a word the page no longer uses (see "Corrections").*
+a word the page no longer uses (see "Corrections"). It also predates the sorting of the logged collisions by the
+delay measured now: the list in the picture is in the earlier order and shows no rank and no delay.*
 
 Roadwatch reads the open 5-minute loop-sensor feed of Caltrans (nine districts, about 10,000 mainline stations) and
 the public incident log of the California Highway Patrol. On a live map it shows:
 
 1. **Logged collisions with measured impact**: each collision in the police log on a stretch with sensors, with what
-   the sensors measure there (speed against usual, queue, minutes of slow traffic). The police log says "collision";
-   roadwatch only measures.
+   the sensors measure there (speed against usual, queue, minutes of slow traffic), sorted by the delay measured
+   now. The police log says "collision"; roadwatch only measures.
 2. **Sensor alarms**: places where a model sees traffic change in a way that often follows a collision.
 3. **An explanation for every sensor alarm**, from open sources: a logged incident nearby or downstream, road
    works, recurring congestion, a message sign, or "unexplained".
@@ -203,6 +204,36 @@ So: against the dispatch log a very strict tier measured between 82% and 90% in 
 3 to 8 events a day over eight districts and for about 1 to 2% of the collisions. Against crash reports no tier
 came close.
 
+## Which logged collisions hold the delay
+
+Asked: 10 minutes after a collision is logged, can the ones that will hold the delay of the next three hours be
+told apart? Measured on the 2024 dispatch log with the XTraffic sensor arrays (CC BY-NC 4.0), sealed November and
+December 2024, 13,297 logged collisions that have working sensors (`research/impact-triage`; tables in
+`RESULTS.md`, section 17). Share of all the delay of the following 170 minutes that the first 5% of each order
+holds, and how many collisions a day an operator must look at to cover half of it (218 a day in all):
+
+| order | first 5% holds | collisions a day for half of the delay |
+|---|---|---|
+| the log entry alone | 16.8% (13.5 to 20.5) | 46 (39 to 53) |
+| the log entry, the place and the clock | 21.8% (18.9 to 25.9) | 38 (32 to 45) |
+| **the delay the sensors measure now, no model** (what the page sorts by) | 37.0% (31.9 to 43.7) | 18 (13 to 24) |
+| a fitted model on top (not in the product: fitted on CC BY-NC data) | 42.1% (35.7 to 50.6) | 14 (10 to 18) |
+| hindsight, the ceiling | 76.8% (66.8 to 92.3) | 5.4 (3.9 to 7.0) |
+
+- The page sorts its logged collisions by that measured delay (`roadwatch/triage.py`). The model adds 5.1 points
+  (2.4 to 8.4) and is not shipped.
+- **Only half can be ranked**: 53% of the logged freeway collisions of 2024 had the sensors for it (district 7: 37%).
+- **The order reads the state of the road more than the collision.** Of the collisions that turned heavy, 38% had
+  no visible queue at 10 minutes, and no order found them (the first 5% of the model's order holds 7% of those).
+  About a third of the "heavy" class is congestion that was there whatever was logged.
+- No threshold says "this collision will be heavy" with 90% or 80% precision: the 80% threshold held 66% (52 to
+  79) on the test, for one collision every two days.
+- **Not confirmed on 2026.** The product's own log overlapped 29 hours of its sensor data (267 collisions, three
+  heavy ones): no order could be told apart from another. The product differs from the study in ways that are
+  untested: it ranks every log entry (the study merged the entries of one collision) and works out the position
+  from coordinates (the 2024 log gave a postmile). It now stores what a 2026 test needs.
+- Nothing shows that an operator with the sorted list does anything different.
+
 ## What helped
 
 - **More training days together with a larger model, twice, and by little.** In the 2024 study the booster on 203
@@ -314,6 +345,8 @@ blind test. Shares found are at the weekly level unless said.
 - Training the camera model end to end on a GPU, and on video: a notebook is written
   (`research/camera-model/colab/train.ipynb`) and has no result here. The stills it needs are private.
 - A re-test of the default model on days after 14 December 2026.
+- A 2026 test of the delay order of the logged collisions: the product stores the rows and arrays for it from the
+  day it is restarted with this version; nothing is measured yet.
 - The repaired `queue10` tier of the first GPU round (`xt_gpu2.py`) has no published result.
 
 ## What it is not
@@ -333,7 +366,7 @@ blind test. Shares found are at the weekly level unless said.
 | incident log (live) | California Highway Patrol via [Caltrans QuickMap](https://quickmap.dot.ca.gov/) | same conditions; not redistributed here |
 | crash reports 2017 and 2026 | California Crash Reporting System (CCRS), dataset `ccrs` on [data.ca.gov](https://data.ca.gov) | "Other (Public Domain)" as stated there; not redistributed here, only counts appear |
 | PEMS-BAY speeds (2017 study) | [Zenodo record 5146275](https://zenodo.org/records/5146275) | CC BY 4.0; not redistributed here |
-| XTraffic 2024: sensors and dispatch log (2024 studies, autoresearch loop, verifier, the opt-in research booster) | Gou et al., TraffiDent / XTraffic, [Kaggle `gpxlcj/xtraffic`](https://www.kaggle.com/datasets/gpxlcj/xtraffic), [GitHub](https://github.com/XAITraffic/XTraffic) | **CC BY-NC 4.0**: credit required, non-commercial use only. Cited and linked. Not here: any file of the dataset, any model fitted on it, any score such a model gave. Here, and under that licence: result numbers and tables of the 2024 studies, among them per-sensor counts in `research/where-it-works` (see `research/README.md`) |
+| XTraffic 2024: sensors and dispatch log (2024 studies, autoresearch loop, verifier, the opt-in research booster, and the delay-ranking study whose percentages the page quotes under its list of logged collisions) | Gou et al., TraffiDent / XTraffic, [Kaggle `gpxlcj/xtraffic`](https://www.kaggle.com/datasets/gpxlcj/xtraffic), [GitHub](https://github.com/XAITraffic/XTraffic) | **CC BY-NC 4.0**: credit required, non-commercial use only. Cited and linked. Not here: any file of the dataset, any model fitted on it, any score such a model gave. Here, and under that licence: result numbers and tables of the 2024 studies, among them per-sensor counts in `research/where-it-works` (see `research/README.md`) |
 | camera lists and stills; lane closures; message signs | [Caltrans CWWP2](https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm) | the page loads stills in the browser and never stores them; the stills collected for the camera study are private and not here; no still is in this repository |
 | image models used by the camera study | DINOv2 ViT-S/14 (`facebook/dinov2-small`, Apache-2.0), ResNet18 (torchvision, BSD-3-Clause) | downloaded by the scripts; no weights here |
 | rain (study of where it works) | [Open-Meteo](https://open-meteo.com/) historical weather API | CC BY 4.0; not redistributed here |
@@ -370,8 +403,13 @@ which commands to run for each study.
 | `research/where-it-works` | 22 hypotheses on where the detector is strong and weak |
 | `research/camera-model` | camera model trained on roadside stills (code, text and numbers only) |
 | `research/model-integration` | the measurement behind the present default model and the opt-in research booster |
+| `research/impact-triage` | which logged collisions hold the delay: rankings at 10 minutes after the log, sealed November-December 2024 (no models, no working tables) |
 
 Tests of the product: `python -m unittest discover -s tests`, or `python -m pytest tests -q` (name the folder:
-plain `pytest` would also collect the research scripts). 40 tests; on 2026-12-31, Windows, Python 3.11, in a clone
-of this repository without `xgboost`: 36 pass, 4 are skipped (2 need the research booster file, its two score files
-and `xgboost`, none of which is here; 2 need research data).
+plain `pytest` would also collect the research scripts). 55 tests; on 2026-12-31, Windows, Python 3.11, in a clone
+of this repository without `xgboost`: 51 pass, 4 are skipped (2 need the research booster file, its two score files
+and `xgboost`, none of which is here; 2 need research data). The 15 added with the delay order cover the delay
+measurement on a made-up road (all four directions, stations that do not measure or have no usual speed), the
+order of the list with the unranked last, the page's 3-hour request holding every rank, the inferred direction,
+the row stored once at 10 minutes after the log, the two retentions, the log lines kept as codes without their
+text, the class going down again, and the alerts keeping their own order under the rate limit.
