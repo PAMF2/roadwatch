@@ -98,7 +98,8 @@ class Explain(unittest.TestCase):
                          "the head is the most downstream slow station (eastbound: the largest postmile)")
         self.assertEqual(e["queue_stations"], 3)
         self.assertEqual((e["class"], e["class_at_alarm"], e["unexplained_strong"]), ("unexplained", "unexplained", True))
-        self.assertEqual(e["follow"], {"settled": True, "incident_later": None, "recovered_after_min": 35},
+        self.assertEqual(e["follow"], {"settled": True, "incident_later": None, "nearby": False, "at_place": None,
+                                       "recovered_after_min": 35},
                          "slow until 10:30, back to normal on two steps by 10:40")
 
     def test_queue_of_an_incident_downstream(self):
@@ -119,10 +120,63 @@ class Explain(unittest.TestCase):
         e = self.run_([self.incident(self.mid, "2026-12-30 09:50", kind="1125-Traffic Hazard"),
                        self.incident(self.far, "2026-12-30 09:30")])
         self.assertEqual(e["class"], "queue of an incident downstream", "a collision ahead outranks a hazard nearby")
-        # logged 30 minutes after the alarm: explained now, unexplained when the alarm came out -> a lead of 30 minutes
+        # logged 30 minutes after the alarm: explained now, nothing logged nearby when the alarm came out
         e = self.run_([self.incident(self.mid, "2026-12-30 10:35")])
         self.assertEqual((e["class"], e["class_at_alarm"], e["unexplained_strong"]), ("collision logged", "unexplained", True))
-        self.assertEqual((e["follow"]["incident_later"]["minutes_of_lead"], e["follow"]["incident_later"]["collision"]), (30, True))
+        self.assertEqual((e["follow"]["incident_later"]["minutes_after_event"], e["follow"]["incident_later"]["collision"]), (30, True))
+
+    def test_followed_at_the_place_is_narrower_than_the_wide_rule(self):
+        here = self.incident(self.mid, "2026-12-30 10:35")
+        f = self.run_([here])["follow"]
+        self.assertEqual((f["at_place"]["minutes_after_event"], f["at_place"]["collision"], f["at_place"]["id"]),
+                         (30, True, here["id"]))
+        self.assertIsNotNone(self.run_([dict(here, direction=None)])["follow"]["at_place"], "the log gave no direction")
+        # each of these is an incident logged later under the wide rule, and none is at the place;
+        # `nearby` is the wide rule without its head rule (what the chance reference can be compared with)
+        for why, nearby, r in (
+                ("logged for the other direction", True, self.incident(self.mid, "2026-12-30 10:35", place="I80 W / Somewhere")),
+                ("75 minutes after the alarm", True, self.incident(self.mid, "2026-12-30 11:20")),
+                ("1.7 km away on the same route", True, dict(here, lat=here["lat"] + 0.015)),
+                ("down the road, found by the head rule", False, self.incident(self.far, "2026-12-30 10:35"))):
+            f = self.run_([r])["follow"]
+            self.assertIsNotNone(f["incident_later"], why)
+            self.assertIsNone(f["at_place"], why)
+            self.assertEqual(f["nearby"], nearby, why)
+
+    def test_chance_reference_counts_places_without_an_alarm(self):
+        from roadwatch import common, explain
+        e = self.run_()                                        # nothing logged: unexplained, strong, alarm at 10:05
+        S, ids = self.S, self.S.id.values
+        lat, lon, route, way = S.lat.values, S.lon.values, S.fwy.values, S["dir"].values
+        known = int(self.road.chain[(5, "N")][0])              # an incident logged there just before: not a quiet place
+        rang, dark, rang_early = (int(c) for c in self.road.chain[(101, "N")][:3])
+        self.det.day("obs", self.day)[120, dark] = 0           # not measuring at the alarm's step
+        for back in (1, 2, 5, 7):                              # the event's station measured on 29, 28, 25 and 23 December
+            self.det.day("obs", self.day - back)[120, self.mid] = 100
+        # alarms as the detector keeps them: station, start of the step (the alarm comes out 5 minutes later), tier
+        stamps = [(int(ids[rang]), "2026-12-30 09:25", "month"), (int(ids[rang_early]), "2026-12-30 07:55", "day"),
+                  (int(ids[self.mid]), "2026-12-25 09:35", "week")]
+        log = [self.incident(self.far, "2026-12-30 10:35"),                       # 30 minutes after, down the road
+               self.incident(known, "2026-12-30 10:00", place="I5 N / Somewhere"),
+               self.incident(known, "2026-12-23 00:10", place="I5 N / Somewhere"),  # the stored log starts here
+               self.incident(self.mid, "2026-12-28 10:00"),                       # Monday: known at 10:05, not a moment
+               self.incident(self.mid, "2026-12-29 10:35")]                       # Tuesday: followed at the place
+        c = explain.chance_reference(self.det, [e], stamps, log, self.newest)
+        ok = np.isfinite(lat)
+        ok[[self.mid, rang, dark]] = False                     # the event's own station, an alarm 35 minutes before, no data
+        ok &= ~((route == 5) & (common.metres(lat, lon, lat[known], lon[known]) <= 3000))
+        d = common.metres(lat, lon, lat[self.far], lon[self.far])
+        near = ok & (route == 80) & (d <= 3000)
+        here = near & (d <= 800) & (way == "E")
+        o = c["other_stations"]
+        self.assertGreaterEqual(int(here.sum()), 1)
+        self.assertEqual((o["moments"], o["at_place"], o["nearby"]), (int(ok.sum()), int(here.sum()), int(near.sum())),
+                         "a station that alarmed more than an hour before still counts")
+        self.assertAlmostEqual(o["share_at_place"], here.sum() / ok.sum())
+        self.assertEqual(c["other_days"], {"moments": 2, "at_place": 1, "nearby": 1, "share_at_place": None, "share_nearby": None},
+                         "Tuesday 29 (followed) and Wednesday 23 (nothing); not Monday 28 (an entry was known), not "
+                         "Friday 25 (an alarm 25 minutes before), not Thursday 24 (no stored data), not the weekend; "
+                         "two moments are too few for a share")
 
     def test_road_works_recurrence_and_sign(self):
         a, b = self.S.iloc[self.tail], self.S.iloc[self.head]
@@ -156,8 +210,13 @@ class Explain(unittest.TestCase):
         s = explain.summary([e1, e2], {"month": [e1, e2]}, "2026-12-30 12:30")
         m = s["tiers"]["month"]
         self.assertEqual((m["events"], m["collision_near"], m["explained"], m["classes"]["recurring congestion"]), (2, 1, 2, 1))
-        self.assertEqual((s["unexplained_strong"]["events"], s["unexplained_strong"]["incident_logged_later"],
-                          s["unexplained_strong"]["minutes_of_lead_median"]), (1, 1, 30.0))
+        u = s["unexplained_strong"]
+        self.assertEqual((u["events"], u["incident_logged_later"], u["minutes_to_entry_median"]), (1, 1, 30.0))
+        self.assertEqual((u["followed_at_place"], u["collision_at_place"]), (1, 1))
+        far = self.run_([self.incident(self.far, "2026-12-30 10:35")])
+        u = explain.summary([e1, far], {}, "2026-12-30 12:30")["unexplained_strong"]
+        self.assertEqual((u["events"], u["incident_logged_later"], u["followed_nearby"], u["followed_at_place"]), (2, 2, 1, 1),
+                         "logged later down the road counts under the wide rule only, not under its 3 km part")
         self.assertIn("Class: recurring congestion: this slow at this time on 4 of the last 7 days", notify.class_text(e2))
         self.assertIn("UNEXPLAINED", notify.class_text(e1))
         self.assertIn("recurring congestion", explain.NOT_ALERTED)

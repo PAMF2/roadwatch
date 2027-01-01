@@ -1,0 +1,71 @@
+{
+ "chosen_on": "1-30 November 2024",
+ "rule": "plan.md section 7",
+ "min_silent": 30,
+ "levels": {
+  "day": {
+   "th": 0.46826171875,
+   "k": 1,
+   "conf": "none"
+  },
+  "week": {
+   "th": 1.6220703125,
+   "k": 1,
+   "conf": "none"
+  },
+  "month": {
+   "th": 1.9580078125,
+   "k": 2,
+   "conf": "none"
+  },
+  "p70": {
+   "th": 4.41796875,
+   "k": 1,
+   "conf": "none"
+  },
+  "p80": {
+   "th": 4.912734830133559,
+   "k": 2,
+   "conf": "none"
+  },
+  "p90": {
+   "th": 4.41796875,
+   "k": 2,
+   "conf": "sig"
+  },
+  "pc": {
+   "th": 4.912734830133559,
+   "k": 3,
+   "conf": "nb"
+  }
+ },
+ "op": {
+  "th": 4.0,
+  "k": 2,
+  "conf": "sig",
+  "events": 285,
+  "silent": 68,
+  "followed": 8,
+  "share": 0.11764705882352941,
+  "followed_col": 5,
+  "followed_wide": 16,
+  "share_wide": 0.23529411764705882,
+  "name": "g_4.000_2_sig",
+  "reached": false
+ },
+ "op_wide": {
+  "th": 4.912734830133559,
+  "k": 2,
+  "conf": "none",
+  "events": 200,
+  "silent": 35,
+  "followed": 3,
+  "share": 0.08571428571428572,
+  "followed_col": 0,
+  "followed_wide": 9,
+  "share_wide": 0.2571428571428571,
+  "name": "p80",
+  "reached": false
+ },
+ "frozen_at": "2026-12-31 23:54:01"
+}

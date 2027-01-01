@@ -28,18 +28,29 @@ frozen settings and the scripts. Read the results file of a study before its cod
   settings `frozen.json` and the test numbers `test.json`, from which `results.md` is written; the copy of the
   plan as first written) and the run logs. `results.md`, `STATE.md` and `handover.md` name files of those two
   folders: they are not here. The freeze and opening times are in `results.md`.
+- Left out of `sensors-first` (added on 2027-01-01): `work/` (the per-alarm tables, the measure and split files
+  `meas_*.json`, `split_*.json`, `grid_nov.json`, `live.json`, from which `results.md` is written, and the printed
+  series of the 30 cases read one by one, which name sensors and entries of the dispatch log). For the same
+  reason the date, time, route and sensor of each of the 30 cases are not in `results.md` nor in the list typed
+  into `04_report.py`; what is left of a case is the type of the later entry, its minutes and distance, and a
+  reading in words. `results.md` and `STATE.md` name files of `work/`: they are not here. `frozen_first.json`
+  (the levels and the setting chosen on November, with its November counts) is here.
 - **Derived numbers of the 2024 dataset are here, and they carry its licence.** XTraffic is CC BY-NC 4.0 (credit,
   non-commercial use only). No file of it is here, but every table of the 2024 studies is computed from it, and
   some files hold counts per sensor: in `where-it-works`, the `B_` entries of `frozen_disc.json` (false-alarm
   counts and ranks of single sensors, under the numbers the study's scripts give them), `domain_B.json`,
   `domain_B_disc.json`, `domain_B_conf.json`, `domain_B_conf_read.json` and the base-2024 parts of
   `tables_disc.json`, `tables_conf.json` and `verdicts.json`. Treat these files, and the result files of
-  `2024-dispatch-log`, `autoresearch-loop`, `precision-verifier` and `impact-triage` (`results.md`, `handover.md`,
-  `figure.png`), as derived statistics of a CC BY-NC dataset:
+  `2024-dispatch-log`, `autoresearch-loop`, `precision-verifier`, `impact-triage` and `sensors-first`
+  (`results.md`, `handover.md`, `figure.png`, `frozen_first.json`), as derived statistics of a CC BY-NC dataset:
   the Apache licence of this repository covers the code and the text, not a commercial use of those numbers.
   The same holds for the numbers of `impact-triage` that the product quotes under its list of logged collisions
   (`roadwatch/fuse.py`, `RANKING_NOTE`) and in `docs/PRODUCT.md`: the product's delay measurement is code under
   the Apache licence and holds no XTraffic value, the quoted percentages are statistics of the 2024 dataset.
+  And for the numbers of `sensors-first` that the product quotes for its "unexplained, strong" tier
+  (`roadwatch/explain.py`, `FOLLOW_NOTE`; the definitions in `web/index.html`; `docs/PRODUCT.md`;
+  `docs/fusion.md`): the two counts and the chance reference are code under the Apache licence and hold no
+  XTraffic value, the quoted percentages are statistics of the 2024 dataset.
 - **Links that leave the repository.** `autoresearch-loop/colab_cell_batch3.txt`, `colab_cell_batch4.txt` and
   `colab_cell_final.txt` are the cells that were run on the GPU session. Each downloads a runner file from a
   public gist of the repository owner. The gists were made from the runner files of this folder and hold the same
@@ -70,6 +81,23 @@ So no result can be repeated from this repository alone: download the data first
   "nothing was changed" and proposes what `roadwatch/triage.py` and `roadwatch/fuse.py` now do in part (its
   section 3 A and E; not B, the queue reach, and not C, the model). The product differs from the design in
   points that `docs/PRODUCT.md` and `RESULTS.md`, section 17, list.
+- `sensors-first` got the same path replacement (the scores, series and log it reads are the `work/` arrays
+  built by `../2024-dispatch-log`; the product is at `../..`, its stored files in `../../data`; a sibling study
+  on secondary collisions and the folder of further 2024 months are named in words or as `local/pooled`). The
+  two path lines of `lib.py` and `03_live.py` were rewritten for that and the 30 cases lost their place and time
+  (see above); `results.md` was written again by `04_report.py` after that change, from the same `work/` files,
+  and three phrases were reworded (one named the request behind the study, one called the minutes to the entry
+  a "lead", one said of the 27% that the station was in the queue "of something" where it means the incident
+  logged farther down the road). Nothing else was edited, and the other scripts were not run again. `03_live.py` and `04_report.py`
+  read the product's `events.json` as it was on 31 December 2026: its key `minutes_of_lead_median` is now
+  `minutes_to_entry_median`. Its `handover.md` and `STATE.md` are as written for the product's maintainer
+  before the product was changed: `handover.md` says "nothing in `roadwatch` was changed" and proposes what
+  `roadwatch/explain.py` and the page now do in part (its section 2, points 2 and 3: the wording, the count
+  at the place, the chance reference; the reference on other days reads the log by its logged minute). Not
+  done: point 1 (a flag from `first_seen`; the product still counts an entry logged up to 10 minutes after the
+  alarm as known), point 4 (route and direction filled in later), point 5 (the browser and webhook alerts for
+  this tier stay, with a label that promises no unreported event), and everything in its section 3 (what must
+  be stored for a 2026 test). The product's tier also differs from the study's "silent": see `docs/PRODUCT.md`.
 
 ## Inputs under `local/`
 
@@ -109,5 +137,6 @@ that file and the frozen files first; a repeat is then a new run, not the sealed
 | `arxiv-inputs` | none (validation only) | `python 10_feats.py && python 20_fit.py && python 30_drift.py && python 50_report.py` | arrays built by `2026-crash-reports` |
 | `camera-blind-check` | none (one morning) | cannot be repeated: the stills of that morning are not kept here and the judge was a vision model in a chat session. `plan.md` and `handover.md` describe the protocol |  |
 | `techniques-survey` | none | notes only; the three small check scripts read `local/pems_arch/crashes_2026.csv` |  |
+| `sensors-first` | none sealed (every choice on Nov 2024, reported on Dec 2024, which study 5 had opened for other measures) | `python 01_measure.py nov && python 01_measure.py dec && python 02_split.py nov && python 02_split.py dec && python 03_live.py && python 04_report.py` (`01_measure.py dec` refuses to run without `frozen_first.json`; to choose the November setting again, delete that file first: a repeat is then a new run) | the `work/` arrays and scores built by `2024-dispatch-log` (`bash run_all.sh` there); `03_live.py` reads the product's own `data/` |
 
 Observed: the runs that produced the published files. Not observed: any run from this repository layout.

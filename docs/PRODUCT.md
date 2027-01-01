@@ -19,11 +19,15 @@ compares every station with its usual traffic, and shows on a live map:
    The list is sorted by the delay the sensors measure now, largest first.
    The police log is the source of truth here, so this is not a detection by roadwatch.
 2. **Sensor alarms** (four tiers, strictest first: confirmed, monthly, weekly, daily): places where a model sees
-   traffic change in a way that often follows a collision, before or without any log entry.
+   traffic change in a way that often follows a collision. The alarm reads the sensors only, but the log is
+   almost always first: on the 2024 archive about half of the monthly-level alarms and 72% to 92% of the
+   stricter ones already had a log entry within 3 km when they fired.
 3. **An explanation for every sensor alarm**, from more open sources: a logged collision or other incident
    nearby, the queue of an incident up to 10 km downstream, road works (lane closures reported in place),
-   recurring congestion, a message sign, or **unexplained**. The strong unexplained ones are the candidates for
-   something nobody has logged yet; each is followed for 90 minutes.
+   recurring congestion, a message sign, or **unexplained**. A strong unexplained alarm means "nothing logged
+   nearby when the alarm came out", not "an event nobody has reported": on the 2024 archive about 3 in 100 such
+   alarms got a log entry at the place within the hour, against about 2 in 100 by chance (numbers and source
+   below). Each is followed for 90 minutes.
 
 **It is a research prototype. It is not validated for dispatch. Nothing is sent to any agency.** An alarm means
 "unusual slowdown here", never "collision here". Most sensor alarms match no recorded collision (numbers below).
@@ -292,12 +296,58 @@ tail, looks for causes on the same route, and names one class, the first that ap
 | unexplained | none of the above |
 
 The card and the alert show the class and the rule that found it. Events classed as road works or recurring
-congestion are never alerted. Events of the monthly level or stricter that were unexplained when they came out
-form the tier **unexplained, strong**; the scoreboard counts, 90 minutes on, how many got an incident logged
-later (with the minutes of lead) and how many simply recovered. That count is the honest measure of early
-detection. A blind check of camera stills did not help to tell real from false alarms, so cameras stay for the
-human eye only. None of these distances and windows was tuned on data; `docs/fusion.md` holds the replay of
-30 December 2026 through this logic, before and after.
+congestion are never alerted. A blind check of camera stills did not help to tell real from false alarms, so
+cameras stay for the human eye only. None of these distances and windows was tuned on data; `docs/fusion.md`
+holds the replay of 30 December 2026 through this logic, before and after.
+
+### Unexplained, strong: nothing logged nearby when the alarm came out
+
+Events of the monthly level or stricter that were unexplained when they came out (no class applied with the
+incidents logged up to 10 minutes after the alarm) form the tier **unexplained, strong**. The name says that
+nothing was logged nearby at that moment. It does not say that something happened which nobody has reported.
+Each is followed for 90 minutes and the scoreboard, `/api/scoreboard` and `/api/status` count:
+
+| count | rule |
+|---|---|
+| an incident was logged later, wide rule (`incident_logged_later`) | near rule (3 km, same route) or head rule (up to 10 km downstream of the queue head), logged from 10 to 90 minutes after the alarm; with the median minutes from the alarm to that entry (`minutes_to_entry_median`: the time to the next entry nearby, **not a lead over the first call**) |
+| an incident was logged at the place (`followed_at_place`) | within 800 m of the event's station, same route and direction (or no direction in the log), logged from 10 to 60 minutes after the alarm. A log entry without a route cannot count |
+| the wide rule without its head rule (`followed_nearby`) | near rule alone (3 km, same route), logged from 10 to 90 minutes after the alarm: the part of the wide count that the reference below can be compared with |
+| without an alarm (`chance`) | what the counts give by chance, two ways: at every other station at the same minutes (`other_stations`); and at the event's own station at the same clock time on the other days of the same type, up to 21 days away, that the stored log covers (`other_days`). In both, a moment counts only where the station was measuring, had no alarm of any tier in the hour before, and nothing was known by the near rule. A place without an alarm has no queue head, so `nearby` is the near rule alone (compare it with `followed_nearby`, not with the wide count) and `at_place` is the rule of the row above. A share is given from 200 moments on, otherwise only the counts |
+| nothing logged: traffic recovered, or still slow after 90 minutes | as before |
+
+The other-stations reference keeps the clock and the weather and loses the place; busy places alarm more and
+are logged more, so it flatters the alarms. The other-days reference keeps the place; it needs days of stored
+log and of stored sensor data, cannot see a time when the collector was down, and is short in the first weeks.
+
+**What is known about such alarms was measured once, on another year**
+([`../research/sensors-first`](../research/sensors-first/results.md): plan written before the numbers, results,
+scripts; [`../RESULTS.md`](../RESULTS.md), section 18). Data: the highway
+patrol dispatch log of 2024 and the sensor arrays of XTraffic 2024 (Gou et al., TraffiDent / XTraffic,
+[Kaggle `gpxlcj/xtraffic`](https://www.kaggle.com/datasets/gpxlcj/xtraffic),
+[GitHub](https://github.com/XAITraffic/XTraffic); **CC BY-NC 4.0**: credit required, non-commercial use only;
+the numbers below are derived statistics of that dataset and carry its licence). December 2024, 8 districts
+(not San Diego), the monthly level of that study's model, levels fixed on November 2024:
+
+- 48% of the monthly-level alarm events had nothing logged within 3 km on any road in the 90 minutes before
+  (100 a day).
+- **2.9% of those (95% interval 2.3 to 3.4) were followed by a log entry at the place within 60 minutes**
+  (800 m, same route and direction). The same place and clock on other weeks: **1.6%**. Equally slow moments
+  at the same station that the model did not flag: **2.0%**. For collisions alone: 1.4% against 0.7% and 1.3%.
+- **About half of the alarms never followed had a log entry elsewhere**; for 27% an incident had been logged
+  farther down the same road before the alarm, so the station was in its queue. 18% were the tail of usual
+  congestion. About 4 in 100 were a sustained slowdown starting at the station with nothing logged anywhere
+  near; whether those were real events cannot be told without pictures.
+- No level, however strict, came near one half: the best of 142 settings on November (12%) gave 0 of 43 in
+  December.
+- Read one by one, 6 of 30 followed alarms looked like an event the sensors saw first.
+
+Limits: one dataset, one winter month, another model and another station set than this product's; the study's
+"nothing logged" is wider than the product's (3 km on any road against the product's rules on the same route)
+and its grace is 5 minutes, not 10; the logged minute is the call, not the event. On the product's own first
+33 hours (two days of storm) none of its 33 unexplained strong events had an entry at the place within 60
+minutes, while its wide rule counted 16 of 32; other stations at the same minutes reached 11% under the 3 km
+rule with no alarm at all. A test on the product's own data needs about 1,500 such alarms and three weeks of
+stored log before them.
 
 ### Threshold drift
 
@@ -339,8 +389,9 @@ agreement and a validated false-alarm rate first; this prototype has neither. Ev
 "research prototype, unverified alarm".
 
 - In the page: a checkbox (off by default, remembered by the browser) for a browser notification and a short
-  sound; choose logged collisions with a queue or blocked (default), blocked only, any slowing, or confirmed
-  sensor alarms.
+  sound; choose logged collisions with a queue or blocked (default), blocked only, any slowing, confirmed
+  sensor alarms, or strong sensor alarms with nothing logged nearby (the unexplained tier; its notification
+  says "nothing logged nearby yet" and promises no unreported event).
 - Outgoing webhook: copy `config.example.json` to `config.json` (not committed) and set `enabled`, `format`
   (`generic`, `discord` or `telegram`) and the address. `tiers` (default `["fused"]`; also the sensor tiers by
   name and `"unexplained"`) and `min_severity` (default `"queue"`) choose what is sent. A sensor event classed as
@@ -404,14 +455,15 @@ success. The sealed-test script also scores the 2017 models and is not included 
 python -m unittest discover -s tests
 ```
 
-55 tests, run on 2026-12-31 (Windows, Python 3.11, without `xgboost`): 51 pass and 4 are skipped (2 need the
+57 tests, run on 2027-01-01 (Windows, Python 3.11, without `xgboost`): 53 pass and 4 are skipped (2 need the
 research booster, its two score files and `xgboost`, 2 need a research folder; the count with those installed
 was not taken again).
 They cover the parsers on saved samples of the real feeds (sensors, incidents, archive, cameras, lane closures,
 message signs), the detector writing every alarm once (also after a restart and after a crash), the tier rules,
 the merging into events, the scoreboard ("not known yet", no number without a count), the fused impact
 classes (the worst since the log, and the class now going down again), the explanation of events (head and
-tail, each class, what was known at the alarm, the follow-up), the budget tracker, the cameras, the alerts
+tail, each class, what was known at the alarm, the follow-up under the wide rule and at the place, the chance
+reference at other stations and on other days), the budget tracker, the cameras, the alerts
 (once per event, rate limit with the worst class first, formats, classes that are never sent) and every JSON
 endpoint of the server. `tests/test_triage.py` covers the delay now on a small made-up road (the side of the
 road for N, S, E and W, upstream and downstream, stations that do not measure or have no usual speed, the
@@ -441,7 +493,7 @@ saved live files score like the research code path (5,564 scores, to 1e-5).
 | camera lists and stills | [Caltrans CWWP2](https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm) | "available for integration into your application", no charge; stills are loaded by the browser, not stored |
 | lane closures; message signs | Caltrans CWWP2 [lane closure system](https://cwwp2.dot.ca.gov/documentation/lcs/lcs.htm) and [message signs](https://cwwp2.dot.ca.gov/documentation/cms/cms.htm) | the same sentences as for the cameras ("available for integration into your application", no charge, conditions of use) |
 | collision reports used to fit and test the model | California Crash Reporting System (CCRS), 2026 file | not redistributed here; only counts appear |
-| training data of the opt-in research model (`--model xt203`); the 2024 measurement quoted for the order of the logged collisions (the note under the list, `fuse.RANKING_NOTE`) | XTraffic 2024 (Gou et al., TraffiDent / XTraffic; [Kaggle `gpxlcj/xtraffic`](https://www.kaggle.com/datasets/gpxlcj/xtraffic), [GitHub](https://github.com/XAITraffic/XTraffic)) | CC BY-NC 4.0: credit required, **non-commercial use only**. No XTraffic data is in this folder. The model fitted on it is treated here as non-commercial too: it is never the default, its manifest says so, and its file is not published with this repository. The quoted percentages are derived statistics of that dataset; the delay measurement itself holds no XTraffic data and no fitted weight |
+| training data of the opt-in research model (`--model xt203`); the 2024 measurement quoted for the order of the logged collisions (the note under the list, `fuse.RANKING_NOTE`); the 2024 measurement quoted for the unexplained strong tier (the note in the scoreboard, `explain.FOLLOW_NOTE`) | XTraffic 2024 (Gou et al., TraffiDent / XTraffic; [Kaggle `gpxlcj/xtraffic`](https://www.kaggle.com/datasets/gpxlcj/xtraffic), [GitHub](https://github.com/XAITraffic/XTraffic)) | CC BY-NC 4.0: credit required, **non-commercial use only**. No XTraffic data is in this folder. The model fitted on it is treated here as non-commercial too: it is never the default, its manifest says so, and its file is not published with this repository. The quoted percentages are derived statistics of that dataset; the delay measurement itself holds no XTraffic data and no fitted weight |
 | map tiles | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL; tiles from `tile.openstreetmap.org` under its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) | attribution on the map; fine for light use, use your own tile source for heavy use |
 | map library | [Leaflet](https://leafletjs.com/) 1.9.4, copy in `web/vendor/leaflet/` | BSD 2-Clause |
 | this code | | Apache License 2.0 (`LICENSE`) |
@@ -469,6 +521,8 @@ the project in its user agent and backs off when a feed fails.
   2026 a quarter to a third of the events stayed unexplained (`docs/fusion.md`).
 - It does not prove a cause: "queue of an incident downstream" means an incident was logged within 10 km ahead
   and 2 hours before, nothing more.
+- It does not find events before they are reported: an unexplained strong alarm is an alarm with nothing
+  logged nearby, and on the 2024 archive 97 in 100 of those got no log entry at the place within the hour.
 - It does not verify anything: the fused tier repeats the police log, the sensor tiers are statistics.
 - It does not notify any agency, and must not be wired to one as it is.
 - It does not look at camera pictures.

@@ -48,15 +48,23 @@ Before: every event of the tier would alert. After: an event classed as road wor
 
 Dropped from the alerts: confirmed: 0 events no longer alerted (0 road works, 0 recurring), of which 0 did have a logged collision by either rule; month: 8 events no longer alerted (2 road works, 6 recurring), of which 0 did have a logged collision by either rule.
 
-## 4. Unexplained, strong: the candidates for early detection
+## 4. Unexplained, strong: nothing logged nearby when the alarm came out
+
+*Reworded on 1 January 2027. The counts below are those of the replay of 30 December; the heading and the
+reading have changed. This section used to call these alarms "the candidates for early detection" and the
+minutes a "lead". A study on the 2024 archive (`research/sensors-first` in the public repository) then measured
+what follows such alarms: 2.9% get a log entry at the place (800 m, same route and direction) within 60 minutes,
+against 1.6% at the same place and clock on other weeks. The count below uses the wide rule (3 km on the route,
+or up to 10 km downstream, 90 minutes), for which no chance level was taken in this replay; the count at the
+place was not taken either. The live page now shows both, with what chance gives.*
 
 Of 77 settled events of the monthly level or stricter (all tiers merged), 24 had no explanation when they came out. 22 of those are at least 90 minutes old:
 
-- an incident was logged later for 7 of 22 (31.8%), 2 of them collisions; median lead 25 minutes;
+- an incident was logged later under the wide rule for 7 of 22 (31.8%), 2 of them collisions; median 25 minutes from the alarm to that entry;
 - nothing was logged and traffic recovered for 15 (68.2%);
 - nothing was logged and traffic was still slow after 90 minutes for 0.
 
-"Logged later" uses the same two rules, with the log entry between 10 and 90 minutes after the event. The lead is measured against the time the call was logged, not against the collision.
+The wide rule is the near rule or the head rule, with the log entry between 10 and 90 minutes after the event. The minutes are the time to the next entry under that rule; they are not a lead over the first call.
 
 ## 5. False-alarm rates, and the budget tracker
 
@@ -107,9 +115,12 @@ Written by hand after the replay above. Sections 1 to 5 are rewritten by `python
   level 8 of 87 events drop out (2 road works, 6 recurring); none of the 8 had a logged collision by either rule.
   Precision of the alerted set moves from 31% to 34% (old rule) and from 46% to 51% (head rule added); the
   intervals overlap widely, so this is a direction, not a result.
-- **Early detection has a number now.** 22 strong events had no explanation when they came out and are 90 minutes
-  old: for 7 an incident was logged later (2 collisions), median 25 minutes after the alarm; 15 recovered with
-  nothing logged. So roughly one unexplained strong alarm in three was ahead of the log on this afternoon.
+- **The alarms with nothing logged nearby are counted now.** 22 strong events had no explanation when they came
+  out and are 90 minutes old: for 7 an incident was logged later under the wide rule (2 collisions), median 25
+  minutes after the alarm; 15 recovered with nothing logged. *(Corrected on 1 January 2027: this line used to
+  conclude that one such alarm in three "was ahead of the log". That does not follow. Its 3 km part alone catches an
+  entry about one time in ten at stations with no alarm (30 and 31 December 2026), and on the 2024 archive only 3 in 100 such alarms were followed at the
+  place within the hour, against 2 in 100 by chance.)*
 
 **What did not improve**
 
@@ -143,4 +154,5 @@ Written by hand after the replay above. Sections 1 to 5 are rewritten by `python
   scoreboard now does.
 - A cause "explains" by distance and time only. Nobody checked that the incident 7 km ahead really caused the queue.
 - Travel direction along a route is assumed from the postmiles (N and E run to larger postmiles).
-- The incident log holds what was phoned in; an unexplained event may still be a real, unlogged incident.
+- The incident log holds what was phoned in; an unexplained event may still be a real, unlogged incident, and
+  nothing here can tell. "Unexplained" says that nothing was logged nearby, not that something went unreported.

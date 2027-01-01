@@ -3,7 +3,7 @@
 Every table below is copied from the results file named above it (file and section). Nothing is re-typed or rounded.
 Section headings are the originals; only their level changed. Study folders are under `research/`.
 The short version, the limits and the list of what did not help are in `README.md`.
-Sections 11 to 17 were added on 2026-12-31. Where only some rows of a long table are shown, the line under the
+Sections 11 to 17 were added on 2026-12-31, section 18 on 2027-01-01. Where only some rows of a long table are shown, the line under the
 heading says so; the whole table is in the file named there.
 
 Words used in all studies:
@@ -1176,6 +1176,8 @@ the logged duration (rank correlation 0.06) but it ranks the queue that follows 
 from under the weekly threshold to the top band the share with an ambulance en route goes from 16% to 33%
 (2024) and the share with injuries from 30% to 59% (2026).
 
+Note of 1 January 2027: the 24 minutes are the time from the alarm to the entry, not a lead over the first call; see section 18.
+
 **Fixes.** None of the gates or exclusions beats simply moving the single threshold: each lowers false alarms
 but loses more collisions than the unchanged detector loses at the same false-alarm rate. Tables below.
 
@@ -1370,3 +1372,82 @@ incidents): S 99 vehicle-hours (-18 to 246), P 72, Q 66, L 59, hindsight 352; no
 **The 2026 check neither confirms nor contradicts 2024.**
 
 What the product does differently from the study's Q, all of it untested: it ranks every log entry on its own (the study merged entries of one collision within 2 miles and 30 minutes), it works out the position along the road from the entry's coordinates (the 2024 log gave a postmile), its usual speed is the median of three earlier same weekdays, and it reads the true % observed of the live feed where the 2024 arrays carry a classifier's flag. Since this study the product stores what a 2026 test needs: one row per logged collision at log + 10 minutes (`data/triage.jsonl`), 60 days of day arrays, and the dispatcher's lines as codes without their text (`data/incident_details.jsonl`; the study could not test them); see `docs/PRODUCT.md`.
+
+
+## 18. Alarms with nothing logged nearby: are the sensors first? Levels fixed on November, reported on December 2024 (`research/sensors-first`)
+
+Question: when a strong sensor alarm fires and the highway patrol log has nothing nearby, how often is an incident logged at that place afterwards, how long afterwards, and how far above chance is that? The product counted such alarms ("unexplained, strong") and how many "got an incident logged later", which read as if the sensors had been first. Data: the 2024 highway patrol dispatch log and the 2024 sensor arrays of XTraffic (Gou et al., TraffiDent / XTraffic; CC BY-NC 4.0, not redistributed here; the numbers below are derived statistics of that dataset), 8 districts; the boosting model and the alarm levels of study 5, unchanged. November 2024 for every choice of this study, December 2024 reported with everything frozen (December had been opened once by study 5 for other measures; these quantities were never computed on it). Silent = no log entry of any type within 3 km on any road from 90 minutes before the alarm to 5 minutes after. Followed = an entry within 800 m on the same route and direction in the 60 minutes after. Chance A = the same station and clock 1, 2 and 3 weeks before and after, where the log was silent too; chance B = the same station on another day, equally slow against usual, log silent, not flagged by the model. Intervals: 95%, resampling whole days. Checked by: the study's own scripts only; the event counts and the matched counts of study 5 are reproduced exactly; no independent audit.
+
+#### Short answer
+
+Source: `research/sensors-first/results.md`, section "Short answer".
+
+- **The log is almost always first.** At the strict levels 72% to 92% of alarms already have an entry within 3 km when they fire. What is left silent in December 2024: **100 alarms a day** at the month level (48% of that level), 6.8 a day at p70, about 1 a day at p80 and p90, 0.2 a day at the strictest level (8 districts).
+- **Few silent alarms are followed.** Month level, December: an entry of any type within 800 m on the same route and direction in the next 60 minutes for **2.9% (2.3 to 3.4)** of silent alarms (89 of 3100); a collision for 1.4% (1.0 to 1.7).
+- **That is above chance, by about one point.** Same station and clock on other weeks: 1.6%; difference +1.3 points (+0.7 to +1.9), lift 1.8 (1.5 to 2.3). Equally slow moments the model did not flag: 2.0%; difference +0.9 (+0.3 to +1.4), lift 1.4 (1.2 to 1.7). For collisions: lift 1.9 (1.3 to 2.6) over other weeks, 1.1 (0.8 to 1.5) over equally slow moments (not separable from 1).
+- **No level comes near one half.** Best of 142 settings on November: 11.8% (8 of 68). Frozen and applied to December: **0 of 43** (exact interval 0 to 8.2%). The strictest level: 2 of 18 in November, 0 of 7 in December. The level with the clearest excess is p70: 5.7% (2.4 to 9.0) followed in December against 0.8% and 1.3% by chance, 6.8 silent alarms a day, so **about one followed silent alarm every two to three days statewide**, median 22 minutes from the alarm to that entry in the archive (not a lead over the first call).
+- **Verdict.** There is no class of alerts where the sensors are reliably first. A silent strong alarm is followed by an entry at its place 3 to 6 times in 100; chance gives 1 to 2 (section 2). The excess is real and small. By the rule fixed in the plan this is a null at the month level (the excess is clear but the lift is under 2) and a measurable but unusable signal at p70 (lift well over 2, 6% followed).
+
+#### Any type, within 60 minutes, 800 m, same route and direction
+
+Source: `research/sensors-first/results.md`, section "2. What follows a silent alarm", first table. Levels: day, week, month = one false alarm per sensor per day, week, month (study 5); p70, p80, p90, pc = the high-precision settings of study 5; op = the setting with the highest November share among 142, frozen before December was computed.
+
+| span | level | silent alarms | followed | share (95%) | exact interval | chance A: other weeks | difference, points | lift | chance B: equally slow, not flagged | difference, points | lift |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| November | day | 58557 | 1058 | 1.8% (1.6 to 2.0) | 1.7 to 1.9 | 1.7% | +0.1 (-0.1 to +0.3) | 1.1 (1.0 to 1.2) | 1.4% | +0.4 (+0.2 to +0.6) | 1.3 (1.2 to 1.4) |
+| November | week | 13263 | 350 | 2.6% (2.4 to 2.8) | 2.4 to 2.9 | 2.0% | +0.6 (+0.3 to +0.8) | 1.3 (1.1 to 1.4) | 2.0% | +0.6 (+0.4 to +0.9) | 1.3 (1.2 to 1.4) |
+| November | month | 3279 | 102 | 3.1% (2.6 to 3.6) | 2.5 to 3.8 | 2.0% | +1.1 (+0.6 to +1.7) | 1.6 (1.3 to 1.9) | 2.4% | +0.7 (+0.2 to +1.2) | 1.3 (1.1 to 1.6) |
+| November | p70 | 241 | 13 | 5.4% (2.6 to 8.4) | 2.9 to 9.0 | 1.4% | +4.0 (+1.4 to +6.7) | 3.8 (2.0 to 7.6) | 3.8% | +1.9 (-1.5 to +5.7) | 1.5 (0.7 to 3.0) |
+| November | p80 | 35 | 3 | 8.6% (0.0 to 18.5) | 1.8 to 23.1 | 0.0% | +8.6 (+0.0 to +18.5) | n/a | 3.2% | +3.2 (-7.1 to +14.7) | 2.0 (0.0 to 5.0) |
+| November | p90 | 25 | 2 | 8.0% (0.0 to 21.9) | 1.0 to 26.0 | 0.0% | +8.0 (+0.0 to +21.9) | n/a | 7.4% | -7.4 (-14.8 to +0.0) | 0.0 (0.0 to 0.0) |
+| November | pc (strictest) | 18 | 2 | 11.1% (0.0 to 33.3) | 1.4 to 34.7 | 0.0% | +11.1 (+0.0 to +33.3) | n/a | 0.0% | +6.2 (+0.0 to +22.2) | n/a |
+| November | op (frozen on November) | 68 | 8 | 11.8% (4.8 to 19.3) | 5.2 to 21.9 | 1.3% | +10.5 (+4.2 to +17.7) | 9.2 (3.8 to 40.0) | 6.0% | +5.5 (-3.5 to +14.7) | 1.9 (0.6 to 12.5) |
+| December | day | 56029 | 1065 | 1.9% (1.7 to 2.0) | 1.8 to 2.0 | 1.5% | +0.4 (+0.2 to +0.6) | 1.3 (1.1 to 1.4) | 1.5% | +0.4 (+0.2 to +0.6) | 1.3 (1.1 to 1.4) |
+| December | week | 11885 | 290 | 2.4% (2.1 to 2.8) | 2.2 to 2.7 | 1.8% | +0.6 (+0.2 to +1.0) | 1.3 (1.1 to 1.6) | 2.0% | +0.4 (-0.0 to +0.9) | 1.2 (1.0 to 1.4) |
+| December | month | 3100 | 89 | 2.9% (2.3 to 3.4) | 2.3 to 3.5 | 1.6% | +1.3 (+0.7 to +1.9) | 1.8 (1.5 to 2.3) | 2.0% | +0.9 (+0.3 to +1.4) | 1.4 (1.2 to 1.7) |
+| December | p70 | 210 | 12 | 5.7% (2.4 to 9.0) | 3.0 to 9.8 | 0.8% | +4.9 (+1.6 to +8.4) | 7.1 (2.7 to 22.0) | 1.3% | +4.5 (+1.3 to +7.8) | 4.4 (2.0 to 9.0) |
+| December | p80 | 34 | 0 | 0.0% (0.0 to 0.0) | 0.0 to 10.3 | 2.0% | -2.0 (-4.3 to +0.0) | 0.0 (0.0 to 0.0) | 0.6% | -0.6 (-2.0 to +0.0) | 0.0 (0.0 to 0.0) |
+| December | p90 | 27 | 0 | 0.0% (0.0 to 0.0) | 0.0 to 12.8 | 2.5% | -2.5 (-5.2 to +0.0) | 0.0 (0.0 to 0.0) | 1.1% | -1.1 (-2.9 to +0.0) | 0.0 (0.0 to 0.0) |
+| December | pc (strictest) | 7 | 0 | 0.0% (0.0 to 0.0) | 0.0 to 41.0 | 2.9% | -2.9 (-10.0 to +0.0) | 0.0 (0.0 to 0.0) | 0.0% | +0.0 (+0.0 to +0.0) | n/a |
+| December | op (frozen on November) | 43 | 0 | 0.0% (0.0 to 0.0) | 0.0 to 8.2 | 2.3% | -2.3 (-4.8 to -0.4) | 0.0 (0.0 to 0.0) | 2.4% | -2.4 (-4.9 to +0.0) | 0.0 (0.0 to 0.0) |
+
+#### The silent alarms that are never followed (no entry at the place in 120 minutes), first rule that applies
+
+Source: `research/sensors-first/results.md`, section "4. The silent alarms that are never followed".
+
+| class | November, month | December, month | December, p70 | Nov + Dec, pc (strictest) |
+|---|---|---|---|---|
+| logged, but not at this place | 48.4% (45.9 to 50.8) | 50.5% (48.1 to 52.7) | 51.8% (45.4 to 58.1) | 9 of 23 |
+| roadwork or closure in the log | 3.0% (2.4 to 3.6) | 3.7% (2.7 to 4.7) | 3.6% (1.5 to 6.0) | 0 of 23 |
+| sensor fault: flat or impossible values | 0.9% (0.6 to 1.3) | 0.7% (0.4 to 0.9) | 0.5% (0.0 to 1.7) | 0 of 23 |
+| sensor fault: one station alone | 2.6% (1.9 to 3.2) | 2.3% (1.5 to 3.3) | 0.0% (0.0 to 0.0) | 0 of 23 |
+| weather or a wide slowdown | 9.0% (6.8 to 11.2) | 8.3% (5.7 to 11.0) | 5.6% (2.2 to 9.2) | 4 of 23 |
+| tail of usual congestion | 18.4% (16.9 to 19.9) | 18.1% (15.9 to 20.3) | 13.2% (8.4 to 18.6) | 6 of 23 |
+| brief dip | 8.0% (6.5 to 10.0) | 8.2% (6.9 to 9.8) | 15.2% (9.9 to 20.8) | 4 of 23 |
+| sustained slowdown starting here, nothing logged | 4.6% (3.7 to 5.4) | 4.0% (3.3 to 5.0) | 7.1% (3.0 to 12.0) | 0 of 23 |
+| other | 5.2% (4.4 to 6.1) | 4.3% (3.4 to 5.4) | 3.0% (0.6 to 6.1) | 0 of 23 |
+| **alarms** | 3094 | 2951 | 197 | 23 |
+
+#### Against the rule fixed in the plan (December, month level, 60 minutes)
+
+Source: `research/sensors-first/results.md`, section "7. Against the rule fixed in the plan (December, month level, 60 minutes)".
+
+| | any type | collision |
+|---|---|---|
+| R1: difference over other weeks excludes 0 **and** lift at least 2 | difference +1.3 (+0.7 to +1.9): yes; lift 1.8 (1.5 to 2.3): **under 2. Not met** | difference +0.7 (+0.2 to +1.0); lift 1.9 (1.3 to 2.6): **not met** |
+| R2: difference over equally slow, not flagged, excludes 0 | +0.9 (+0.3 to +1.4): met | +0.2 (-0.3 to +0.6): **not met** |
+| R3: a level frozen on November with at least half followed in December | 0 of 43: **not met** | 0 of 43: **not met** |
+
+By the plan's wording the month level is a **null** (R1 fails on the size of the lift, not on its existence). At p70 R1 and R2 hold in December for any type (lift 7.1 (2.7 to 22.0) and 4.4 (2.0 to 9.0)) and for collisions (lift 15.0 (4.6 to 65.0) and 4.7 (2.0 to 11.5)); in November R1 holds and R2 does not (difference over equally slow moments +1.9, -1.5 to +5.7). R3 fails everywhere, by a wide margin.
+
+#### 2026: the product's own count, under these rules (description of 33 hours, not a test)
+
+Source: `research/sensors-first/results.md`, section "6. 2026 live check (description only)".
+
+**The product's own stored tier** (`events.json`, built 2026-12-31 18:20, last 24 hours): 32 "unexplained, strong" events, 16 with an incident logged later, 10 of them collisions, median 35.5 minutes (the count that prompted this study, 13 of 29 with a median of 44 minutes, is presumably an earlier build of the same file). The 33 such events in the file under this study's rules: 24 are silent (the others had an entry within 3 km in the 90 minutes before, on another road or older than the product's 30 minutes); an entry within 800 m on the same route and direction within 60 minutes: **0**; within 90 minutes: 3; within 3 km on the same route within 90 minutes: 12 (36%). The product's 16 come from its wider rules: 10 by "3 km, same route" and 6 by "up to 10 km downstream of the queue head", median distance 2.3 km, up to 90 minutes later. Other stations at the same minutes reach 11% under the 3 km, 90-minute rule without any alarm. So **the product's "half are logged later" rests on the width of its rule: at the place itself, within the hour, none of the 33 was followed**.
+
+Study 15 (`research/where-it-works`, point 3) had already measured a wider form of the same thing at the weekly level: 19.4% of the alarms with nothing logged within 3 km were followed by a logged incident within an hour, against 13.3% by chance. This study adds the place itself (800 m, same route and direction), the second baseline, the strict levels, the split of what follows and of what does not, and the reading of 30 cases (6 looked like an event the sensors saw first).
+
+What changed in the product because of it (`roadwatch/explain.py`, the page, `docs/PRODUCT.md`): the "unexplained, strong" tier is described as "nothing logged nearby when the alarm came out", no longer as candidates for something nobody has reported; beside the wide-rule count the scoreboard shows the count at the place (800 m, same route and direction, 10 to 60 minutes after the alarm) the wide count under its 3 km part alone, and what that part and the count at the place give without an alarm (other stations at the same minutes; the same stations at the same clock time on other stored days; in both only where the station was measuring and had no alarm in the hour before); the "minutes of lead" became the minutes from the alarm to the next entry under the wide rule. On a copy of the product's data of 31 December 2026: 32 such events, 16 followed under the wide rule, 12 under its 3 km part alone, 0 at the place; without an alarm 10.1% under the 3 km part and 1.1% at the place at other stations (104,802 moments), and 11 moments on other days, too few for a share. The product's tier is not the study's "silent" (the product looks on the same route and allows 10 minutes; the study looked within 3 km on any road and allowed 5), and the live reference is not the study's baseline; neither has been tested on 2026.
+
+Not measured: whether a never-followed alarm was a real event (the log is the only truth here); stalled vehicles and debris as types of their own (not in the 2024 file); roadwork from lane closures (no such field in 2024); weather (a proxy only); the strictest levels with any precision (7 to 35 silent alarms a month; March to August 2024 were not scored); 2026 beyond 33 hours of two storm days (a test needs about 1,500 such alarms and three weeks of stored log before them).

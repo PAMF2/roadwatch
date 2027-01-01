@@ -88,8 +88,10 @@
     var f = e.follow;
     if (f) {
       var il = f.incident_later;
-      out += '<span class="l3 follow"><b>Unexplained when it came out.</b> ' + (il ? esc(il.type) + " logged " + il.minutes_of_lead +
-        " min later" : f.recovered_after_min != null ? "Nothing logged; traffic recovered after " + f.recovered_after_min + " min"
+      out += '<span class="l3 follow"><b>Nothing logged nearby when the alarm came out.</b> ' + (il ? esc(il.type) + " logged " +
+        il.minutes_after_event + " min later, " + (f.at_place ? "at this place (within 800 m, same direction)"
+          : il.rule === "near" ? num(il.km, 1) + " km away" : num(Math.abs(il.km), 1) + " km from the queue head")
+        : f.recovered_after_min != null ? "Nothing logged; traffic recovered after " + f.recovered_after_min + " min"
         : f.settled ? "Nothing logged in 90 minutes; still slow" : "Being followed for 90 minutes") + ".</span>";
     }
     return out;
@@ -154,7 +156,7 @@
       if (!((wantC && e.level === "confirmed") || (wantU && e.unexplained_strong))) return;
       if (k === "road works" || k === "recurring congestion") return;       // explained away: never announced
       ids["s" + e.id] = true;
-      if (state.known && !state.known["s" + e.id]) fresh.push((e.unexplained_strong ? "Unexplained sensor alarm: " : "Confirmed sensor alarm (" +
+      if (state.known && !state.known["s" + e.id]) fresh.push((e.unexplained_strong ? "Sensor alarm, nothing logged nearby yet: " : "Confirmed sensor alarm (" +
         (k || "class not known yet") + "): ") + e.place + ", " + hm(e.time) +
         (e.speed_mph == null ? "" : ", " + num(e.speed_mph) + " mph, usual " + num(e.usual_speed_mph) + " mph"));
     });
@@ -331,7 +333,7 @@
     ["confirmed", "month", "week", "day"].forEach(function (l) {
       if (act[l]) h += '<div><i style="background:' + COLORS[l] + '"></i>' + NAMES[l] + " sensor alarm</div>";
     });
-    if (act.unexplained) h += '<div><i style="background:#d96b0b;border:2px solid #1c2430;box-shadow:none"></i>Unexplained, strong sensor alarm</div>';
+    if (act.unexplained) h += '<div><i style="background:#d96b0b;border:2px solid #1c2430;box-shadow:none"></i>Unexplained, strong sensor alarm (nothing logged nearby when it came out)</div>';
     h += '<div><i class="dia"></i>Logged collision, no effect or off the sensors</div><div><i class="dot"></i>Other incident</div>' +
       '<div><i class="lin"></i> Alarm and its cause (dashed: queue of an incident downstream)</div>';
     $("legend").innerHTML = h;
@@ -387,17 +389,36 @@
       html += '<p class="note"><span class="unknown">No settled logged collision yet (a collision counts once it is 60 minutes old).</span></p>';
     }
     html += "</div>";
-    // unexplained, strong: the measure of early detection
+    // unexplained, strong: nothing logged nearby when the alarm came out; two follow-up counts and what chance gives
     var ex = sb.explained, us = ex && ex.unexplained_strong;
     html += '<div class="tier"><h3><i style="background:#fff;border:2.5px solid #1c2430;box-sizing:border-box"></i>Unexplained, strong</h3>' +
-      '<p class="note">Sensor events of the monthly level or stricter that nothing explained when they came out: the candidates ' +
-      "for something nobody had logged yet. Each is followed for 90 minutes.</p>";
+      '<p class="note">Sensor events of the monthly level or stricter with nothing logged nearby when the alarm came out. ' +
+      "Each is followed for 90 minutes.</p>";
     if (us && us.events) {
+      var ch = us.chance || {}, cs = ch.other_stations, cd = ch.other_days;
+      var ref = function (o, key, what) {
+        return !o ? "" : o[key] != null ? pct(o[key]) + " " + what + " (" + o.moments + " moments)"
+          : what + ": too few moments yet (" + o.moments + ")";
+      };
+      var chance = function (key) {
+        var parts = [ref(cs, key, "at other stations at the same minutes"), ref(cd, key, "at the same stations and clock on other days")]
+          .filter(function (x) { return x; });
+        return parts.length ? "Without an alarm: " + parts.join("; ") : "";
+      };
       html += "<table><tbody>" +
         '<tr><td class="k">Followed to the end</td>' + cell(String(us.events), us.open + " more still being followed; since " + ex.from) + "</tr>" +
-        '<tr><td class="k">An incident was logged later</td>' + cell(pct(us.incident_logged_later / us.events),
+        '<tr><td class="k">An incident was logged later, wide rule (within 3 km on the route or up to 10 km down the road, within 90 min)</td>' +
+          cell(pct(us.incident_logged_later / us.events),
           us.incident_logged_later + " of " + us.events + ", of which " + us.collision_logged_later + " collisions" +
-          (us.minutes_of_lead_median != null ? "; median lead " + num(us.minutes_of_lead_median) + " min" : "")) + "</tr>" +
+          (us.minutes_to_entry_median != null ? "; median " + num(us.minutes_to_entry_median) +
+            " min from the alarm to that entry (time to the next entry nearby, not a lead over the first call)" : "") +
+          (us.followed_nearby == null ? "" : ". Under its 3 km part alone, which is what can be compared: " +
+            us.followed_nearby + " of " + us.events + " (" + pct(us.followed_nearby / us.events) + ")" +
+            (chance("share_nearby") ? ". " + chance("share_nearby") : ""))) + "</tr>" +
+        (us.followed_at_place == null ? "" :
+        '<tr><td class="k">An incident was logged at the place (within 800 m, same route and direction, within 60 min)</td>' +
+          cell(pct(us.followed_at_place / us.events), us.followed_at_place + " of " + us.events + ", of which " +
+          us.collision_at_place + " collisions" + (chance("share_at_place") ? ". " + chance("share_at_place") : "")) + "</tr>") +
         '<tr><td class="k">Nothing logged, traffic recovered</td>' + cell(pct(us.recovered_without_a_log / us.events),
           us.recovered_without_a_log + " of " + us.events) + "</tr>" +
         '<tr><td class="k">Nothing logged, still slow after 90 min</td>' + cell(pct(us.still_slow_without_a_log / us.events),
@@ -406,6 +427,7 @@
       html += '<p class="note"><span class="unknown">Not measured yet: no such event has been followed for 90 minutes' +
         (us && us.open ? " (" + us.open + " being followed)" : "") + ".</span></p>";
     }
+    if (sb.follow_note) html += '<p class="note">' + esc(sb.follow_note) + "</p>";
     var th = sb.thresholds, bs = sb.budget_share || {};
     html += '</div><p class="hint" style="margin:8px 0 2px">The tiers below are roadwatch\'s own detections from the sensors alone, with their measured precision and the share of collisions they found. Level thresholds today: ' +
       (th && typeof th === "object" ? "set by the budget tracker from the scores of the last 7 days (monthly " + num(th.month, 2) + ", weekly " +

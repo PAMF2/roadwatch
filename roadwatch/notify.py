@@ -104,7 +104,8 @@ def class_text(e):
     if r and k == "recurring congestion":
         return f"Class: {k}: this slow at this time on {r['slow_days']} of the last {r['days']} days of the same type."
     return ("Class: UNEXPLAINED: no logged incident within reach, no road works, no message sign, "
-            "not recurring congestion.")
+            "not recurring congestion. Nothing was logged nearby when the alarm came out; that is not a sign of "
+            "an event nobody has reported.")
 
 
 def text_of(e, precision, page_url):

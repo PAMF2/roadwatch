@@ -20,10 +20,23 @@ For each event (alarms of neighbouring stations merged, see detect.build_events)
                  congestion / unexplained. A collision found by the head rule outranks another incident nearby.
  class at alarm  the same with only the incidents logged up to 10 minutes after the event's time, which is what
                  was known when the alarm came out. Events that were unexplained then and reached the monthly
-                 level or stricter are the tier "unexplained, strong": followed for 90 minutes to see whether an
-                 incident was logged later (minutes of lead) and whether traffic recovered.
+                 level or stricter are the tier "unexplained, strong": nothing was logged nearby when the alarm
+                 came out. That is all the name says. Each is followed for 90 minutes and counted twice:
+   wide rule        an incident under the near or the head rule, logged from 10 to 90 minutes after the event
+   at the place     an incident within 800 m on the same route and direction, logged from 10 to 60 minutes after
+                 with the minutes from the event to that entry (the time to the next entry, not a lead over the
+                 first call) and whether traffic recovered.
+ chance          the same counts where no alarm was: other measuring stations at the same minutes, and the
+                 same stations at the same clock time on other stored days of the same type. Both only where
+                 the station was measuring, had no alarm in the hour before and the near rule knew nothing.
+                 The reference has no queue head, so its wide count uses the near rule alone; the events are
+                 counted that way too (`followed_nearby`), to compare like with like.
 
 None of these thresholds was tuned on data. A cause "explains" in the sense of this list; it is not proof.
+Measured on the 2024 archive (XTraffic, 8 districts, December 2024, monthly level): 2.9% of the alarms with nothing
+logged within 3 km were followed by an entry at the place within 60 minutes, against 1.6% at the same place and
+clock on other weeks and 2.0% at equally slow moments without an alarm. So the tier is not a list of events
+nobody has reported.
 
   python -m roadwatch.explain           print the summary of data/events.json
 """
@@ -46,6 +59,22 @@ SIGN_UP_KM = 10.0
 WORKS_UP_KM, WORKS_DOWN_KM = 1.0, 3.0
 KNOWN_AFTER_MIN = 10          # an incident logged up to here was known when the alarm came out
 FOLLOW_MIN = 90
+PLACE_M, PLACE_AFTER = 800.0, 60          # "at the place": this close, same route and direction, this soon
+CHANCE_QUIET_MIN = 60         # a reference station had no alarm of any tier in the hour before
+CHANCE_DAYS = 21              # other days looked at for the same station and clock
+CHANCE_MIN_MOMENTS = 200      # under this many reference moments a share is not shown
+# Measured once, on another year: quoted as what was seen there, not as what this tier does today.
+FOLLOW_NOTE = ("Unexplained, strong means that nothing was logged nearby when the alarm came out. It does not mean "
+               "that something happened which nobody has reported. Measured once, on the highway patrol log of "
+               "December 2024 with the sensor data of the XTraffic dataset (Gou et al.; CC BY-NC 4.0, non-commercial "
+               "use only), 8 districts, monthly level, 3,100 alarms with nothing logged within 3 km: 2.9% (2.3 to "
+               "3.4) were followed by a log entry at the place within 60 minutes, against 1.6% at the same place "
+               "and clock on other weeks and 2.0% at equally slow moments without an alarm. About half of the "
+               "alarms never followed had a log entry elsewhere; for 27% an incident had been logged farther "
+               "down the same road before the alarm, so the station was in its queue. No stricter level came "
+               "near one half. Limits: one dataset, one winter month, another model than this page's.")
+FOLLOW_SOURCE = {"study": "research/sensors-first", "dataset": "XTraffic 2024 (Gou et al.)",
+                 "url": "https://www.kaggle.com/datasets/gpxlcj/xtraffic", "licence": "CC BY-NC 4.0"}
 RECUR_DAYS, RECUR_MIN_SLOW, RECUR_FACTOR = 7, 3, 1.1
 MAX_GAP_MILES = 5.0
 STRONG_LEVELS = 2             # the first two tiers of the manifest (confirmed, monthly) count as strong
@@ -223,7 +252,7 @@ def explain(det, events, incidents, closures, signs, recurrence, tier_order, new
         e["queue_stations"] = n_slow
 
         # ---- incidents: near rule and head rule
-        cands = []
+        cands, place = [], []
         for r in by_route.get(e["route"], ()):
             dtm = r["_t"] - t
             if not -HEAD_BEFORE <= dtm <= max(HEAD_AFTER, FOLLOW_MIN):
@@ -236,6 +265,8 @@ def explain(det, events, incidents, closures, signs, recurrence, tier_order, new
                 d = float(metres(e["lat"], e["lon"], r["lat"], r["lon"]))
                 if d <= NEAR_M:
                     cands.append((r["collision"], "near", dtm, d / 1000, r))
+                    if d <= PLACE_M and same_way and KNOWN_AFTER_MIN < dtm <= PLACE_AFTER:
+                        place.append(cands[-1])
                     continue
             if same_way and s_head is not None:
                 s_inc = road.locate(e["route"], e["direction"], r["lat"], r["lon"])
@@ -292,6 +323,7 @@ def explain(det, events, incidents, closures, signs, recurrence, tier_order, new
         e["follow"] = None
         if e["unexplained_strong"]:
             first = _pick([c for c in later if c[2] == min(x[2] for x in later)]) if later else None
+            here = min(place, key=lambda c: c[2]) if place else None
             rec_after = None
             if lead is not None and 0 <= row < len(V):
                 ok = meas[row:, lead] & ~slow[row:, lead]
@@ -300,9 +332,121 @@ def explain(det, events, incidents, closures, signs, recurrence, tier_order, new
                 if len(hit) and 5 * (int(hit[0]) + 1) <= FOLLOW_MIN:
                     rec_after = 5 * (int(hit[0]) + 1)
             e["follow"] = {"settled": bool(newest_min - t >= FOLLOW_MIN),
-                           "incident_later": dict(_cause_dict(first), minutes_of_lead=int(round(first[2]))) if first else None,
+                           "incident_later": _cause_dict(first) if first else None,
+                           "nearby": any(c[1] == "near" for c in later),
+                           "at_place": _cause_dict(here) if here else None,
                            "recovered_after_min": rec_after}
     return events
+
+
+def _log_arrays(incidents):
+    """The incidents that carry a route, as arrays sorted by logged minute."""
+    R = sorted((r for r in incidents if r.get("route") is not None and r.get("logged") and r.get("lat") is not None),
+               key=lambda r: r["_t"])
+    return {"t": np.array([r["_t"] for r in R], float), "lat": np.array([r["lat"] for r in R], float),
+            "lon": np.array([r["lon"] for r in R], float), "route": np.array([r["route"] for r in R], float),
+            "dir": np.array([r.get("direction") or "" for r in R], dtype=object)}
+
+
+def _moments(lat, lon, route, direction, t, I):
+    """For places (arrays) at minute t, against the log arrays I: `quiet` = the near rule knew nothing there when
+    an alarm at t would have come out; `at_place`, `nearby` = an incident was logged later at the place
+    (PLACE_M, same route and direction, up to PLACE_AFTER) and under the near rule (up to FOLLOW_MIN)."""
+    n = len(lat)
+    a = int(np.searchsorted(I["t"], t - NEAR_BEFORE, side="left"))
+    b = int(np.searchsorted(I["t"], t + FOLLOW_MIN, side="right"))
+    if b <= a:
+        return np.ones(n, bool), np.zeros(n, bool), np.zeros(n, bool)
+    dtm = I["t"][a:b] - t
+    d = metres(np.asarray(lat)[:, None], np.asarray(lon)[:, None], I["lat"][None, a:b], I["lon"][None, a:b])
+    near = (np.asarray(route, float)[:, None] == I["route"][None, a:b]) & (d <= NEAR_M)
+    quiet = ~(near & (dtm <= KNOWN_AFTER_MIN)[None]).any(1)
+    later = near & (dtm > KNOWN_AFTER_MIN)[None]
+    way = (I["dir"][None, a:b] == "") | (I["dir"][None, a:b] == np.asarray(direction, dtype=object)[:, None])
+    return quiet, (later & (d <= PLACE_M) & way & (dtm <= PLACE_AFTER)[None]).any(1), later.any(1)
+
+
+def chance_reference(det, events, stamps, incidents, newest):
+    """The follow-up counts where no alarm was, for the settled unexplained, strong events of `events`.
+
+    other_stations  every other station at the minute of each event
+    other_days      the station of each event at the same clock time on the other days of the same type (Monday
+                    to Friday, or weekend) up to CHANCE_DAYS away that the stored log covers
+
+    A moment counts only where the station was measuring, no alarm of any tier had come out there in the hour
+    before, and the near rule knew nothing. `stamps`: every stored alarm as (station id, start of its 5-minute
+    step, ...), the form the detector keeps them in (`Detector.seen`); an alarm comes out 5 minutes after its
+    stamp. `incidents`: the whole stored log (taken as complete from its first `first_seen` on; a time when the
+    collector was down is not known here). Each: moments, followed at the place, followed nearby (near rule
+    only: the reference has no queue head for the head rule)."""
+    F = [e for e in events if e.get("unexplained_strong") and e["follow"] and e["follow"]["settled"] and e["lat"] is not None]
+    out = {k: {"moments": 0, "at_place": 0, "nearby": 0} for k in ("other_stations", "other_days")}
+    out["events"], out["min_moments"] = len(F), CHANCE_MIN_MOMENTS
+    seen = [evaluate.minutes(r["first_seen"]) for r in incidents if r.get("first_seen")]
+    if not F or not seen:
+        return out
+    for r in incidents:
+        if "_t" not in r and r.get("logged"):
+            r["_t"] = evaluate.minutes(r["logged"])
+    I = _log_arrays(incidents)
+    S = det.S
+    lat, lon, route, way = S.lat.values, S.lon.values, S.fwy.values, S["dir"].values
+    col = {int(i): k for k, i in enumerate(S.id.values)}
+    log_from, log_to = min(seen), (time_of(newest) - evaluate.EPOCH).total_seconds() / 60 + 5
+
+    def rang_between(t):                 # stamps of the alarms that came out from CHANCE_QUIET_MIN before t to t
+        return tuple(fmt(evaluate.EPOCH + dt.timedelta(minutes=m)) for m in (t - CHANCE_QUIET_MIN - 5, t - 5))
+
+    first = rang_between(min(evaluate.minutes(e["time"]) for e in F))[0]
+    recent, own = [], {e["station"]: [] for e in F}
+    for a in stamps:
+        if a[1] >= first:
+            recent.append((a[0], a[1]))
+        if a[0] in own:
+            own[a[0]].append(a[1])
+    mine = sorted({col[e["station"]] for e in F if e["station"] in col})
+    obs_days = {}                        # day -> % observed of the events' stations, or None when not stored
+    for e in F:
+        t = evaluate.minutes(e["time"])
+        g = step_of(parse_time(e["time"])) - 1
+        ok = np.isfinite(lat) & (det.rows("obs", g, g + 1)[0] >= OBS_MIN)
+        for s in e["stations"]:
+            if s in col:
+                ok[col[s]] = False
+        lo, hi = rang_between(t)
+        for s, x in recent:
+            if lo <= x <= hi and s in col:
+                ok[col[s]] = False
+        c = np.nonzero(ok)[0]
+        quiet, here, near = _moments(lat[c], lon[c], route[c], way[c], t, I)
+        o = out["other_stations"]
+        o["moments"], o["at_place"], o["nearby"] = (o["moments"] + int(quiet.sum()), o["at_place"] + int((quiet & here).sum()),
+                                                    o["nearby"] + int((quiet & near).sum()))
+        weekend = parse_time(e["time"]).weekday() >= 5
+        o = out["other_days"]
+        for k in range(-CHANCE_DAYS, CHANCE_DAYS + 1):
+            t2 = t + k * 1440.0
+            if k == 0 or ((parse_time(e["time"]) + dt.timedelta(days=k)).weekday() >= 5) != weekend:
+                continue
+            if t2 - NEAR_BEFORE < log_from or t2 + FOLLOW_MIN > log_to or e["station"] not in col:
+                continue
+            g2 = g + k * DAY
+            if g2 // DAY not in obs_days:
+                a = det.stored_day("obs", g2 // DAY)
+                obs_days[g2 // DAY] = None if a is None else a[:, mine]
+            a = obs_days[g2 // DAY]
+            lo, hi = rang_between(t2)
+            if (a is None or a[g2 % DAY, mine.index(col[e["station"]])] < OBS_MIN
+                    or any(lo <= x <= hi for x in own[e["station"]])):
+                continue
+            quiet, here, near = _moments([e["lat"]], [e["lon"]], [e["route"]], [e["direction"]], t2, I)
+            if quiet[0]:
+                o["moments"], o["at_place"], o["nearby"] = o["moments"] + 1, o["at_place"] + int(here[0]), o["nearby"] + int(near[0])
+    for o in (out["other_stations"], out["other_days"]):
+        enough = o["moments"] >= CHANCE_MIN_MOMENTS
+        o["share_at_place"] = o["at_place"] / o["moments"] if enough else None
+        o["share_nearby"] = o["nearby"] / o["moments"] if enough else None
+    return out
 
 
 def _f(x):
@@ -321,9 +465,10 @@ def tier_stats(L, rng):
             "share_explained": expl, "interval_explained": i3}
 
 
-def summary(events, per_tier, newest_time, seed=0):
+def summary(events, per_tier, newest_time, seed=0, chance=None):
     """Counts over the settled events (at least 60 minutes old; follow-ups at least 90). `per_tier`: for each
-    tier, the events built from that tier's alarms alone (the scoreboard's events); `events`: all tiers merged."""
+    tier, the events built from that tier's alarms alone (the scoreboard's events); `events`: all tiers merged;
+    `chance`: what chance_reference gave for the same events."""
     rng = np.random.default_rng(seed)
     limit = fmt(parse_time(newest_time) - dt.timedelta(minutes=60))
     settled = lambda L: [e for e in L if e["time"] <= limit]
@@ -331,10 +476,14 @@ def summary(events, per_tier, newest_time, seed=0):
            "tiers": {t: tier_stats(settled(L), rng) for t, L in per_tier.items()}}
     F = [e for e in events if e.get("unexplained_strong") and e["follow"] and e["follow"]["settled"]]
     later = [e["follow"]["incident_later"] for e in F if e["follow"]["incident_later"]]
+    here = [e["follow"]["at_place"] for e in F if e["follow"]["at_place"]]
     out["unexplained_strong"] = {
         "events": len(F), "incident_logged_later": len(later),
         "collision_logged_later": sum(bool(x["collision"]) for x in later),
-        "minutes_of_lead_median": float(np.median([x["minutes_of_lead"] for x in later])) if later else None,
+        "minutes_to_entry_median": float(np.median([x["minutes_after_event"] for x in later])) if later else None,
+        "followed_nearby": sum(bool(e["follow"]["nearby"]) for e in F),
+        "followed_at_place": len(here), "collision_at_place": sum(bool(x["collision"]) for x in here),
+        "chance": chance,
         "recovered_without_a_log": sum(1 for e in F if not e["follow"]["incident_later"]
                                        and e["follow"]["recovered_after_min"] is not None),
         "still_slow_without_a_log": sum(1 for e in F if not e["follow"]["incident_later"]
@@ -357,13 +506,15 @@ def update(det, alarms, incidents, cams, tier_order, recurrence):
     ev = evaluate.current_events(alarms, [r for r in incidents if r.get("logged")], tier_order, since, cams)
     closures, signs = context.load_closures(), context.load_signs(since)
     explain(det, ev, incidents, closures, signs, recurrence, tier_order, newest)
+    chance = chance_reference(det, ev, det.seen, evaluate.load_incidents(), newest)
     older = fmt(parse_time(since) - dt.timedelta(minutes=60))
     per_tier = {}
     for tier in tier_order:                               # the scoreboard's events: one tier's alarms alone
         L = [e for e in build_events([a for a in alarms if a["alarm_time"] >= older], tier_order, only=tier)
              if e["time"] >= since]
         per_tier[tier] = explain(det, L, incidents, closures, signs, recurrence, tier_order, newest)
-    out = {"built": newest_time, "classes": list(CLASSES), "summary": summary(ev, per_tier, newest_time), "events": ev}
+    out = {"built": newest_time, "classes": list(CLASSES), "summary": summary(ev, per_tier, newest_time, chance=chance),
+           "events": ev}
     write_json(events_path(), out)
     return out
 

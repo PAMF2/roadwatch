@@ -115,6 +115,14 @@ class Detector:
             self._days[key] = a
         return self._days[key]
 
+    def stored_day(self, kind, day):
+        """The day's array when it is in memory or on disk, else None. A day read from disk is not kept in
+        memory: for looks weeks back."""
+        if (kind, day) in self._days:
+            return self._days[kind, day]
+        p = self._day_path(kind, day)
+        return np.load(p) if os.path.exists(p) else None
+
     def rows(self, kind, g0, g1):
         """Rows of global steps g0..g1-1 as one array [g1-g0, stations]."""
         d0, d1 = g0 // DAY, (g1 - 1) // DAY

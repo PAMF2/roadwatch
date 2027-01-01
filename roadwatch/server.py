@@ -10,7 +10,12 @@
                             collisions without a number (`delay_status` says why) come after the ranked ones.
                             `rank` counts over every collision ranked in the state (3 hours after the log): ask
                             for minutes=180 or more to get all of them, 1, 2, 3 ... without a gap
-  /api/scoreboard           the live scoreboard beside the sealed-test numbers of the model manifest
+  /api/scoreboard           the live scoreboard beside the sealed-test numbers of the model manifest; under
+                            `explained.unexplained_strong` the two follow-up counts of the alarms with nothing
+                            logged nearby (`incident_logged_later`: wide rule; `followed_nearby`: its 3 km part
+                            alone; `followed_at_place`: 800 m, same route and direction, 60 minutes) and `chance`
+                            (what the last two give without an alarm);
+                            `follow_note`: what was measured about such alarms on the 2024 archive
   /api/model                the model manifest (tiers, training period) and the district boxes
 
 It only reads files that the collector, detector and scoreboard write in `data/`; it never writes.
@@ -117,7 +122,8 @@ class App:
         f = read_json(fuse.fused_path(), None) or {}
         st = read_json(path("status.json"), {})
         return {"live": read_json(path("scoreboard.json"), None), "model": m["name"],
-                "explained": self._explained()[0], "thresholds": st.get("thresholds"),
+                "explained": self._explained()[0], "follow_note": explain.FOLLOW_NOTE,
+                "follow_source": explain.FOLLOW_SOURCE, "thresholds": st.get("thresholds"),
                 "budget_share": m.get("budget_share"),
                 "fused": {"definition": fuse.DEFINITION, "summary": f.get("summary"), "thresholds": f.get("thresholds")},
                 "sealed_test": m.get("sealed_test"), "validation": m.get("validation"),

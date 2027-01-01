@@ -158,21 +158,26 @@ def report(archive=None):
     w("")
     w("Dropped from the alerts: " + "; ".join(drop_note) + ".\n")
 
-    w("## 4. Unexplained, strong: the candidates for early detection\n")
+    w("## 4. Unexplained, strong: nothing logged nearby when the alarm came out\n")
     us = explain.summary(A["merged"], {}, t_new)["unexplained_strong"]
     strong = [e for e in A["merged"] if e["strong"] and e["time"] <= settled]
     w(f"Of {len(strong)} settled events of the monthly level or stricter (all tiers merged), "
       f"{sum(e['unexplained_strong'] for e in strong)} had no explanation when they came out. "
       f"{us['events']} of those are at least 90 minutes old:\n")
     if us["events"]:
-        w(f"- an incident was logged later for {us['incident_logged_later']} of {us['events']} "
+        w(f"- an incident was logged later under the wide rule for {us['incident_logged_later']} of {us['events']} "
           f"({pct(us['incident_logged_later'], us['events'])}), {us['collision_logged_later']} of them collisions"
-          + (f"; median lead {us['minutes_of_lead_median']:.0f} minutes" if us["minutes_of_lead_median"] is not None else "") + ";")
+          + (f"; median {us['minutes_to_entry_median']:.0f} minutes from the alarm to that entry"
+             if us["minutes_to_entry_median"] is not None else "") + f"; {us['followed_nearby']} under its 3 km part alone;")
+        w(f"- an incident was logged at the place (within 800 m, same route and direction, within 60 minutes) for "
+          f"{us['followed_at_place']} of {us['events']}, {us['collision_at_place']} of them collisions;")
         w(f"- nothing was logged and traffic recovered for {us['recovered_without_a_log']} "
           f"({pct(us['recovered_without_a_log'], us['events'])});")
         w(f"- nothing was logged and traffic was still slow after 90 minutes for {us['still_slow_without_a_log']}.")
-    w("\n\"Logged later\" uses the same two rules, with the log entry between 10 and 90 minutes after the event. "
-      "The lead is measured against the time the call was logged, not against the collision.\n")
+    w("\nThe wide rule is the near rule or the head rule, with the log entry between 10 and 90 minutes after the event. "
+      "The minutes are the time to the next entry under that rule; they are not a lead over the first call, and no "
+      "chance level is taken here (the live page shows one). On the 2024 archive 2.9% of such alarms were followed at "
+      "the place within 60 minutes, against 1.6% at the same place and clock on other weeks.\n")
 
     w("## 5. False-alarm rates, and the budget tracker\n")
     w("False alarm (the scoreboard's rule, unchanged): a single-station alarm with no incident of any type within 3 km "

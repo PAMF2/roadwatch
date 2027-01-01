@@ -15,10 +15,12 @@ the public incident log of the California Highway Patrol. On a live map it shows
    now. The police log says "collision"; roadwatch only measures.
 2. **Sensor alarms**: places where a model sees traffic change in a way that often follows a collision.
 3. **An explanation for every sensor alarm**, from open sources: a logged incident nearby or downstream, road
-   works, recurring congestion, a message sign, or "unexplained".
+   works, recurring congestion, a message sign, or "unexplained". Unexplained means that nothing was logged
+   nearby when the alarm came out; it does not mean that the sensors found something nobody has reported (see
+   "When nothing is logged nearby").
 
 This repository holds the product (root) and every study behind it (`research/`), including the ones that failed.
-All of it was made on two days, 30 and 31 December 2026.
+All of it was made on three days, 30 December 2026 to 1 January 2027.
 
 An AI coding agent (Claude, anthropic/claude-fable-5-2) wrote this. No person has reviewed the code yet.
 
@@ -158,6 +160,16 @@ Statements made earlier in this work, here or in its notes, that the later studi
    not sealed" for the default model, and the page now says "hold-out test". The picture's old caption also
    promised a scoreboard, which the picture does not show.
    (`research/2026-crash-reports/audit/audit.md`, section 4.)
+5. **The "unexplained, strong" alarms were not early detections.** The page, the product text and the replay of
+   30 December called the strong alarms that nothing explained "the candidates for something nobody has logged
+   yet", counted how many "got an incident logged later" with a "median lead", and called that count "the honest
+   measure of early detection"; the replay concluded that one such alarm in three "was ahead of the log". The
+   count used a wide rule (3 km on the route or up to 10 km down the road, 90 minutes) and no chance level. On
+   the 2024 archive 2.9% of such alarms were followed by a log entry at the place within the hour, against 1.6%
+   at the same place and clock on other weeks; on the product's own first 33 hours none of 33 was, while stations
+   with no alarm reached 11% under the 3 km rule. The page now says "nothing logged nearby when the alarm came
+   out", shows the count at the place and what chance gives beside the wide one, and calls the minutes the time
+   to the next entry. (`research/sensors-first/results.md`; section "When nothing is logged nearby" below.)
 
 ## High precision: 90% is not established anywhere
 
@@ -233,6 +245,42 @@ holds, and how many collisions a day an operator must look at to cover half of i
   untested: it ranks every log entry (the study merged the entries of one collision) and works out the position
   from coordinates (the 2024 log gave a postmile). It now stores what a 2026 test needs.
 - Nothing shows that an operator with the sorted list does anything different.
+
+## When nothing is logged nearby: the sensors are rarely first
+
+Asked: when a strong alarm fires and the log has nothing nearby, how often is an incident logged at that place
+afterwards, and how far above chance is that? Measured on the 2024 dispatch log with the XTraffic sensor arrays
+(CC BY-NC 4.0), the model and levels of the 2024 study, every choice made on November 2024 and December 2024
+reported (`research/sensors-first`; tables in `RESULTS.md`, section 18). "Silent" = no log entry of any type
+within 3 km on any road from 90 minutes before the alarm to 5 minutes after. "Followed" = an entry within 800 m
+on the same route and direction in the next 60 minutes. December 2024, 8 districts:
+
+| level | silent alarms a day (share of the level) | followed within 60 minutes | same place and clock on other weeks | equally slow moments, not flagged |
+|---|---|---|---|---|
+| monthly (where the product's "strong" starts) | 100 (48%) | 2.9% (2.3 to 3.4) | 1.6% | 2.0% |
+| a stricter level (24 alarms a day in all) | 6.8 (28%) | 5.7% (2.4 to 9.0) | 0.8% | 1.3% |
+| the three strictest (3 to 6 alarms a day) | 0.2 to 1.1 | 0 of 34, 0 of 27, 0 of 7 | 2.0 to 2.9% | 0 to 1.1% |
+
+- **The log is almost always first.** At the strict levels 72% to 92% of alarms already have an entry within
+  3 km when they fire.
+- **The excess over chance is real and about one point** at the monthly level (+1.3 points over other weeks,
+  0.7 to 1.9; +0.9 over equally slow moments, 0.3 to 1.4). For collisions alone it is not separable from equally
+  slow traffic (1.4% against 1.3%).
+- **No level comes near one half.** The best of 142 settings on November (11.8%, 8 of 68) gave 0 of 43 in
+  December.
+- **Half of the alarms never followed have a log entry, just not there**: for 27% an incident had been logged
+  farther down the same road before the alarm (the station is in its queue). 18% are the tail of usual
+  congestion. 4% (about 4 a day) are a sustained slowdown starting at the station with nothing logged anywhere
+  near; whether those are events the log never got cannot be told from these data.
+- Read one by one, 6 of 30 followed alarms looked like an event the sensors saw first; 13 were coincidences.
+- The time from the alarm to the entry is 25 minutes at the median in the archive. It is not a lead over the
+  first call: the logged minute is the call, and the live feed adds its own delay.
+- **The product's own count said more than it knew.** Its "unexplained, strong" tier showed 16 of 32 with "an
+  incident logged later, median lead 35.5 minutes". Under the rule above none of the 33 stored events was followed
+  at the place within the hour (33 hours, two days of storm; description, not a test). The page now shows both
+  counts and what the same counts give without an alarm.
+- Not measured: whether a never-followed alarm was real; stalled vehicles and debris (not types of the 2024
+  file); roadwork from lane closures; weather; anything on 2026 beyond those 33 hours.
 
 ## What helped
 
@@ -335,6 +383,8 @@ blind test. Shares found are at the weekly level unless said.
   four times its test rates (a holiday week, 404 station-days, previous default).
 - **The default model has no clean test** (see "Which model runs").
 - **It is late.** Add about 8 minutes of feed delay to a median of 9 to 13 minutes. Dispatch usually knows sooner.
+  Where the log has nothing yet, an alarm is seldom the first sign of something: 3 in 100 such strong alarms got
+  a log entry at the place within the hour in December 2024, against 2 in 100 by chance.
 - **Every 2024 result rests on XTraffic**, one dataset of one year, and on the dispatch log as truth; every 2026
   result rests on at most 14 days of crash reports.
 
@@ -348,6 +398,10 @@ blind test. Shares found are at the weekly level unless said.
 - A 2026 test of the delay order of the logged collisions: the product stores the rows and arrays for it from the
   day it is restarted with this version; nothing is measured yet.
 - The repaired `queue10` tier of the first GPU round (`xt_gpu2.py`) has no published result.
+- A 2026 test of the alarms with nothing logged nearby: it needs about 1,500 such alarms and three weeks of
+  stored log before them (mid-February 2027 at the earliest). The product counts them from the day it is
+  restarted with this version; what it would have to store beyond that is listed in
+  `research/sensors-first/handover.md`, section 3, and is not stored yet.
 
 ## What it is not
 
@@ -366,7 +420,7 @@ blind test. Shares found are at the weekly level unless said.
 | incident log (live) | California Highway Patrol via [Caltrans QuickMap](https://quickmap.dot.ca.gov/) | same conditions; not redistributed here |
 | crash reports 2017 and 2026 | California Crash Reporting System (CCRS), dataset `ccrs` on [data.ca.gov](https://data.ca.gov) | "Other (Public Domain)" as stated there; not redistributed here, only counts appear |
 | PEMS-BAY speeds (2017 study) | [Zenodo record 5146275](https://zenodo.org/records/5146275) | CC BY 4.0; not redistributed here |
-| XTraffic 2024: sensors and dispatch log (2024 studies, autoresearch loop, verifier, the opt-in research booster, and the delay-ranking study whose percentages the page quotes under its list of logged collisions) | Gou et al., TraffiDent / XTraffic, [Kaggle `gpxlcj/xtraffic`](https://www.kaggle.com/datasets/gpxlcj/xtraffic), [GitHub](https://github.com/XAITraffic/XTraffic) | **CC BY-NC 4.0**: credit required, non-commercial use only. Cited and linked. Not here: any file of the dataset, any model fitted on it, any score such a model gave. Here, and under that licence: result numbers and tables of the 2024 studies, among them per-sensor counts in `research/where-it-works` (see `research/README.md`) |
+| XTraffic 2024: sensors and dispatch log (2024 studies, autoresearch loop, verifier, the opt-in research booster, the delay-ranking study whose percentages the page quotes under its list of logged collisions, and the study of alarms with nothing logged nearby whose percentages the page quotes in its scoreboard) | Gou et al., TraffiDent / XTraffic, [Kaggle `gpxlcj/xtraffic`](https://www.kaggle.com/datasets/gpxlcj/xtraffic), [GitHub](https://github.com/XAITraffic/XTraffic) | **CC BY-NC 4.0**: credit required, non-commercial use only. Cited and linked. Not here: any file of the dataset, any model fitted on it, any score such a model gave. Here, and under that licence: result numbers and tables of the 2024 studies, among them per-sensor counts in `research/where-it-works` (see `research/README.md`) |
 | camera lists and stills; lane closures; message signs | [Caltrans CWWP2](https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm) | the page loads stills in the browser and never stores them; the stills collected for the camera study are private and not here; no still is in this repository |
 | image models used by the camera study | DINOv2 ViT-S/14 (`facebook/dinov2-small`, Apache-2.0), ResNet18 (torchvision, BSD-3-Clause) | downloaded by the scripts; no weights here |
 | rain (study of where it works) | [Open-Meteo](https://open-meteo.com/) historical weather API | CC BY 4.0; not redistributed here |
@@ -404,11 +458,14 @@ which commands to run for each study.
 | `research/camera-model` | camera model trained on roadside stills (code, text and numbers only) |
 | `research/model-integration` | the measurement behind the present default model and the opt-in research booster |
 | `research/impact-triage` | which logged collisions hold the delay: rankings at 10 minutes after the log, sealed November-December 2024 (no models, no working tables) |
+| `research/sensors-first` | alarms with nothing logged nearby: what follows them, against two chance levels; levels fixed on November, reported on December 2024 (no working tables) |
 
 Tests of the product: `python -m unittest discover -s tests`, or `python -m pytest tests -q` (name the folder:
-plain `pytest` would also collect the research scripts). 55 tests; on 2026-12-31, Windows, Python 3.11, in a clone
-of this repository without `xgboost`: 51 pass, 4 are skipped (2 need the research booster file, its two score files
-and `xgboost`, none of which is here; 2 need research data). The 15 added with the delay order cover the delay
+plain `pytest` would also collect the research scripts). 57 tests; on 2027-01-01, Windows, Python 3.11, in a clone
+of this repository without `xgboost`: 53 pass, 4 are skipped (2 need the research booster file, its two score files
+and `xgboost`, none of which is here; 2 need research data). The 2 added on 2027-01-01 cover the count of
+incidents logged at the place (narrower than the wide rule in distance, direction and time) and the chance
+reference (other measuring stations at the same minutes, the same station on other stored days). The 15 added with the delay order cover the delay
 measurement on a made-up road (all four directions, stations that do not measure or have no usual speed), the
 order of the list with the unranked last, the page's 3-hour request holding every rank, the inferred direction,
 the row stored once at 10 minutes after the log, the two retentions, the log lines kept as codes without their
