@@ -194,6 +194,32 @@
       : e.queue_stations === 1 ? "1 station slow" : "no station slow now") + " · slow for " + e.slow_minutes + " min" +
       (e.recovered ? " · <b>recovered</b>" : "");
   }
+  // Beside the impact: the log entry (open or closed), the road by the loops (still slow / flowing again), blocking
+  // codes of the dispatcher's lines, and a Caltrans sign matched by the strict rule. Nothing for an older list.
+  function stateHtml(e) {
+    var out = [], g = e.log, r = e.road_state, f = e.flags || {}, s = e.sign;
+    if (g) out.push(g.open ? "Log entry open" : g.open === false ? "Log entry closed after " + hm(g.last_seen)
+      : "Log entry: feed not read since " + hm(g.last_seen));
+    if (g && g.type && g.type !== e.type) out.push("type now " + esc(g.type));
+    if (r && r.state === "still slow") out.push('<span class="tag slow" title="From the loop sensors: a station at the scene at 80% of usual or less in the last 15 minutes. About half of such queues are background traffic (2024 study, see the note under the list).">Still slow</span> by the loops, since ' + hm(r.slow_from));
+    if (r && r.state === "flowing again") out.push('<span class="tag flow" title="From the loop sensors: no station at the scene slow for 15 minutes.">Flowing again</span> by the loops, since ' +
+      hm(r.slow_to) + " (" + r.slow_to_minutes_after_log + " min after the log)");
+    if (e.blocking_5min) out.push('<span class="tag block" title="A dispatcher line written at most 5 minutes after the log carried a code for blocked lanes. Small evidence: see the note under the list.">Blocking reported in the first 5 min</span>' +
+      (f.lanes ? " " + f.lanes.max + " lane" + (f.lanes.max > 1 ? "s" : "") + " stated" : ""));
+    else if (f.blocking) out.push("blocking reported " + hm(f.blocking.time));
+    if (f.lanes_open) out.push("lanes open reported " + hm(f.lanes_open.time));
+    if (f.sigalert) out.push("SigAlert " + hm(f.sigalert.time));
+    var t = out.length ? '<div class="l2 state">' + out.join(" · ") + "</div>" : "";
+    if (s) t += '<div class="l2 state"><span class="tag sign" title="Same route and direction, at most 10 km before the collision, text first seen from 10 minutes before to 120 minutes after the log. Not a verified link.">' +
+      (s.lanes ? "Lanes blocked, shown on a Caltrans sign" : "Shown on a Caltrans sign") + "</span> “" + esc(s.message) + "” · " +
+      num(s.km_upstream, 1) + " km before · first seen " + hm(s.since) + (s.up ? ", still shown" : ", until " + hm(s.until)) + "</div>";
+    return t;
+  }
+  function notesHtml(notes) {
+    if (!notes) return "";
+    return '<details class="hint"><summary>Still slow / flowing again, Caltrans signs and blocking: what these say, and how little was measured</summary>' +
+      ["road_state", "sign", "blocking"].map(function (k) { return notes[k] ? "<p>" + esc(notes[k]) + "</p>" : ""; }).join("") + "</details>";
+  }
   function modelText(e) {
     if (e.alarm === undefined) return "";
     if (!e.alarm) return '<span class="l3">Sensor model: no alarm</span>';
@@ -221,7 +247,7 @@
       m.bindPopup('<b class="t">Logged collision: ' + esc(s[1]) + "</b>" + esc(e.type) + ", logged " + hm(e.time) + "<br>" +
         esc(e.place || "") + "<br>" + (place[e.id] ? "Number " + place[e.id] + " by delay now" +
           (state.district ? " in this district: " : ": ") : "") + delayHtml(e) +
-        '<br><span class="speed">' + impactText(e) + "</span><br>" + modelText(e) + cameraHtml(e),
+        '<br><span class="speed">' + impactText(e) + "</span>" + stateHtml(e) + "<br>" + modelText(e) + cameraHtml(e),
         { minWidth: 240, maxWidth: 300 });
       m.addTo(layerFused);
       state.markers["f" + e.id] = m;
@@ -231,21 +257,24 @@
     $("fused-count").textContent = ["Blocked", "Queue", "Slowing"].map(function (k) { return (counts[k] || 0) + " " + k.toLowerCase(); }).join(" · ") +
       " · " + all.length + " in all";
     var key = JSON.stringify([all.map(function (e) { return [e.id, e.severity, sevNow(e), place[e.id], e.delay_now_vh, e.speed_mph, e.queue_stations,
-      e.slow_minutes, e.recovered, e.alarm && e.alarm.strictest_level, (e.cameras || []).length]; }), Math.floor(Date.parse(now.replace(" ", "T")) / 120000)]);
+      e.slow_minutes, e.recovered, e.alarm && e.alarm.strictest_level, (e.cameras || []).length, e.log && [e.log.open, e.log.type],
+      e.road_state && [e.road_state.state, e.road_state.slow_to], e.sign && [e.sign.message, e.sign.up], e.flags]; }),
+      Math.floor(Date.parse(now.replace(" ", "T")) / 120000)]);
     $("fused-note").textContent = d.fused.ranking_note || "";
+    if (!$("fused-notes").firstChild) $("fused-notes").innerHTML = notesHtml(d.fused.notes);   // once: it stays open when opened
     if (key === state.fusedKey) return shownIds;
     state.fusedKey = key;
     // the server's order is kept: the ranked collisions by delay now, then the ones without a number, never mixed
     $("fused").innerHTML = all.length ? all.slice(0, 150).map(function (e, i) {
       var s = SEV[sevNow(e)] || SEV["no working sensor"];
       var quiet = s[0] === "sev-none" || s[0] === "sev-unknown";
-      return (ranked && i === ranked ? '<li class="divider">Not ranked: no working sensor for a delay number, or the sensor data is not in yet</li>' : "") +
+      return (ranked && i === ranked ? '<li class="divider">Not ranked: no working sensor for a delay number, or the sensor data is not in yet. With no working sensor, blocking reported in the first 5 minutes comes first</li>' : "") +
         '<li class="' + s[0] + '" data-id="f' + esc(e.id) + '"><div class="l1">' + (place[e.id] ? '<span class="rank">' + place[e.id] + "</span>" : "") +
         "<time>" + hm(e.time) + '</time><span class="road">Route ' + esc(e.route) + " " + esc(e.measured_direction || e.direction || "") +
         '</span><span class="lvl ' + s[0] + '">' + esc(s[1]) + "</span></div>" +
         (delayHtml(e) ? '<div class="l2">' + delayHtml(e) + "</div>" : "") +
         '<div class="l2">' + esc(e.type) + (e.place ? " · " + esc(e.place) : "") + " · " + minutesBetween(e.time, now) + " min ago</div>" +
-        '<div class="l2 speed">' + impactText(e) + "</div>" + (quiet ? "" : modelText(e) + cameraHtml(e)) + "</li>";
+        '<div class="l2 speed">' + impactText(e) + "</div>" + stateHtml(e) + (quiet ? "" : modelText(e) + cameraHtml(e)) + "</li>";
     }).join("") : '<li class="empty" style="border:0;cursor:default">No collision logged on a freeway stretch with sensors in the last ' +
       FUSED_MINUTES / 60 + " hours.</li>";
     return shownIds;
@@ -396,12 +425,12 @@
       "Each is followed for 90 minutes.</p>";
     if (us && us.events) {
       var ch = us.chance || {}, cs = ch.other_stations, cd = ch.other_days;
-      var ref = function (o, key, what) {
+      var chanceRef = function (o, key, what) {
         return !o ? "" : o[key] != null ? pct(o[key]) + " " + what + " (" + o.moments + " moments)"
           : what + ": too few moments yet (" + o.moments + ")";
       };
       var chance = function (key) {
-        var parts = [ref(cs, key, "at other stations at the same minutes"), ref(cd, key, "at the same stations and clock on other days")]
+        var parts = [chanceRef(cs, key, "at other stations at the same minutes"), chanceRef(cd, key, "at the same stations and clock on other days")]
           .filter(function (x) { return x; });
         return parts.length ? "Without an alarm: " + parts.join("; ") : "";
       };

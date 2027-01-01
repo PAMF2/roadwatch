@@ -3,7 +3,7 @@
 Every table below is copied from the results file named above it (file and section). Nothing is re-typed or rounded.
 Section headings are the originals; only their level changed. Study folders are under `research/`.
 The short version, the limits and the list of what did not help are in `README.md`.
-Sections 11 to 17 were added on 2026-12-31, section 18 on 2027-01-01. Where only some rows of a long table are shown, the line under the
+Sections 11 to 17 were added on 2026-12-31, sections 18 and 19 on 2027-01-01. Where only some rows of a long table are shown, the line under the
 heading says so; the whole table is in the file named there.
 
 Words used in all studies:
@@ -1451,3 +1451,72 @@ Study 15 (`research/where-it-works`, point 3) had already measured a wider form 
 What changed in the product because of it (`roadwatch/explain.py`, the page, `docs/PRODUCT.md`): the "unexplained, strong" tier is described as "nothing logged nearby when the alarm came out", no longer as candidates for something nobody has reported; beside the wide-rule count the scoreboard shows the count at the place (800 m, same route and direction, 10 to 60 minutes after the alarm) the wide count under its 3 km part alone, and what that part and the count at the place give without an alarm (other stations at the same minutes; the same stations at the same clock time on other stored days; in both only where the station was measuring and had no alarm in the hour before); the "minutes of lead" became the minutes from the alarm to the next entry under the wide rule. On a copy of the product's data of 31 December 2026: 32 such events, 16 followed under the wide rule, 12 under its 3 km part alone, 0 at the place; without an alarm 10.1% under the 3 km part and 1.1% at the place at other stations (104,802 moments), and 11 moments on other days, too few for a share. The product's tier is not the study's "silent" (the product looks on the same route and allows 10 minutes; the study looked within 3 km on any road and allowed 5), and the live reference is not the study's baseline; neither has been tested on 2026.
 
 Not measured: whether a never-followed alarm was a real event (the log is the only truth here); stalled vehicles and debris as types of their own (not in the 2024 file); roadwork from lane closures (no such field in 2024); weather (a proxy only); the strictest levels with any precision (7 to 35 silent alarms a month; March to August 2024 were not scored); 2026 beyond 33 hours of two storm days (a test needs about 1,500 such alarms and three weeks of stored log before them).
+
+
+## 19. Beside the delay: road state, message signs and dispatcher codes on a logged collision (small samples, 2027-01-01)
+
+Unlike the sections above, this one is not a sealed study and its tables are not copied from a results file in this repository. The numbers come from two working reports of 2027-01-01 that are not published here (a hunt for open dispatch sources, and a scan of other ways to frame the product), and from one count made with the product's own rule. **Everything measured on 2026-2027 data rests on two to three days of this installation's collection, in a holiday week, over New Year's night, in a storm: small samples, rules looked at after the data, no intervals. They are reasons to store data and show a cautious marker, not results.** The 2024 numbers are derived statistics of the XTraffic dataset (Gou et al., TraffiDent / XTraffic; CC BY-NC 4.0, not redistributed here), from the impact-triage study (section 17): its test span, November and December 2024, where a table says so, otherwise all its months of 2024 (22 March to 31 December).
+
+#### When the log closes and when the road is clear (2024, logged collisions with a queue in the first hour)
+
+"Queue": a measuring station between 0.5 mile downstream and 2 miles upstream of the collision at 80% of its usual speed or less. "Back to usual": the first 15 minutes without one.
+
+| | |
+|---|---|
+| collisions with a queue in the first hour (all spans of the study, 22 March to 31 December 2024; the rows below are about these) | 29,279 |
+| the log entry closes within 10 minutes of the loops' back to usual | 18% |
+| the log closes 10 minutes or more before the queue is gone | 54% (median 37 minutes early) |
+| the log closes 10 minutes or more after | 27.5% (median 36 minutes late) |
+| not back to usual in 3 hours | 7.5% |
+| rank correlation of the two durations | 0.15 |
+| a queue by the same rule at moments with nothing logged / at collisions | 26% / 47%: about half of the queues at collisions are background traffic |
+
+| queue visible 10 minutes after the log (test span, 2,545 collisions): minutes after the log | 30 | 60 | 90 | 120 |
+|---|---|---|---|---|
+| still slow | 70% | 46% | 28% | 18% |
+
+A model for the minutes to clear (fit 6,833, test 2,518): mean error 37.7 minutes with the loops against 42.4 for "always the median". Incident duration from the log entry alone (13,116 test collisions): mean error 37.0 minutes against 37.5 for the median; and sorting by the true duration puts 7.5% (5.7 to 9.8) of the future delay in the first 5%, below the log alone (16.8%). So duration is neither predictable here nor a stand-in for impact.
+
+#### Caltrans message signs as a second source (30 December 2026 14:02 to 1 January 2027 11:18, 45 hours)
+
+80 sign texts with CRASH, COLLISION, ACCIDENT or INCIDENT were seen (51 in district 4, 24 in district 7, 5 in district 6); 75 have a known start.
+
+| | loose match of the first report (same route or a route named in the text, within 25 km, any direction, the latest collision logged up to 120 minutes before) | strict rule of the product (`fuse.match_signs`: same route and direction, sign 0 to 10 km upstream, text first seen from 10 minutes before to 120 after the log, no other road named in the text, one text for one collision) |
+|---|---|---|
+| sign texts matched | 72 of 75 | |
+| collisions with a sign | 46 (about 25 a day) | 25 (2 / 18 / 5 on 30 December / 31 December / 1 January; about 13 a day) |
+| sign first seen after the log, median | 15 minutes (quartiles 6 to 26); 10 of 72 before the log | 22 minutes (quartiles 11 to 30); none before the log |
+| with no working sensor | 16 of 18 in the last 24 hours | 17 of 25; 1.3% of the 1,334 collisions without a sensor (with sensors: 8 of 909) |
+| text names blocked lanes | | 20 of 25 |
+| the same rule with the sign times moved one day earlier / later | | 1 collision (8 without the move) / 1 (16 without) |
+
+Of the 46 loosely matched collisions the strict rule keeps 15 and drops 31 (14: sign for the other direction; 5: farther than 10 km; 4: sign downstream; 3: the sign went to a nearer collision; 2: another route; 2: not on a stretch with stations; 1: no direction in the log); it marks 10 that the loose rule had not. With 8 km instead of 10 the strict rule gives 24 collisions, with 13 to 16 km 28. Whether a sign marks a heavier collision could not be measured: 2 sign-matched collisions had a loop outcome (0.0 and 3.4 vehicle-hours); by the dispatcher's lines 5 of 11 were major against 239 of 1,196.
+
+#### Dispatcher codes of the first 5 minutes (31 December 2026 17:20 to 1 January 2027 07:45, one night)
+
+1,196 logged collisions; 819 had a coded line within 5 minutes; 319 had a loop outcome (delay since the log; "heavy" = the top tenth, at least 7.7 vehicle-hours, 32 collisions).
+
+| | |
+|---|---|
+| first "blocking" line, minutes after the log | median 2 (367 of 458 within 5 minutes) |
+| first ambulance code | median 3 (42 of 60 within 5 minutes) |
+| SigAlert | median 22 (0 of 7 within 5 minutes) |
+| "blocking" in the first 5 minutes: heavy | 17 of 103 (16.5%), against 15 of 216 (6.9%) without |
+| share of collisions / of delay held by those with early "blocking" | 32% / 50% |
+| blocking of 2 or more lanes: heavy | 3 of 11 |
+| no signal on this sample | type "ambulance en route" 6 of 78; 6 or more lines in 5 minutes 10 of 129; overturned 0 of 11; big rig 0 of 8 |
+| early "blocking" and a loop delay of at least 0.5 vehicle-hours at log + 10 | 6 of 8 heavy against 8 of 16 for the loops alone (n = 132; threshold picked after looking; at 1 vehicle-hour or more, 1 of 3) |
+| "lanes open" after "blocking" | 38 of 390 collisions: the log tells when lanes reopened for about one in ten |
+
+No rule on these lines, alone or with the loops, reached 90% precision for a heavy collision.
+
+All counts of this table were made before the product's reading of "blocking" was tightened (2027-01-01): a line that denies or doubts it ("not blocking", "no lanes blocked", "unk if blkg", "not sure if blocking") no longer counts, and "blkd" now does. The stored rows hold no text, so the table could not be made again. On the one copy of the feed kept with its text (83 collisions logged 31 December 20:06 to 1 January 10:42): 43 lines had the code before and 42 after (3 lost, 2 gained); collisions with "blocking" at any time 27 before, 26 after; with the 5-minute marker 18 before, 16 after (2 lost, none gained).
+
+#### Other findings of the two reports
+
+- No open real-time source was found that is earlier than the highway patrol log. San Francisco fire calls (public domain licence, published daily, so not live): 5 of 24 logged collisions in the city matched, each call received 0.4 to 3.2 minutes after the log entry. The product first sees a log entry a median of 5 minutes after its logged minute (3,580 collisions; the feed itself lags 2 to 3 minutes).
+- Live, 79% of 1,202 collisions got a coded line, 71% within 10 minutes; 19.5% changed type, a median of 14 minutes after the log.
+
+What changed in the product because of it (`roadwatch/collect.py`, `triage.py`, `fuse.py`, the page, `docs/PRODUCT.md`, "Beside the impact"): the time a log entry leaves the feed and its last type are stored (`data/incident_closes.jsonl`), with when five codes were first written; the row of a logged collision shows whether the entry is open, "still slow" or "flowing again" from the loops (kept after the entry closes), a sign matched by the strict rule, and "blocking reported in the first 5 minutes", which is a second sort key among the collisions with no working sensor only. The survival table is shown as a note, not as a clock per collision.
+
+Not measured: anything about log-close times on 2026 data (stored from 1 January 2027; a check needs about 30 days); whether the blocking marker or a sign improves the order (the first report asks for 10 to 14 ordinary days with the rule fixed first, about 350 sign-matched collisions); the strict sign rule against any truth (the shifted-time count is the only check).

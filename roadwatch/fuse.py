@@ -34,6 +34,22 @@ from 0.5 mile downstream to 5 miles upstream of the collision, on its side of th
 two collisions in one queue both carry it, and `delay_now_split_vh` gives the equal share), largest first, with
 `rank` 1, 2, 3 ... Only collisions logged in the last 3 hours that have the sensors for it are ranked; the
 others follow, never mixed in, by class and then newest first, with `delay_status` saying why there is no number.
+Inside the class "no working sensor", and only there, the collisions of the last 3 hours with "blocking"
+reported in the first 5 minutes come first.
+
+Beside the impact, four things that do not come from the 3 km rule above:
+
+  log             whether the log entry is still in the highway patrol feed (`open`), when it was last seen
+                  there, and its type now (`collect.log_state`). Not known for an entry that left the feed
+                  before this was stored, or while the feed has not been fetched for 15 minutes
+  road state      "still slow" / "flowing again" / "no queue", from the loops now (`triage.road_state`), with the
+                  times; it does not depend on the log entry being open, and lasts as long as the rank
+  blocking        `blocking_5min`: a coded dispatcher line with "blocking" written at most 5 minutes after the
+                  logged minute (`flags`: when each of five codes was first written and first seen here)
+  sign            a Caltrans message sign with a crash or incident text, under the strict rule of
+                  `match_signs`: same route, the direction the log names, at most 10 km upstream along the
+                  road, text first seen from 10 minutes before to 120 minutes after the log, and no other
+                  road named in the text; one sign text counts for one collision, the nearest ahead of it
 
 For the test on this installation's own data, one row per fused collision is appended to `data/triage.jsonl` at
 the first cycle at or after log + 10 minutes, with what was known then (`decision_row`).
@@ -42,6 +58,7 @@ the first cycle at or after log + 10 minutes, with what was known then (`decisio
 """
 import datetime as dt
 import json
+import re
 
 import numpy as np
 
@@ -50,7 +67,7 @@ from .common import (OBS_MIN, append_jsonl, fmt, iter_jsonl, metres, now_pacific
                      step_of, time_of, write_json)
 
 RADIUS_M = 3000.0
-SLOW = 0.8
+SLOW = triage.SLOW
 VERY_SLOW = 0.5
 BLOCKED_MPH = 15.0
 KM_PER_MILE = 1.609344
@@ -60,6 +77,13 @@ ALARM_BEFORE, ALARM_AFTER = 30, 60
 WINDOW_STEPS = triage.OPEN_STEPS     # the impact is measured for 3 hours after the log, as long as the rank lasts
 RANKED_MINUTES = 5 * triage.OPEN_STEPS       # a collision keeps its rank this long: what the page asks for
 SETTLED_MIN = 60
+LOG_STALE_MIN = 15                   # the feed not fetched for this long: whether an entry is open is not known
+BLOCKING_MIN = 5                     # "blocking" written this soon after the log is the marker of the row
+SIGN_TEXT = re.compile(r"CRASH|COLLISION|ACCIDENT|INCIDENT", re.I)
+SIGN_LANES = re.compile(r"BLO?C?KE?D|CLSD|CLOSED", re.I)
+SIGN_ROAD = re.compile(r"\b([NSEW])[- ]?(\d{1,3})\b", re.I)          # "N-680", "W134": the road a text names
+SIGN_UP_KM = 10.0                    # as explain.SIGN_UP_KM, the distance signs already had here: not tuned
+SIGN_BEFORE_MIN, SIGN_AFTER_MIN = 10, 120
 # Measured once, on another year: the numbers are quoted as what was seen there, not as what this list does today.
 RANKING_NOTE = ("Sorted by the delay the sensors measure now: vehicle-hours lost per hour against the usual speed, "
                 "from half a mile past the collision to 5 miles before it, largest first. Two collisions in one "
@@ -78,6 +102,47 @@ RANKING_SOURCE = {"study": "research/impact-triage", "dataset": "XTraffic 2024 (
                   "url": "https://www.kaggle.com/datasets/gpxlcj/xtraffic", "licence": "CC BY-NC 4.0"}
 DEFINITION = ("Collisions the highway patrol already logged, with the traffic impact measured by the sensors. The "
               "police log is the source of truth, so this is not a detection by roadwatch.")
+# The three notes under the list. Every number in them is named with where it was seen; none is a promise.
+ROAD_STATE_NOTE = ("Still slow / flowing again is read from the loop sensors, not from the log, and stays on the row "
+                   "after the log entry has closed. Still slow: a measuring station between half a mile past the "
+                   "collision and 2 miles before it was at 80% of its usual speed or less in the last 15 minutes, in "
+                   "a queue that began within an hour of the log. Flowing again: no such station for 15 minutes. "
+                   "It does not say that the collision made the queue: in the 2024 study below such a queue was "
+                   "seen at 47% of logged collisions and at 26% of moments with nothing logged, so about half of "
+                   "these queues are background traffic. From that study (highway patrol log of 2024 with the "
+                   "sensor data of the XTraffic dataset, Gou et al.; CC BY-NC 4.0, non-commercial use only), "
+                   "2,545 collisions of November and December 2024 with a queue visible 10 minutes after the log: the "
+                   "road was still slow 30 / 60 / 90 / 120 minutes after the log in 70 / 46 / 28 / 18% of them. "
+                   "That is a table over all such collisions, not a clock for this one. The log seldom tells "
+                   "when the road is clear: of 29,279 collisions with a queue, over all the months of 2024 that "
+                   "the study used (22 March to 31 December), the entry closed within 10 minutes "
+                   "of the loops' return to usual in 18%, at least 10 minutes earlier in 54% and later in 27.5%. "
+                   "Nothing of this has been confirmed on 2026 data: the time a log entry closes is stored only "
+                   "since 1 January 2027.")
+SIGN_NOTE = ("Shown on a Caltrans sign: a message sign on the same route and direction, at most 10 km before the "
+             "collision along the road, showed a crash or incident text first seen between 10 minutes before and "
+             "120 minutes after the log; the words are the sign's. A text that names another road does not count, "
+             "and one sign text counts for one collision, the nearest ahead of it. A Caltrans operator writes the "
+             "sign, so it is a second source where no sensor works; it is not a verified link and not an earlier "
+             "one. On 30 December 2026 to 1 January 2027 (45 hours, a holiday week, a storm) 25 logged collisions "
+             "had such a sign, 17 of them with no working sensor: 1.3% of the 1,334 collisions without a sensor. "
+             "The text was first seen 22 minutes after the log (median; never before it; signs are read every 4 "
+             "minutes). With the sign times moved one day earlier or later the rule still matched 1 collision "
+             "where it had matched 8, and 1 where it had matched 16, so about one match in ten may be chance. A "
+             "looser match (same route, 25 km, any direction) had given 46 "
+             "collisions; the strict rule keeps 15 of them, drops 31 and adds 10. Whether a sign marks a heavier "
+             "collision has not been measured.")
+BLOCKING_NOTE = ("Blocking reported in the first 5 minutes: a line of the dispatcher's log written at most 5 minutes "
+                 "after the logged minute carried a code for blocked lanes (read by a list of patterns, best effort; "
+                 "the text is not kept). Among the collisions with no working sensor logged in the last 3 hours "
+                 "these come first; where sensors measure, the order by delay is unchanged. The evidence is small: "
+                 "in one holiday night, 31 December 2026 to 1 January 2027, 319 collisions with sensors, the 32% "
+                 "with such a line held 50% of the delay measured in the three hours after the log (17 of 103 "
+                 "were among the heaviest tenth, against 15 of 216 without). One night, and the rule was not "
+                 "fixed before looking. Those counts were made before the reading was tightened: a line that "
+                 "denies or doubts it (not blocking, no lanes blocked, unknown if blocking) no longer counts, "
+                 "and BLKD now does; the counts were not made again, because the text of the lines is not kept.")
+NOTES = {"road_state": ROAD_STATE_NOTE, "sign": SIGN_NOTE, "blocking": BLOCKING_NOTE}
 
 
 def fused_path():
@@ -145,11 +210,77 @@ def impact(V, U, pm):
             "stations_measuring": int(meas.any(0).sum())}
 
 
-def build(det, incidents, alarms, cams, tier_order, newest, hours=24, now=None):
+def match_signs(road, collisions, signs):
+    """The strict match of message signs to logged collisions: {collision id: sign}.
+
+    road: explain.Road; collisions: dicts with id, logged, route, direction (as the log names it: without one
+    there is no match), lat, lon; signs: spans of context.load_signs. A sign text counts when it reads CRASH,
+    COLLISION, ACCIDENT or INCIDENT, the sign stands on the same route and direction, from 0 to 10 km upstream of
+    the collision along the road (positions as in triage.position), and the text was first seen from 10 minutes
+    before to 120 minutes after the log, both ends included. A text that names a road ("CRASH W-80", "INCIDENT /
+    W134 ...") counts only for that road. One sign text counts for one collision: the nearest
+    one downstream of it. A collision with several such signs gets the nearest. The returned sign holds
+    message, name, km_upstream, since, until, minutes_after_log and lanes (the text names blocked lanes)."""
+    by_road = {}
+    for c in collisions:
+        if c.get("direction") and c.get("logged"):
+            by_road.setdefault((c["route"], c["direction"]), []).append(c)
+    where, out = {}, {}
+    for s in signs:
+        on = by_road.get((s["route"], s["direction"]))
+        if not on or not SIGN_TEXT.search(s["message"]):
+            continue
+        named = {(int(n), w.upper()) for w, n in SIGN_ROAD.findall(s["message"])}
+        if named and (s["route"], s["direction"]) not in named:
+            continue                                      # the sign tells of a crash on another road
+        x_sign = triage.position(road, s["route"], s["direction"], s["lat"], s["lon"])
+        if x_sign is None:
+            continue
+        since, best = parse_time(s["since"]), None
+        for c in on:
+            after = (since - parse_time(c["logged"])).total_seconds() / 60
+            if not -SIGN_BEFORE_MIN <= after <= SIGN_AFTER_MIN:
+                continue
+            if c["id"] not in where:
+                where[c["id"]] = triage.position(road, c["route"], c["direction"], c["lat"], c["lon"])
+            if where[c["id"]] is None:
+                continue
+            up = (x_sign - where[c["id"]]) * KM_PER_MILE
+            if 0 <= up <= SIGN_UP_KM and (best is None or up < best[0]):
+                best = (up, int(after), c["id"])
+        if best and (best[2] not in out or best[0] < out[best[2]]["km_upstream"]):
+            out[best[2]] = {"message": s["message"], "name": s["name"], "km_upstream": round(float(best[0]), 1),
+                            "since": s["since"], "until": s["until"], "minutes_after_log": best[1],
+                            "lanes": bool(SIGN_LANES.search(s["message"]))}
+    return out
+
+
+def blocking_early(flags, logged):
+    """Whether "blocking" was written at most 5 minutes after the logged minute. flags: the incident's entry of
+    collect.flags_of, or None."""
+    b = (flags or {}).get("blocking")
+    return bool(b) and parse_time(b["time"]) <= parse_time(logged) + dt.timedelta(minutes=BLOCKING_MIN)
+
+
+def _log(log_state, ident, now):
+    """The state of the log entry itself (see the module text), or None when nothing is known of it."""
+    if not log_state:
+        return None
+    o = log_state["open"].get(ident)
+    if o:
+        fresh = now - parse_time(log_state["fetched"]) <= dt.timedelta(minutes=LOG_STALE_MIN)
+        return {"open": True if fresh else None, "last_seen": log_state["fetched"], "type": o["type"]}
+    c = log_state["closed"].get(ident)
+    return c and {"open": False, "last_seen": c["last_seen"], "gone": c["gone"], "type": c["type"]}
+
+
+def build(det, incidents, alarms, cams, tier_order, newest, hours=24, now=None, signs=(), flags=None,
+          log_state=None):
     """Fused events for the collisions logged in the last `hours` before the newest scored step `newest`.
     det: the detector (station table, day arrays, usual profiles); incidents: rows of data/incidents.jsonl;
     alarms: rows of data/alarms.jsonl; cams: cameras.Cameras or None; now: the Pacific wall clock for the age
-    (default: the end of the newest sensor step)."""
+    (default: the end of the newest sensor step); signs: message sign spans (context.load_signs); flags: codes
+    of the dispatcher's lines per incident (collect.flags_of); log_state: collect.log_state."""
     from .explain import Road
     S = det.S
     g1 = newest + 1
@@ -190,7 +321,9 @@ def build(det, incidents, alarms, cams, tier_order, newest, hours=24, now=None):
         e = {"id": r["id"], "tier": "fused", "time": r["logged"], "type": r["type"], "place": r.get("place", ""),
              "route": r["route"], "direction": r.get("direction"), "lat": r["lat"], "lon": r["lon"],
              "district": int(S.district.values[idx[np.argmin(d)]]), "data_to": fmt(t_newest),
-             "age_min": int((now - t).total_seconds() // 60), "_first_seen": r.get("first_seen")}
+             "age_min": int((now - t).total_seconds() // 60), "_first_seen": r.get("first_seen"),
+             "log": _log(log_state, r["id"], now), "flags": (flags or {}).get(r["id"])}
+        e["blocking_5min"] = blocking_early(e["flags"], r["logged"])
         r0 = step_of(t) - 1 - g0                          # the step before the one that holds the logged time
         if r0 + 1 < first_data:
             continue                                      # logged before the sensors were collected here
@@ -235,10 +368,19 @@ def build(det, incidents, alarms, cams, tier_order, newest, hours=24, now=None):
                         "direction": r.get("direction") or (best or {}).get("measured_direction")})
         out.append(e)
     # ---- delay now (triage.py), and the order of the list
-    delays = triage.measure(Road(S), speed, det.rows("flow", g0, g1), U, obs, g0, newest, located)
+    road = Road(S)
+    delays = triage.measure(road, speed, det.rows("flow", g0, g1), U, obs, g0, newest, located)
+    shown = match_signs(road, [{**c, "direction": e["direction"]} for c, e in zip(located, out)], signs)
     for e in out:
         m = delays[e["id"]]
         n = m["now"] or {}
+        e["sign"] = shown.get(e["id"])
+        if e["sign"]:                                     # a text counts as up until 10 minutes after it was last seen
+            e["sign"]["up"] = now <= parse_time(e["sign"]["until"]) + dt.timedelta(minutes=10)
+        q = m["road"]
+        e["road_state"] = q and {"state": q["state"], **({} if "last" not in q else {
+            "slow_from": fmt(time_of(q["first"])), "slow_to": fmt(time_of(q["last"] + 1)),
+            "slow_to_minutes_after_log": int((time_of(q["last"] + 1) - parse_time(e["time"])).total_seconds() // 60)})}
         e.update({"delay_now_vh": n.get("delay_vh"), "delay_now_split_vh": n.get("delay_split_vh"),
                   "delay_since_log_vh": m["since_log"], "stations_used": n.get("stations_used", 0),
                   "covered_miles": n.get("covered_miles"), "sharing": n.get("sharing"),
@@ -252,7 +394,10 @@ def build(det, incidents, alarms, cams, tier_order, newest, hours=24, now=None):
             e["cameras"] = cams.near(e["route"], e.get("measured_direction") or e.get("direction"),
                                      e["lat"], e["lon"]) if have else None
     out.sort(key=lambda e: e["time"], reverse=True)
-    out.sort(key=lambda e: e["severity_rank"])            # not ranked: by severity, then newest first
+    # not ranked: by severity, then newest first; with no working sensor, and only there, the collisions of the
+    # last 3 hours with blocking reported in the first 5 minutes come before the others
+    out.sort(key=lambda e: (e["severity_rank"], not (e["blocking_5min"] and e["severity"] == "no working sensor"
+                                                     and e["age_min"] <= RANKED_MINUTES)))
     # ranked: the largest delay now first; equal delays (most often 0) by the class now, then newest first
     out.sort(key=lambda e: (1, 0, 0) if e["delay_now_vh"] is None else (0, -e["delay_now_vh"], RANK[e["severity_now"]]))
     for i, e in enumerate(out):
@@ -268,6 +413,8 @@ def decision_row(e, now):
     d, then = e.get("_decision") or {}, e.get("_then") or {}
     unknown = e["severity"] if e["severity_rank"] >= RANK["no working sensor"] else "waiting for data"
     return {"id": e["id"], "logged": e["time"], "first_seen": e.get("_first_seen"), "written": fmt(now),
+            "flags": e.get("flags"), "blocking_5min": e.get("blocking_5min"),
+            "sign_since": (e.get("sign") or {}).get("since"),
             "type": e["type"], "place": e["place"], "route": e["route"],
             "direction": e.get("direction") or e.get("measured_direction"),
             "direction_inferred": e["direction_inferred"], "lat": e["lat"], "lon": e["lon"],
@@ -315,22 +462,24 @@ def summary(events, newest_time):
     return s
 
 
-def update(det, incidents, alarms, cams, tier_order, now=None):
+def update(det, incidents, alarms, cams, tier_order, now=None, signs=(), flags=None, log_state=None):
     """Build the fused events from the detector's current arrays, write data/fused.json and append the rows of
-    data/triage.jsonl that are due. now: the Pacific wall clock (default: the computer's)."""
+    data/triage.jsonl that are due. now: the Pacific wall clock (default: the computer's); signs, flags,
+    log_state: see build."""
     state = read_json(det.state_path, {"last_scored": {}})
     if not state["last_scored"]:
         return None
     newest = max(state["last_scored"].values())
     now = now or now_pacific()
-    events = build(det, incidents, alarms, cams, tier_order, newest, now=now)
+    events = build(det, incidents, alarms, cams, tier_order, newest, now=now, signs=signs, flags=flags,
+                   log_state=log_state)
     stored = store_decisions(events, now)
     for e in events:
         for k in [k for k in e if k.startswith("_")]:     # working values
             del e[k]
     newest_time = fmt(time_of(newest) + dt.timedelta(minutes=5))
     out = {"built": newest_time, "definition": DEFINITION, "ranking_note": RANKING_NOTE,
-           "ranking_source": RANKING_SOURCE, "stored": stored,
+           "ranking_source": RANKING_SOURCE, "notes": NOTES, "stored": stored,
            "severities": list(SEVERITIES),
            "thresholds": {"slow_ratio": SLOW, "very_slow_ratio": VERY_SLOW, "blocked_mph": BLOCKED_MPH,
                           "radius_km": RADIUS_M / 1000},

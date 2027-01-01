@@ -12,7 +12,9 @@ the public incident log of the California Highway Patrol. On a live map it shows
 
 1. **Logged collisions with measured impact**: each collision in the police log on a stretch with sensors, with what
    the sensors measure there (speed against usual, queue, minutes of slow traffic), sorted by the delay measured
-   now. The police log says "collision"; roadwatch only measures.
+   now. The police log says "collision"; roadwatch only measures. Beside it, each with its source: whether the
+   log entry is still open, whether the loops say the road is still slow or flowing again, a Caltrans message
+   sign that shows the crash (strict match), and blocking reported in the first 5 minutes.
 2. **Sensor alarms**: places where a model sees traffic change in a way that often follows a collision.
 3. **An explanation for every sensor alarm**, from open sources: a logged incident nearby or downstream, road
    works, recurring congestion, a message sign, or "unexplained". Unexplained means that nothing was logged
@@ -234,6 +236,13 @@ holds, and how many collisions a day an operator must look at to cover half of i
 
 - The page sorts its logged collisions by that measured delay (`roadwatch/triage.py`). The model adds 5.1 points
   (2.4 to 8.4) and is not shipped.
+- **Beside the delay, the row says what the road and two other sources show** (`RESULTS.md`, section 19;
+  `docs/PRODUCT.md`, "Beside the impact"). "Still slow / flowing again" comes from the loops, not from the log:
+  in 2024 the log entry closed within 10 minutes of the loops' return to usual for 18% of the queued
+  collisions, and about half of the queues at collisions were background traffic. A Caltrans sign matched by a
+  strict rule marked 25 collisions in 45 hours, 17 of them where no sensor works. Blocking reported in the
+  first 5 minutes is a second sort key among the collisions without a sensor only. The last two rest on two
+  to three holiday days: small samples, not tests.
 - **Only half can be ranked**: 53% of the logged freeway collisions of 2024 had the sensors for it (district 7: 37%).
 - **The order reads the state of the road more than the collision.** Of the collisions that turned heavy, 38% had
   no visible queue at 10 minutes, and no order found them (the first 5% of the model's order holds 7% of those).
@@ -461,9 +470,9 @@ which commands to run for each study.
 | `research/sensors-first` | alarms with nothing logged nearby: what follows them, against two chance levels; levels fixed on November, reported on December 2024 (no working tables) |
 
 Tests of the product: `python -m unittest discover -s tests`, or `python -m pytest tests -q` (name the folder:
-plain `pytest` would also collect the research scripts). 66 tests; on 2027-01-01, Windows, Python 3.11, in a clone
-of this repository without `xgboost`: 62 pass, 4 are skipped (2 need the research booster file, its two score files
-and `xgboost`, none of which is here; 2 need research data). Of the 11 added on 2027-01-01, 2 cover the count of
+plain `pytest` would also collect the research scripts). 78 tests; on 2027-01-01, Windows, Python 3.11, in a clone
+of this repository without `xgboost`: 74 pass, 4 are skipped (2 need the research booster file, its two score files
+and `xgboost`, none of which is here; 2 need research data). Of the 11 added on 2027-01-01 with the unexplained tier and the memory bounds, 2 cover the count of
 incidents logged at the place (narrower than the wide rule in distance, direction and time) and the chance
 reference (other measuring stations at the same minutes, the same station on other stored days); 2 cover the
 matching of alarms to the incident log (window edges, radius, a log that is not in time order); and 7 cover what
@@ -475,4 +484,9 @@ are held without the older ones, and the detector remembers the alarms of the la
 measurement on a made-up road (all four directions, stations that do not measure or have no usual speed), the
 order of the list with the unranked last, the page's 3-hour request holding every rank, the inferred direction,
 the row stored once at 10 minutes after the log, the two retentions, the log lines kept as codes without their
-text, the class going down again, and the alerts keeping their own order under the rate limit.
+text, the class going down again, and the alerts keeping their own order under the rate limit. The 12 added with
+the road state (2027-01-01) cover the strict sign match (direction, a road named in the text, upstream only,
+the time edges), the codes read from the dispatcher's lines per incident (blocking that is denied or doubted is not
+blocking), the close time (stored once when the
+entry leaves the feed, not when a fetch fails or comes back cut), the still slow / flowing again states, and
+the blocking marker as a sort key among the collisions without a sensor only.

@@ -21,7 +21,7 @@ import json
 import re
 import time
 
-from .common import DISTRICTS, append_jsonl, fmt, http_get, log, now_pacific, path, read_json, read_jsonl, write_json
+from .common import DISTRICTS, append_jsonl, fmt, http_get, iter_jsonl, log, now_pacific, path, read_json, write_json
 
 LCS = "https://cwwp2.dot.ca.gov/data/d%d/lcs/lcsStatusD%02d.json"
 CMS = "https://cwwp2.dot.ca.gov/data/d%d/cms/cmsStatusD%02d.json"
@@ -176,8 +176,9 @@ def fetch_signs():
 
 def load_signs(since=None):
     """All spans of incident texts, finished and still up, optionally only those seen at or after `since`."""
-    rows = read_jsonl(signs_log_path()) + read_json(signs_now_path(), {"signs": []})["signs"]
-    return [s for s in rows if since is None or s["until"] >= since]
+    keep = lambda s: since is None or s["until"] >= since
+    return ([s for s in iter_jsonl(signs_log_path()) if keep(s)] +         # streamed: the log of spans grows
+            [s for s in read_json(signs_now_path(), {"signs": []})["signs"] if keep(s)])
 
 
 def main():

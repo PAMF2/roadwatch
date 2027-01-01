@@ -79,6 +79,8 @@ def main():
     tiers = [t["name"] for t in model.tiers]
     recent_incidents = Tail(collect.incidents_path, "logged", hours=27)
     recent_alarms = Tail(detect.alarms_path, "alarm_time", hours=27)
+    recent_lines = Tail(collect.details_path, "seen", hours=27)       # the coded lines of the dispatcher's log
+    recent_closes = Tail(collect.closes_path, "gone", hours=27)       # the log entries that left the feed
 
     wait = CYCLE_S
     while True:
@@ -103,7 +105,10 @@ def main():
                                        "unexplained_strong": ex["summary"]["unexplained_strong"]}
             t = det.tracked(day_of(now_pacific()))
             status["thresholds"] = t["thresholds"] if t else "fixed"
-            fused = fuse.update(det, recent_incidents.get(), recent_alarms.get(), cams, tiers)
+            fused = fuse.update(det, recent_incidents.get(), recent_alarms.get(), cams, tiers,
+                                signs=context.load_signs(fmt(now_pacific() - dt.timedelta(hours=27))),
+                                flags=collect.flags_of(recent_lines.get()),
+                                log_state=collect.log_state(recent_closes.get()))
             if fused:
                 status["fused"] = fused["summary"]["by_severity"]
                 status["triage_rows"] = fused["stored"]

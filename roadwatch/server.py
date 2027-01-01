@@ -9,7 +9,12 @@
                             newest 5-minute step, times 12 for a rate per hour; `rank`, `stations_used`, `age_min`);
                             collisions without a number (`delay_status` says why) come after the ranked ones.
                             `rank` counts over every collision ranked in the state (3 hours after the log): ask
-                            for minutes=180 or more to get all of them, 1, 2, 3 ... without a gap
+                            for minutes=180 or more to get all of them, 1, 2, 3 ... without a gap.
+                            Per collision also `log` (is the log entry still in the feed, when last seen, its
+                            type now), `road_state` (still slow / flowing again / no queue, from the loops),
+                            `sign` (a Caltrans message sign matched by the strict rule of fuse.match_signs),
+                            `flags` and `blocking_5min` (codes of the dispatcher's lines); `notes` says what
+                            is known about each and how little
   /api/scoreboard           the live scoreboard beside the sealed-test numbers of the model manifest; under
                             `explained.unexplained_strong` the two follow-up counts of the alarms with nothing
                             logged nearby (`incident_logged_later`: wide rule; `followed_nearby`: its 3 km part
@@ -114,7 +119,7 @@ class App:
         for e in events:
             e["age_min"] = int((now - dt.datetime.strptime(e["time"], "%Y-%m-%d %H:%M")).total_seconds() // 60)
         return {"now": fmt(now), "minutes": minutes, "built": f["built"], "definition": f["definition"],
-                "ranking_note": fuse.RANKING_NOTE, "ranking_source": fuse.RANKING_SOURCE,
+                "ranking_note": fuse.RANKING_NOTE, "ranking_source": fuse.RANKING_SOURCE, "notes": fuse.NOTES,
                 "ranked_minutes": fuse.RANKED_MINUTES, "severities": list(fuse.SEVERITIES), "events": events}
 
     def scoreboard(self):

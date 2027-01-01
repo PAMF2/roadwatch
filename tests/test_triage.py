@@ -182,6 +182,7 @@ class FusedList(unittest.TestCase):
         self.day, self.blind = day, cols[(x >= x[spots[2]] - 3) & (x <= x[spots[2]] + 6)]
         det.day("obs", day)[96:150, self.blind] = 0
         s = [S.iloc[int(cols[k])] for k in spots]
+        self.before_blind = S.iloc[int(up(spots[2], 5)[0])]      # the next station upstream of the third spot
         self.way = s[0]["dir"]
         self.row = row = lambda i, k, t, way=True: incident_row(
             i, "1183-Trfc Collision-Unkn Inj", t, float(s[k].lat), float(s[k].lon),
@@ -209,6 +210,65 @@ class FusedList(unittest.TestCase):
         self.assertEqual((big["age_min"], big["direction_inferred"]), (43, False))
         self.assertEqual(big["same_collision_as"], None)
         self.assertEqual(fresh["same_collision_as"], None, "40 minutes apart: another collision in the same queue")
+
+    def test_blocking_first_only_where_no_sensor_works(self):
+        """Blocking reported in the first 5 minutes is a second key inside "no working sensor", for 3 hours; the
+        order by delay of the collisions with sensors does not move."""
+        from roadwatch import fuse
+        block = lambda hm: {"blocking": {"time": "2026-12-30 " + hm, "seen": "2026-12-30 " + hm}}
+        incidents = self.incidents + [self.row("BLIND-B", 2, "2026-12-30 11:50"), self.row("BLIND-LATE", 2, "2026-12-30 12:00"),
+                                      self.row("BLIND-NEW", 2, "2026-12-30 12:20"), self.row("BLIND-OLD", 2, "2026-12-30 08:40"),
+                                      self.row("WAIT-B", 0, "2026-12-30 12:38"), self.row("WAIT-NEW", 0, "2026-12-30 12:41")]
+        flags = {"SMALL": block("12:03"), "BLIND-B": block("11:55"), "BLIND-LATE": block("12:06"), "BLIND-OLD": block("08:41"),
+                 "WAIT-B": block("12:39")}
+        ev = fuse.build(self.det, incidents, [], None, [], self.newest, flags=flags)
+        self.assertEqual([e["id"] for e in ev], ["FRESH", "BIG", "SMALL", "BLIND-B", "BLIND-NEW", "BLIND", "BLIND-LATE", "BLIND-OLD",
+                                                 "WAIT-NEW", "WAIT-B"],
+                         "ranked by delay as before; then blocking in the first 5 minutes, then newest first; in another "
+                         "class without a rank (waiting for data) the marker moves nothing")
+        by = {e["id"]: e for e in ev}
+        self.assertEqual([e["rank"] for e in ev], [1, 2, 3] + [None] * 7)
+        self.assertEqual([i for i in by if by[i]["blocking_5min"]], ["SMALL", "BLIND-B", "BLIND-OLD", "WAIT-B"],
+                         "6 minutes after the log is not the first 5; the old one has the marker but not the place")
+        self.assertEqual({by[i]["severity"] for i in by if i.startswith("BLIND")}, {"no working sensor"})
+        self.assertEqual({by[i]["severity"] for i in by if i.startswith("WAIT")}, {"waiting for data"})
+        self.assertGreater(by["BLIND-OLD"]["age_min"], fuse.RANKED_MINUTES)
+
+    def test_log_state_road_state_and_sign_on_the_row(self):
+        from roadwatch import common, fuse
+        at = lambda hm: dt.datetime.strptime("2026-12-30 " + hm, "%Y-%m-%d %H:%M")
+        b = self.before_blind
+        sign = {"id": "7", "route": int(b.fwy), "direction": b["dir"], "lat": float(b.lat), "lon": float(b.lon),
+                "name": "a sign", "message": "CRASH AHEAD / 2 RIGHT LNS BLKD", "since": "2026-12-30 12:22",
+                "until": "2026-12-30 12:30", "district": 4}
+        log_state = {"fetched": "2026-12-30 12:29", "open": {"BIG": {"type": "1179-Trfc Collision-1141 Enrt"}},
+                     "closed": {"SMALL": {"id": "SMALL", "last_seen": "2026-12-30 12:21", "gone": "2026-12-30 12:25",
+                                          "type": "1182-Trfc Collision-No Inj"}}}
+        out = fuse.update(self.det, self.incidents, [], None, [], now=at("12:31"), signs=[sign], log_state=log_state)
+        by = {e["id"]: e for e in out["events"]}
+        self.assertEqual(by["BIG"]["log"], {"open": True, "last_seen": "2026-12-30 12:29", "type": "1179-Trfc Collision-1141 Enrt"})
+        self.assertEqual((by["SMALL"]["log"]["open"], by["SMALL"]["log"]["last_seen"]), (False, "2026-12-30 12:21"))
+        self.assertIsNone(by["BLIND"]["log"], "nothing is known of an entry that was never seen open or closing")
+        self.assertEqual((by["BIG"]["road_state"]["state"], by["BIG"]["road_state"]["slow_from"]),
+                         ("still slow", "2026-12-30 11:45"), "slow from the step that holds the logged minute")
+        self.assertEqual(by["SMALL"]["road_state"]["state"], "still slow", "the loops, whatever the log: the entry has closed")
+        self.assertIsNone(by["BLIND"]["road_state"], "no working sensor: no state is claimed")
+        self.assertEqual([i for i in by if by[i]["sign"]], ["BLIND"])
+        s = by["BLIND"]["sign"]
+        self.assertEqual((s["message"], s["minutes_after_log"], s["lanes"], s["up"]),
+                         ("CRASH AHEAD / 2 RIGHT LNS BLKD", 12, True, True))
+        self.assertTrue(0 < s["km_upstream"] <= 10)
+        self.assertEqual(set(common.read_json(fuse.fused_path())["notes"]), {"road_state", "sign", "blocking"})
+        row = [r for r in common.read_jsonl(fuse.triage_path()) if r["id"] == "BLIND"][0]
+        self.assertEqual((row["sign_since"], row["blocking_5min"], row["flags"]), ("2026-12-30 12:22", False, None))
+        self.det.day("speed", self.day)[147:150, :] = 62.0         # 12:15 to 12:30: nothing slow any more
+        fuse._stored["path"] = None
+        late = fuse.update(self.det, self.incidents, [], None, [], now=at("12:50"), signs=[sign], log_state=log_state)
+        by = {e["id"]: e for e in late["events"]}
+        self.assertEqual(by["BIG"]["road_state"], {"state": "flowing again", "slow_from": "2026-12-30 11:45",
+                                                   "slow_to": "2026-12-30 12:15", "slow_to_minutes_after_log": 28})
+        self.assertIsNone(by["BIG"]["log"]["open"], "the feed was last read 21 minutes ago: open or not is not known")
+        self.assertFalse(by["BLIND"]["sign"]["up"], "last seen 20 minutes ago")
 
     def test_page_request_holds_every_rank(self):
         """The sensor data runs behind the clock: a collision can still be ranked when the clock says it was

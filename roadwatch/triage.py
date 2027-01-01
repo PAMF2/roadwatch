@@ -26,6 +26,16 @@ For a logged collision with a route and a direction:
                   3 hours before it is split equally, 1/k to each, so that a vehicle-hour is counted once; log
                   entries of one collision (same route and direction, within 2 miles and 30 minutes of an
                   earlier entry) count once
+  queue at a step a measuring station with a usual speed, between 0.5 mile downstream and 2 miles upstream of
+                  `x`, at 80% of its usual speed or less (the study's queue starts at such a station); not
+                  known when no station there measures
+  road state      from the queue of every step since the logged minute, a step that is not known counting as
+                  the one before it: "still slow" while a queue that began in the first 60 minutes has not
+                  been gone for 15 minutes (three steps), "flowing again" once it has, "no queue" when none
+                  began in the first 60 minutes. This is the study's "back to usual" rule read at the newest
+                  step instead of once in hindsight: the study took the first 15 minutes without a queue, the
+                  badge goes back to "still slow" if the queue returns. No state when none of the last three
+                  steps is known, or after the 3 hours
 
 What is approximated, against the study this follows:
 
@@ -50,6 +60,11 @@ SCENE_UP_MI = 2.0                    # one measuring station must lie this close
 MIN_COVER = 0.5                      # share of the stretch the measuring stations must cover
 V_MIN = 5.0                          # speeds under 5 mph count as 5 (a stopped loop would give endless delay)
 OPEN_STEPS = 36                      # a collision is "open" for 3 hours after its logged minute
+SLOW = 0.8                           # a station is slow at this share of its usual speed or less
+QUEUE_UP_MI = 2.0                    # a queue is a slow station from 0.5 mile downstream to this far upstream
+QUEUE_FIRST_STEPS = 12               # only a queue that begins in the first 60 minutes is followed
+CLEAR_STEPS = 3                      # back to usual: 15 minutes without a queue
+STILL_SLOW, FLOWING, NO_QUEUE = "still slow", "flowing again", "no queue"
 MERGE_MI, MERGE_MIN = 2.0, 30        # log entries this close on one road are one collision
 DECIDE_MIN = 10                      # the stored row: what was known 10 minutes after the log
 LOOK_BACK = 2                        # the newest step with the sensors is looked for this many steps back
@@ -130,6 +145,34 @@ def delay(speed, flow, usual, obs, u, shared=None):
     return out
 
 
+def queue(speed, usual, obs, u):
+    """Whether there is a queue at the scene at every step: 1 yes, 0 no, NaN not known (no station between 0.5
+    mile downstream and 2 miles upstream measures and has a usual speed). Arrays [steps, stations of the
+    stretch]; u: miles upstream of the collision."""
+    scene = u <= QUEUE_UP_MI
+    with np.errstate(invalid="ignore"):
+        known = (obs[:, scene] >= OBS_MIN) & np.isfinite(speed[:, scene]) & (usual[:, scene] > 0)
+        slow = known & (speed[:, scene] <= SLOW * usual[:, scene])
+    return np.where(known.any(1), slow.any(1).astype(float), np.nan)
+
+
+def road_state(q):
+    """The state of the road now from `q`, the queue of every step from the one that holds the logged minute to
+    the newest (see `queue`). None when none of the last three steps is known; else a dict with
+      state       "still slow", "flowing again" or "no queue"
+      first, last the first and the last step with a queue (numbers into q), for the two first states."""
+    known = np.isfinite(q)
+    if not known[-CLEAR_STEPS:].any():
+        return None
+    at = np.maximum.accumulate(np.where(known, np.arange(len(q)), -1))      # the last known step at or before each
+    f = np.where(at >= 0, q[np.maximum(at, 0)], 0.0) > 0
+    if not f[:QUEUE_FIRST_STEPS].any():
+        return {"state": NO_QUEUE}
+    steps = np.nonzero(f)[0]
+    first, last = int(steps[0]), int(steps[-1])
+    return {"state": STILL_SLOW if last >= len(q) - CLEAR_STEPS else FLOWING, "first": first, "last": last}
+
+
 def merge(items):
     """Log entries of one collision: in time order on each road, an entry within 2 miles and 30 minutes of an
     earlier kept entry is merged into it. items: dicts with id, route, direction, x, step, minute. Sets
@@ -172,7 +215,9 @@ def measure(road, speed, flow, usual, obs, g0, newest, incidents):
       status     why `now` is None: no working sensor / waiting for data / older than 3 hours / no direction ...
       since_log  vehicle-hours (whole stretch) summed over the known steps from the logged minute on, at most 3 hours
       decision   the same values as `now` at the step that holds the logged minute (the newest step known 10
-                 minutes after the log; one of the two before it when that one has no sensors), or None."""
+                 minutes after the log; one of the two before it when that one has no sensors), or None
+      road       the state of the road now (`road_state`, with `first` and `last` as global steps), or None:
+                 only while the collision is at most 3 hours old."""
     T = len(speed)
     items = []
     for r in incidents:
@@ -192,7 +237,8 @@ def measure(road, speed, flow, usual, obs, g0, newest, incidents):
                 cover[a:b, it["cols"]] += 1
     out = {}
     for it in items:
-        res = {"x": it["x"], "merged_into": it["merged_into"], "now": None, "since_log": None, "decision": None}
+        res = {"x": it["x"], "merged_into": it["merged_into"], "now": None, "since_log": None, "decision": None,
+               "road": None}
         out[it["id"]] = res
         i0 = it["step"]
         if it["x"] is None:
@@ -220,6 +266,12 @@ def measure(road, speed, flow, usual, obs, g0, newest, incidents):
                 res["now"]["step"] = step
             else:
                 res["status"] = NO_SENSOR
+            if i0 >= first:
+                k = i0 - g0
+                res["road"] = road_state(queue(speed[k:b, c], usual[k:b, c], obs[k:b, c], it["u"]))
+                for key in ("first", "last"):
+                    if res["road"] and key in res["road"]:
+                        res["road"][key] += i0
         if i0 >= first and z["ok"][i0 - first:].any():
             res["since_log"] = round(float(np.nansum(z["vh"][i0 - first:])), 1)
     return out

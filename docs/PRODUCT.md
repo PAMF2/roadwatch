@@ -242,7 +242,8 @@ share: a station-step on the stretch of several collisions logged in the last 3 
 them, and log entries of one collision (same road, within 2 miles and 30 minutes) count once. A collision is ranked for 3 hours after its
 log and only when the measuring stations cover at least half of the 5.5 miles with one of them near the scene;
 the others come after the ranked ones, never mixed in, with the reason ("no working sensor", "waiting for
-data"). When the road text names no direction, the slower side is measured and the entry says so. The page asks
+data"). Among those with no working sensor, the ones with blocking reported in the first 5 minutes
+come first (see "Beside the impact" below). When the road text names no direction, the slower side is measured and the entry says so. The page asks
 for the logged collisions of the last 3 hours, so it holds every ranked one and numbers them 1, 2, 3 ...; with a
 district chosen the numbers are the places inside that district (`rank` in `/api/fused` counts over the state).
 It has no fitted weight: it is a measurement against the usual profile, so recurring congestion is taken out
@@ -270,8 +271,10 @@ has been confirmed on 2026 data. For that test the product now
 stores, per fused collision, one row in `data/triage.jsonl` at the first cycle at or after log + 10 minutes
 (the delay, its equal share, stations used and class as they stood at the step of the logged minute, and the log fields), the
 coded lines of the dispatcher's log in `data/incident_details.jsonl` (time, line number and codes such as
-"blocking", lanes, "ambulance", a change of type; never the text), and keeps the arrays the three-hour outcome
-is computed from for 60 days.
+"blocking", lanes, "ambulance", a change of type; never the text), keeps the arrays the three-hour outcome
+is computed from for 60 days, and writes one row to `data/incident_closes.jsonl` when a log entry leaves the
+feed (the time it was last seen, its last type, when five codes were first written; see "Beside the impact"
+below).
 
 The class shown on the page is the class **now** (the rule below on the last two measured steps), so it goes
 down again when the queue clears; the worst class since the log is named beside it and is the one alerts and the
@@ -285,6 +288,97 @@ minutes. **Blocked** = a station at 15 mph or less and at most 50% of usual for 
 now against usual, the lowest speed since the log, the queue in stations and km, minutes of slow traffic,
 whether traffic recovered, and whether the sensor model raised an alarm and how many minutes before or after the
 log.
+
+### Beside the impact: the log entry, the road, a sign, blocking
+
+Four more things stand on the row of a logged collision (`log`, `road_state`, `sign`, `flags` and `blocking_5min`
+in `/api/fused`; the three notes under the list are `notes`). Each says where it comes from; none is a verdict.
+The evidence for them is thin and is named with each: the 2024 study for the road state, and two to three
+holiday days of this installation's own data (30 December 2026 to 1 January 2027, a storm, New Year's night) for
+the sign and the blocking marker (the counts are also in `RESULTS.md`, section 19, of the public repository).
+
+**Log entry open or closed.** The collector remembers which incidents were in the highway patrol feed at the last
+good fetch (`data/incidents_open.json`). When one is no longer there, a row goes to `data/incident_closes.jsonl`:
+the last fetch that still held it (`last_seen`), the first without it (`gone`), its last type, and the codes
+below. The entry closed between `last_seen` and `gone`; the width of that window is `gone` minus `last_seen`
+(one round of 4 minutes when the collector ran without a gap, longer after downtime or a back-off). A fetch that fails, or a feed that comes back empty or cut,
+closes nothing. The row on the page says "log entry open" or "closed after 11:42", and the type now when it
+changed. This is stored from 1 January 2027 on: an entry that had left the feed before has no state, and how long
+log entries last has not been measured here yet.
+
+**Still slow / flowing again.** For a collision with a measuring station at the scene, `roadwatch/triage.py`
+reads the road from the loops at every step since the log: a *queue* is a measuring station between 0.5 mile
+downstream and 2 miles upstream of the collision at 80% of its usual speed or less. "Still slow": a queue that
+began within 60 minutes of the log was there in the last 15 minutes. "Flowing again": it has been gone for 15
+minutes (with the time it ended and the minutes since the log). "No queue" is not shown. The badge does not
+depend on the log entry: it stays after the entry closes, for the 3 hours the collision is listed, and goes back
+to "still slow" if the queue returns. It is the "back to usual" rule of the 2024 study
+(`research/impact-triage`), read at the newest step instead of once in hindsight.
+What that study measured (highway patrol log of 2024 with the XTraffic sensor data, Gou et al., **CC BY-NC 4.0**),
+and what it means for the badge:
+
+- **About half of these queues are background traffic.** A queue by this rule was seen at 47% of logged
+  collisions and at 26% of moments with nothing logged. The badge says the road is slow at the scene, not that
+  the collision is why.
+- **The log seldom tells when the road is clear.** Of 29,279 collisions with a queue in the first hour, over all the
+  months of 2024 the study used (22 March to 31 December), the log
+  entry closed within 10 minutes of the loops' return to usual in 18%, at least 10 minutes earlier in 54%
+  (median 37 minutes early) and at least 10 minutes later in 27.5% (median 36 minutes late); 7.5% had not
+  recovered in 3 hours.
+- **How long a visible queue lasts**, 2,545 collisions of the study's test span (November and December 2024)
+  with a queue visible 10 minutes after the log:
+
+  | minutes after the log | 30 | 60 | 90 | 120 |
+  |---|---|---|---|---|
+  | still slow | 70% | 46% | 28% | 18% |
+
+  This is a table over all such collisions, shown as a static note. It is not a clock for one collision: a
+  model for the minutes to clear was off by 38 minutes on average in that study, against 42 for "always the
+  median".
+
+None of this has been confirmed on 2026 data. The close times needed for it are stored only since 1 January 2027.
+
+**Shown on a Caltrans sign.** `fuse.match_signs` marks a logged collision when a message sign with a crash text
+(CRASH, COLLISION, ACCIDENT, INCIDENT) fits a strict rule: same route; the direction the log names (a log entry
+without a direction cannot match); the sign from 0 to 10 km upstream of the collision along the road; the text
+first seen from 10 minutes before to 120 minutes after the log; a text that names another road ("CRASH W-80" on a
+sign of route 580) does not count; and one sign text counts for one collision, the nearest ahead of it. The row
+then shows the sign's own words, with "lanes blocked, shown on a Caltrans sign" when the text names blocked lanes
+and "shown on a Caltrans sign" otherwise. The 10 km are the distance signs already had in the explanation of
+alarms; it was not tuned (on the stored days 8 km gives 24 collisions, 10 km 25, 13 to 16 km 28).
+On the stored days (30 December 2026 14:02 to 1 January 2027 11:18, 45 hours; 75 sign texts with a known start;
+2,243 logged collisions in the fused tier, 1,334 of them with no working sensor at the log):
+
+| | |
+|---|---|
+| collisions with a sign, strict rule | 25: 2 on 30 December (10 hours), 18 on 31 December, 5 on 1 January (11 hours); about 13 a day |
+| of them with no working sensor | 17 of 25 |
+| share of the no-sensor collisions that get a sign | 17 of 1,334 (1.3%); with sensors 8 of 909 (0.9%) |
+| the text names blocked lanes | 20 of 25 |
+| sign first seen after the log | median 22 minutes (quartiles 11 to 30); never before the log |
+| the loose match first tried (same route, 25 km, any direction, the latest collision in 120 minutes) | 46 collisions; the strict rule keeps 15, drops 31 (14 other direction, 5 farther than 10 km, 4 sign downstream, 3 the sign went to a nearer collision, 2 another route named in the text, 2 not in the fused tier, 1 no direction in the log) and adds 10 |
+| by chance: the same rule with the sign times moved one day earlier / later | 1 collision from 31 texts (8 without the move) / 1 from 38 (16 without) |
+
+So the sign is a second source for very few collisions, most of them where no sensor works (district 4: 14 of
+the 25), it comes later than the log, and about one match in ten could be chance. Whether a sign marks a
+heavier collision was not measured: too few of them have a loop outcome.
+
+**Blocking reported in the first 5 minutes.** The coded lines of the dispatcher's log (no text is kept) are
+summed up per incident: when "blocking", a number of lanes blocked, "lanes open", an ambulance and a SigAlert
+were each first written, and when this installation first saw that line (`flags`; stored in the close row, and
+as known 10 minutes after the log in `data/triage.jsonl`). A collision with a "blocking" line written at most 5
+minutes after the logged minute carries the marker. **It is a second sort key only among the collisions with no
+working sensor** (logged in the last 3 hours): those come first in that group. Where sensors measure, the order
+by delay is unchanged. The evidence, one holiday night (31 December 2026 17:20 to 1 January 2027 07:45, 319
+collisions with a loop outcome): the 103 with early blocking (32%) held 50% of the delay of the three hours
+after the log; 17 of 103 were in the heaviest tenth, against 15 of 216 without. Those counts were made before the
+reading of the lines was tightened: a line that denies or doubts it ("not blocking", "no lanes blocked", "unk if
+blkg", "not sure if blocking") no longer counts, and "blkd" now does. The stored rows hold no text, so the counts
+could not be made again; on the one copy of the feed kept with its text (83 collisions, 1 January 2027) 3 lines
+lost the code and 2 gained it, and the marker went from 18 collisions to 16 (2 lost, none gained). The rule was
+not fixed before looking, and no rule on these lines reached a precision worth a tier of its own. The first "blocking" line came
+a median of 2 minutes after the log; "lanes open" followed "blocking" for only 38 of 390 collisions, so the log
+tells when the lanes reopened for about one in ten.
 
 ### Every alarm event explained
 
@@ -460,7 +554,7 @@ success. The sealed-test script also scores the 2017 models and is not included 
 python -m unittest discover -s tests
 ```
 
-66 tests, run on 2027-01-01 (Windows, Python 3.11, without `xgboost`): 62 pass and 4 are skipped (2 need the
+78 tests, run on 2027-01-01 (Windows, Python 3.11, without `xgboost`): 74 pass and 4 are skipped (2 need the
 research booster, its two score files and `xgboost`, 2 need a research folder; the count with those installed
 was not taken again).
 They cover the parsers on saved samples of the real feeds (sensors, incidents, archive, cameras, lane closures,
@@ -481,6 +575,15 @@ blocks gives the numbers of one draw and stays small, the readers of the inciden
 rows of their period and count the whole file, alarms are read back as far as the events of the period need and
 no further, the scoreboard is handed no row from before its period, the rows of the last hours are held without
 the older ones, and the detector remembers the alarms of the last 23 days only.
+`tests/test_roadstate.py` covers the strict match of a message sign (direction, route, a road named in the text,
+upstream only, the 10 km, both ends of the time window, one sign text for one collision), the codes summed up per
+incident from the coded lines (first mention, first seen, an ambulance that was declined; blocking that is
+denied or doubted is not blocking), the close row (written
+once when the entry leaves the feed, with its last type, also across a restart; nothing when a fetch fails or the
+feed comes back empty or cut) and the states of the road (still slow, flowing again after 15 minutes, a queue
+that returns, steps that are not known, a queue that begins after the first hour). Two more tests in
+`tests/test_triage.py` cover the order with the blocking marker (only among the collisions with no working
+sensor, not in another class without a rank, only for 3 hours) and the row as built (log state, road state kept after the entry closed, sign).
 
 **Equality with the research scorer.** `tests/research_equality.py` ran the research scorer and roadwatch on the
 same 446 live files of 2026-12-30: 166,326 scores, largest difference 0.0; the usual profiles built from the raw
@@ -499,7 +602,7 @@ saved live files score like the research code path (5,564 scores, to 1e-5).
 | what | where | terms as read on 2026-12-30 |
 |---|---|---|
 | 5-minute station data, live and archive; station table | [Caltrans PeMS feeds](https://pems.dot.ca.gov/) (`/feeds/D<n>/Data/5min/`, `/feeds/clhouse/`, `/feeds/vds_config.xml`) | open without login; Caltrans [conditions of use](https://dot.ca.gov/conditions-of-use): information on its sites is "considered in the public domain" unless marked otherwise |
-| incident log | California Highway Patrol via [Caltrans QuickMap](https://quickmap.dot.ca.gov/) (`/data/chp-only.kml`) | same conditions; only number, type, logged time, road text and coordinates are kept, and codes read from the dispatcher's lines (time, "blocking", lanes, "ambulance" ...); never the dispatcher's free text |
+| incident log | California Highway Patrol via [Caltrans QuickMap](https://quickmap.dot.ca.gov/) (`/data/chp-only.kml`) | same conditions; only number, type, logged time, road text and coordinates are kept, and codes read from the dispatcher's lines (time, "blocking", lanes, "ambulance" ...); never the dispatcher's free text; and when an entry leaves the feed, the time it was last seen and its last type |
 | camera lists and stills | [Caltrans CWWP2](https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm) | "available for integration into your application", no charge; stills are loaded by the browser, not stored |
 | lane closures; message signs | Caltrans CWWP2 [lane closure system](https://cwwp2.dot.ca.gov/documentation/lcs/lcs.htm) and [message signs](https://cwwp2.dot.ca.gov/documentation/cms/cms.htm) | the same sentences as for the cameras ("available for integration into your application", no charge, conditions of use) |
 | collision reports used to fit and test the model | California Crash Reporting System (CCRS), 2026 file | not redistributed here; only counts appear |
@@ -534,6 +637,8 @@ the project in its user agent and backs off when a feed fails.
 - It does not find events before they are reported: an unexplained strong alarm is an alarm with nothing
   logged nearby, and on the 2024 archive 97 in 100 of those got no log entry at the place within the hour.
 - It does not verify anything: the fused tier repeats the police log, the sensor tiers are statistics.
+- It does not say when a road is clear: "flowing again" is the loops at the scene, about half of the queues it
+  follows are background traffic, and a sign or a blocking code on a row is a second hint, not a confirmation.
 - It does not notify any agency, and must not be wired to one as it is.
 - It does not look at camera pictures.
 - It does not cover city streets, ramps, districts 1, 2 and 9, or stations that are not measuring.

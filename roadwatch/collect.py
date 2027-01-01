@@ -11,6 +11,14 @@ open, closure, SigAlert, ambulance, fire, tow, big rig, overturned, shoulder, ce
 the incident type, word for word only when it is a type the feed itself shows as a title, else its code alone).
 The reading is a list of patterns (`DETAIL_FLAGS`), best effort, not a validated parser.
 
+When an incident is no longer in the feed, one row goes to `data/incident_closes.jsonl`: the last fetch that still
+held it (`last_seen`) and the first fetch without it (`gone`): the log entry closed between the two, and the
+width of that window is `gone` minus `last_seen` (one round when the collector ran without a gap, longer after
+downtime or a back-off), its last type, and when each of five codes was first written by
+the dispatcher and first seen here (`flags`: blocking, lanes blocked if a number was stated, lanes open,
+ambulance, SigAlert). A fetch that fails, or a feed that is empty or cut, closes nothing. The entries in the
+feed at the last good fetch are kept in `data/incidents_open.json`, so a restart loses none.
+
 Polite and resumable: one request at a time with a pause between requests, a user agent that names the project,
 a growing wait after errors, nothing fetched twice. Retention (`config.json`, "retention"): the sensor files,
 the scores and the recurrence tables are deleted after `raw_days` (14); the day arrays of speed, flow, occupancy
@@ -31,7 +39,7 @@ import shutil
 import time
 
 from .common import (DISTRICTS, FEED_5MIN, FEED_INCIDENTS, append_jsonl, fmt, http_get, iter_jsonl, live_dir, log,
-                     now_pacific, path, read_jsonl, retention, state_dir)
+                     now_pacific, path, read_json, read_jsonl, retention, state_dir, write_json)
 
 CYCLE_S = 240
 COLLISION = re.compile(r"collision|hit and run", re.I)
@@ -39,8 +47,24 @@ ROUTE = re.compile(r"\b(?:I|SR|US|HWY|CA|RTE)[\s-]?0*(\d{1,3})\b(?:\s+([NSEW])\b
 OUTCOME_KINDS = ("speed", "flow", "occ", "obs")          # the day arrays the delay of a collision is computed from
 DETAIL_LINE = re.compile(r"(\w{3} +\d+ \d{4} +\d+:\d+[AP]M)\s*\[(\d+)\]\s*(.*)", re.S)
 NOT = r"(?<!NEG )(?<!NO )(?<!DECLINED )(?<!DECLINING )"
+BLOCKING = re.compile(r"\b(?:BLKG|BLK'?ING|BLK'?D|BLOCK(?:ED|ING|S)?|HOLDING)\b")
+# a denial or a doubt before the word, in the same part of the line: "NOT BLOCKING", "NO LANES BLOCKED", "UNK IF
+# BLKG", "NOT SURE IF BLOCKING". "UNK WHICH LANE VEH IS BLKG" is blocking: the doubt is about the lane
+DOUBT = re.compile(r"\b(?:NOT|NO|NEG|UNK(?:NOWN)? IF|DECLINED|DECLINING)\b")
+PART = re.compile(r"//|--|[,;]| - ")
+
+
+class _Blocking:
+    """Matches a line in which some part (between //, --, a comma, a semicolon or a dash) says blocking without
+    a denial or a doubt before the word."""
+
+    @staticmethod
+    def search(body):
+        return any(not DOUBT.search(part[:m.start()]) for part in PART.split(body) for m in BLOCKING.finditer(part))
+
+
 DETAIL_FLAGS = (                                         # read in the dispatcher's lines; the text is not kept
-    ("blocking", re.compile(NOT + r"\b(?:BLKG|BLK'?ING|BLOCK(?:ED|ING|S)?|HOLDING)\b")),
+    ("blocking", _Blocking),
     ("all_lanes", re.compile(r"\b(?:ALL|BOTH)\s+(?:\w+\s+)?(?:LNS?|LANES?)\b(?!\s+(?:ARE\s+)?(?:OPEN|CLEAR))")),
     ("lanes_open", re.compile(r"\b(?:LNS?|LANES?)\s+(?:ARE\s+|NOW\s+)?(?:OPEN|CLEAR)|\bROADWAY\s+(?:IS\s+)?CLEAR")),
     ("closed", re.compile(NOT + r"\b(?:CLOSED(?! THEIR INCIDENT)|CLOSURE)\b")),
@@ -61,6 +85,7 @@ TYPE = TYPE_CODE + r"(?:[- ][A-Za-z0-9/&.-]{1,16}){0,5}?"
 # the whole line must be the notice the log system writes itself; anything else on it, and nothing is kept
 TYPE_CHANGE = re.compile(r"(?:\[Notification\] )?\[CHP\]-Problem changed from (%s) to (%s)(?: by CHP)?(?: \[Shared\])?"
                          % (TYPE, TYPE))
+KEPT_FLAGS = ("blocking", "lanes_open", "ambulance", "sigalert")     # per incident: when each was first written
 
 
 def incidents_path():
@@ -69,6 +94,14 @@ def incidents_path():
 
 def details_path():
     return path("incident_details.jsonl")
+
+
+def closes_path():
+    return path("incident_closes.jsonl")
+
+
+def open_path():
+    return path("incidents_open.json")
 
 
 # ------------------------------------------------------------------ sensors
@@ -212,8 +245,41 @@ def parse_details(kml, seen=None, types=()):
     return out
 
 
+def flags_of(rows, out=None):
+    """Rows of coded lines (detail_row) -> {incident: {code: {"time": the minute the dispatcher wrote the first
+    line with it, "seen": the fetch that first held that line}}} for blocking, lanes_open, ambulance and
+    sigalert, and "lanes": the same with "n", the number of lanes blocked in the first line that states one, and
+    "max", the largest stated. out: a result of earlier rows to add to (a line read again keeps its first
+    `seen`)."""
+    out = {} if out is None else out
+    for r in rows:
+        names = [k for k in KEPT_FLAGS if k in r.get("flags", ())] + (["lanes"] if r.get("lanes") else [])
+        if not names:
+            continue
+        f = out.setdefault(r["id"], {})
+        for k in names:
+            old = f.get(k)
+            if old is None or (r["time"], r["seen"]) < (old["time"], old["seen"]):
+                f[k] = {"time": r["time"], "seen": r["seen"]}
+                if k == "lanes":
+                    f[k].update(n=r["lanes"], max=max(r["lanes"], old["max"] if old else 0))
+            elif k == "lanes":
+                old["max"] = max(old["max"], r["lanes"])
+    return out
+
+
+def log_state(closes=()):
+    """What is known of the log entries themselves, for the fused list: {"fetched": the last good fetch of the
+    feed, "open": {incident: its row of data/incidents_open.json}, "closed": {incident: its newest row among
+    `closes` (rows of data/incident_closes.jsonl)}}; None before the first good fetch."""
+    st = read_json(open_path(), None)
+    if not st:
+        return None
+    return {"fetched": st["fetched"], "open": st["open"], "closed": {r["id"]: r for r in closes}}
+
+
 class Incidents:
-    """Appends each incident once, and each coded line of its log once."""
+    """Appends each incident once, each coded line of its log once, and a row when it leaves the feed."""
 
     def __init__(self):
         self.seen, self.types = set(), set()              # types: the titles the feed has shown
@@ -222,6 +288,8 @@ class Incidents:
             self.types.add(r["type"])
         recent = fmt(now_pacific() - dt.timedelta(days=2))
         self.lines = {(r["id"], r["line"]) for r in iter_jsonl(details_path()) if r.get("seen", "") >= recent}
+        # the entries in the feed at the last good fetch: {incident: logged, type, last_seen, flags}
+        self.open = (read_json(open_path(), None) or {}).get("open", {})
 
     def add(self, rows):
         new = [r for r in rows if r["id"] not in self.seen and r["logged"]]
@@ -241,10 +309,31 @@ class Incidents:
         self.lines = {(r["id"], r["line"]) for r in rows if r["id"] in self.seen}
         return len(new)
 
+    def track(self, rows, details, now):
+        """One good fetch of the feed: write a row for every incident that was in the feed at the last good
+        fetch and is not in this one, and remember the ones in this one with their type now and their codes.
+        rows, details: parse_incidents and parse_details of the whole feed; now: the time of this fetch.
+        Returns the number of rows written."""
+        flags = flags_of(details, {i: o["flags"] for i, o in self.open.items() if o.get("flags")})
+        here = {r["id"]: r for r in rows if r["id"] in self.seen}
+        gone = [{"id": i, "logged": o["logged"], "type": o["type"], "last_seen": o["last_seen"], "gone": now,
+                 **({"flags": o["flags"]} if o.get("flags") else {})} for i, o in self.open.items() if i not in here]
+        if gone:
+            append_jsonl(closes_path(), gone)
+        self.open = {i: {"logged": r["logged"], "type": r["type"], "last_seen": now,
+                         **({"flags": flags[i]} if i in flags else {})} for i, r in here.items()}
+        write_json(open_path(), {"fetched": now, "open": self.open})
+        return len(gone)
+
     def fetch(self):
         kml = http_get(FEED_INCIDENTS, timeout=40, tries=2).decode("utf-8", "replace")
-        n = self.add(parse_incidents(kml))
-        self.add_details(parse_details(kml, types=self.types))
+        now = fmt(now_pacific())
+        rows = parse_incidents(kml, now)
+        n = self.add(rows)
+        details = parse_details(kml, now, types=self.types)
+        self.add_details(details)
+        if rows and "</kml>" in kml[-200:]:               # an empty or cut feed says nothing about what has closed
+            self.track(rows, details, now)
         return n
 
     def import_file(self, p):
