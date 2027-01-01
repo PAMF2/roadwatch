@@ -69,21 +69,25 @@ def load_incidents():
 
 
 def link(lat, lon, t, incidents, before, after, radius=AREA_M):
-    """For points (lat, lon, time in minutes): boolean [points, incidents], True where the incident is within
-    `radius` metres and was logged from `before` minutes before to `after` minutes after the point's time."""
+    """For points (lat, lon, time in minutes): one sorted index array per point, the incidents within `radius`
+    metres that were logged from `before` minutes before to `after` minutes after the point's time. Distances
+    are computed only inside the time window, so memory does not grow with the length of the log."""
+    none = np.zeros(0, np.intp)
+    out = [none] * len(lat)
     if len(incidents) == 0 or len(lat) == 0:
-        return np.zeros((len(lat), len(incidents)), bool)
-    ilat = np.array([r["lat"] for r in incidents])
-    ilon = np.array([r["lon"] for r in incidents])
-    it = np.array([r["_t"] for r in incidents])
-    out = np.zeros((len(lat), len(incidents)), bool)
+        return out
+    ilat = np.array([r["lat"] for r in incidents], float)
+    ilon = np.array([r["lon"] for r in incidents], float)
+    it = np.array([r["_t"] for r in incidents], float)
+    order = np.argsort(it, kind="stable")
+    its = it[order]
     lat, lon, t = (np.asarray(x, float) for x in (lat, lon, t))
-    for a in range(0, len(lat), 2000):
-        b = slice(a, a + 2000)
-        dtm = it[None, :] - t[b, None]
-        ok = (dtm >= -before) & (dtm <= after)
-        d = metres(lat[b, None], lon[b, None], ilat[None, :], ilon[None, :])
-        out[b] = ok & (d <= radius)
+    lo = np.searchsorted(its, t - before, "left")
+    hi = np.searchsorted(its, t + after, "right")
+    for i in np.nonzero((hi > lo) & np.isfinite(t))[0]:
+        js = order[lo[i]:hi[i]]
+        d = metres(lat[i], lon[i], ilat[js], ilon[js])
+        out[i] = np.sort(js[d <= radius])
     return out
 
 
@@ -101,7 +105,7 @@ def annotate_events(events, incidents, S=None):
     rule = link(lat, lon, t, incidents, EVENT_BEFORE, EVENT_AFTER)
     for i, e in enumerate(events):
         e["incident"], e["match"] = None, None
-        js = np.nonzero(wide[i])[0]
+        js = wide[i]
         if len(js):
             d = metres(lat[i], lon[i], [incidents[j]["lat"] for j in js], [incidents[j]["lon"] for j in js])
             same = np.array([incidents[j].get("route") == e["route"] for j in js])
@@ -111,7 +115,7 @@ def annotate_events(events, incidents, S=None):
                              "minutes_after_event": round(r["_t"] - t[i]), "lat": r["lat"], "lon": r["lon"],
                              "km": round(float(metres(lat[i], lon[i], r["lat"], r["lon"])) / 1000, 1),
                              "same_route": r.get("route") == e["route"], "place": r.get("place", "")}
-        js = [j for j in np.nonzero(rule[i])[0] if incidents[j].get("route") == e["route"]]
+        js = [j for j in rule[i] if incidents[j].get("route") == e["route"]]
         if js:
             hit = [j for j in js if incidents[j]["collision"]]
             e["match"] = "collision" if hit else "incident"
@@ -264,11 +268,11 @@ def scoreboard(manifest=None, S=None, seed=0, alarms=None):
         lat = np.array([a["lat"] if a["lat"] is not None else np.nan for a in As])
         lon = np.array([a["lon"] if a["lon"] is not None else np.nan for a in As])
         L = link(lat, lon, at[keep], incidents, FALSE_MIN, FALSE_MIN)
-        false = ~L.any(1) if len(As) else np.zeros(0, bool)
+        false = np.array([len(js) == 0 for js in L], bool)
         it = np.array([r["_t"] for r in incidents]) if incidents else np.zeros(0)
         types, n_col = {}, 0
         for i in np.nonzero(~false)[0]:
-            js = np.nonzero(L[i])[0]
+            js = L[i]
             n_col += any(incidents[j]["collision"] for j in js)
             k = incidents[js[np.argmin(np.abs(it[js] - at[keep][i]))]]["type"]
             types[k] = types.get(k, 0) + 1

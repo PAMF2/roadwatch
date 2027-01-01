@@ -455,7 +455,7 @@ success. The sealed-test script also scores the 2017 models and is not included 
 python -m unittest discover -s tests
 ```
 
-57 tests, run on 2027-01-01 (Windows, Python 3.11, without `xgboost`): 53 pass and 4 are skipped (2 need the
+59 tests, run on 2027-01-01 (Windows, Python 3.11, without `xgboost`): 55 pass and 4 are skipped (2 need the
 research booster, its two score files and `xgboost`, 2 need a research folder; the count with those installed
 was not taken again).
 They cover the parsers on saved samples of the real feeds (sensors, incidents, archive, cameras, lane closures,

@@ -461,8 +461,8 @@ which commands to run for each study.
 | `research/sensors-first` | alarms with nothing logged nearby: what follows them, against two chance levels; levels fixed on November, reported on December 2024 (no working tables) |
 
 Tests of the product: `python -m unittest discover -s tests`, or `python -m pytest tests -q` (name the folder:
-plain `pytest` would also collect the research scripts). 57 tests; on 2027-01-01, Windows, Python 3.11, in a clone
-of this repository without `xgboost`: 53 pass, 4 are skipped (2 need the research booster file, its two score files
+plain `pytest` would also collect the research scripts). 59 tests; on 2027-01-01, Windows, Python 3.11, in a clone
+of this repository without `xgboost`: 55 pass, 4 are skipped (2 need the research booster file, its two score files
 and `xgboost`, none of which is here; 2 need research data). The 2 added on 2027-01-01 cover the count of
 incidents logged at the place (narrower than the wide rule in distance, direction and time) and the chance
 reference (other measuring stations at the same minutes, the same station on other stored days). The 15 added with the delay order cover the delay
